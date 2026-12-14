@@ -1,0 +1,96 @@
+.hero {
+  display: grid;
+  justify-items: center;
+  gap: 0.65rem;
+  padding: clamp(1.75rem, 5vw, 3.75rem) 1rem;
+  border-block: 1px solid var(--rule);
+  text-align: center;
+}
+
+.hero svg,
+.empty svg {
+  color: var(--gold);
+}
+
+.hero h1,
+.empty h2 {
+  font-family: var(--type-display);
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.hero h1 {
+  font-size: clamp(2.75rem, 8vw, 5.5rem);
+}
+
+.collection {
+  margin-block-start: clamp(1rem, 3vw, 1.75rem);
+}
+
+.count {
+  color: var(--gold);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.collection .savedList {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  margin-block-start: 0.75rem;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.65rem;
+  padding: clamp(1.75rem, 5vw, 3rem) 1rem;
+  margin-block-start: 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.75rem;
+  background: var(--paper);
+  text-align: center;
+}
+
+.empty h2 {
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+}
+
+.empty p {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.browse {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+  margin-block-start: 0.5rem;
+  padding-inline: 0.9rem;
+  border: 1px solid transparent;
+  border-radius: 0.55rem;
+  background-color: light-dark(#23483a, #f0cb88);
+  color: light-dark(#fff4dc, #203126);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.browse svg {
+  color: inherit;
+}
+
+.browse:hover {
+  background-color: light-dark(#315545, #f6d79e);
+}
+
+.browse:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-animation="system"] .browse {
+    transition: background-color 140ms ease;
+  }
+}

@@ -1,0 +1,222 @@
+.header {
+  --gold: light-dark(#79511c, #f0cd8f);
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  align-items: center;
+  column-gap: clamp(1rem, 3vw, 2.75rem);
+  inline-size: min(85rem, calc(100% - 2 * clamp(0.875rem, 4vw, 3rem)));
+  margin-inline: auto;
+  padding-block: 0.375rem;
+}
+
+.header[inert] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .header[data-animation="system"] {
+    transition: opacity 280ms ease;
+  }
+}
+
+.brand {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: 0.625rem;
+  min-block-size: 2.75rem;
+  font: 600 clamp(1.4rem, 2vw, 1.7rem) / 1 var(--type-display);
+  white-space: nowrap;
+}
+
+.seal {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.625rem;
+  aspect-ratio: 1;
+  color: var(--gold);
+}
+
+.seal::before,
+.seal::after {
+  position: absolute;
+  inline-size: 1rem;
+  aspect-ratio: 1;
+  border: 1px solid currentColor;
+  content: "";
+}
+
+.seal::after {
+  rotate: 45deg;
+}
+
+.nav {
+  display: grid;
+  grid-column: 2 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.125rem, 3vw, 2.5rem);
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-block-size: 2.75rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-underline-offset: 0.45em;
+}
+
+.item:is(:hover, [aria-current]),
+.brand:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+}
+
+.utilities {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  justify-self: end;
+}
+
+.settings {
+  cursor: pointer;
+}
+
+.settings svg {
+  color: var(--gold);
+}
+
+.themeToggle {
+  --theme-icon-light: #79511c;
+  --theme-icon-dark: #f0cd8f;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  cursor: pointer;
+}
+
+.themeToggle svg {
+  grid-area: 1 / 1;
+}
+
+.sun {
+  color: light-dark(var(--theme-icon-light), transparent);
+}
+
+.moon {
+  color: light-dark(transparent, var(--theme-icon-dark));
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .header[data-animation="system"] .themeToggle svg {
+    transition: color 380ms ease, rotate 380ms var(--theme-ease), scale 380ms var(--theme-ease);
+  }
+
+  .header[data-animation="system"] .themeToggle .sun {
+    rotate: calc(24deg * var(--theme-icon-turn, 0));
+    scale: calc(1 - 0.2 * var(--theme-icon-turn, 0));
+  }
+
+  .header[data-animation="system"] .themeToggle .moon {
+    rotate: calc(-24deg * (1 - var(--theme-icon-turn, 0)));
+    scale: calc(0.8 + 0.2 * var(--theme-icon-turn, 0));
+  }
+}
+
+@media (forced-colors: active) {
+  .themeToggle {
+    --theme-icon-light: ButtonText;
+    --theme-icon-dark: ButtonText;
+  }
+
+  .themeToggle svg {
+    forced-color-adjust: none;
+  }
+}
+
+.brand:focus-visible,
+.item:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.skipLink {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 1rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid currentColor;
+  border-radius: 0.5rem;
+  background: light-dark(#fffaf0, #14213a);
+  translate: 0 -150%;
+}
+
+.skipLink:focus-visible {
+  translate: 0;
+}
+
+@media (max-width: 40rem) {
+  .header {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    padding-block: 0.25rem;
+  }
+
+  .brand {
+    justify-self: center;
+  }
+
+  .nav {
+    grid-column: 1;
+    grid-template-columns: auto auto;
+    gap: clamp(0.5rem, 2.5vw, 1.25rem);
+  }
+
+  .links {
+    gap: clamp(0.5rem, 2.5vw, 1.25rem);
+  }
+
+  .item {
+    font-size: 0.75rem;
+  }
+
+  .settings svg {
+    display: none;
+  }
+}
+
+@media (36rem <= width <= 40rem) and (max-height: 31rem) {
+  .header {
+    grid-template-columns: max-content minmax(0, 1fr);
+    justify-items: stretch;
+    column-gap: 0.75rem;
+  }
+
+  .brand {
+    justify-self: start;
+  }
+
+  .nav {
+    grid-column: 2;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.75rem;
+  }
+
+  .links {
+    gap: 0.75rem;
+  }
+}

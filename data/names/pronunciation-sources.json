@@ -1,0 +1,497 @@
+{
+  "1": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/8/8a/01-ar-rahman.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:01-ar-rahman.ogg"
+  },
+  "2": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/e/e6/02-ar-rahim.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:02-ar-rahim.ogg"
+  },
+  "3": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/6/62/03-al-malik.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:03-al-malik.ogg"
+  },
+  "4": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/c/ce/04-al-quddus.ogg",
+    "credit": "Eesa Inoon",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:04-al-quddus.ogg"
+  },
+  "5": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/5/51/05-as-salam.ogg",
+    "credit": "Eesa Inoon",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:05-as-salam.ogg"
+  },
+  "6": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/6/68/06-al-mumin.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:06-al-mumin.ogg"
+  },
+  "7": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/e/ef/07-al-muhaymin.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:07-al-muhaymin.ogg"
+  },
+  "8": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/f/f9/08-al-aziz.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:08-al-aziz.ogg"
+  },
+  "9": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/e/e5/09-al-jabbar.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:09-al-jabbar.ogg"
+  },
+  "10": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/a/a9/10-al-mutakabbir.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:10-al-mutakabbir.ogg"
+  },
+  "11": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/a/a6/11-al-khaliq.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:11-al-khaliq.ogg"
+  },
+  "12": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/0/0b/12-al-bari.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:12-al-bari.ogg"
+  },
+  "13": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/d/dc/13-al-musawwir.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:13-al-musawwir.ogg"
+  },
+  "14": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/e/ea/14-al-ghaffar.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:14-al-ghaffar.ogg"
+  },
+  "15": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/d/d1/15-al-qahhar.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:15-al-qahhar.ogg"
+  },
+  "16": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/c/c6/16-al-wahhab.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:16-al-wahhab.ogg"
+  },
+  "17": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/4/43/17-ar-razzaq.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:17-ar-razzaq.ogg"
+  },
+  "18": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/4/4e/18-al-fattah.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:18-al-fattah.ogg"
+  },
+  "19": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/9/96/19-al-alim.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:19-al-alim.ogg"
+  },
+  "20": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/2/27/20-al-qabid.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:20-al-qabid.ogg"
+  },
+  "21": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/c/c0/21-al-basit.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:21-al-basit.ogg"
+  },
+  "22": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/f/fa/22-al-khafid.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:22-al-khafid.ogg"
+  },
+  "23": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/9/96/23-ar-rafi.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:23-ar-rafi.ogg"
+  },
+  "24": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/f/f6/24-al-muizz.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:24-al-muizz.ogg"
+  },
+  "25": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/b/b0/25-al-mudhill.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:25-al-mudhill.ogg"
+  },
+  "26": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/f/fe/26-as-sami.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:26-as-sami.ogg"
+  },
+  "27": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/2/28/27-al-basir.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:27-al-basir.ogg"
+  },
+  "28": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/e/eb/28-al-hakam.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:28-al-hakam.ogg"
+  },
+  "29": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/b/bd/29-al-adl.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:29-al-adl.ogg"
+  },
+  "30": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/2/25/30-al-latif.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:30-al-latif.ogg"
+  },
+  "31": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/d/d2/31-al-khabir.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:31-al-khabir.ogg"
+  },
+  "32": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/a/a1/32-al-halim.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:32-al-halim.ogg"
+  },
+  "33": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/5/51/33-al-azim.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:33-al-azim.ogg"
+  },
+  "34": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/e/ec/34-al-ghafur.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:34-al-ghafur.ogg"
+  },
+  "35": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/9/9b/35-ash-shakur.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:35-ash-shakur.ogg"
+  },
+  "36": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/4/44/36-al-ali.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:36-al-ali.ogg"
+  },
+  "37": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/c/cf/37_al-kabir.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:37_al-kabir.ogg"
+  },
+  "38": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/8/88/38-al-hafiz.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:38-al-hafiz.ogg"
+  },
+  "39": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/e/e6/39-al-muqit.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:39-al-muqit.ogg"
+  },
+  "40": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/b/b0/40-al-hasib.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:40-al-hasib.ogg"
+  },
+  "41": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/1/1d/41-al-jalil.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:41-al-jalil.ogg"
+  },
+  "42": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/7/7b/42_al-karim.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:42_al-karim.ogg"
+  },
+  "43": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/2/27/43-ar-raqib.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:43-ar-raqib.ogg"
+  },
+  "44": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/1/17/44-al-mujib.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:44-al-mujib.ogg"
+  },
+  "45": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/d/d0/45-al-wasi.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:45-al-wasi.ogg"
+  },
+  "46": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/6/62/46-al-hakim.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:46-al-hakim.ogg"
+  },
+  "47": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/0/04/47-al-wadud.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:47-al-wadud.ogg"
+  },
+  "48": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/7/73/48-al-majid.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:48-al-majid.ogg"
+  },
+  "49": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/9/97/49_al-baith.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:49_al-baith.ogg"
+  },
+  "50": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/0/08/50-ash-shahid.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:50-ash-shahid.ogg"
+  },
+  "51": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/5/5e/51-al-haqq.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:51-al-haqq.ogg"
+  },
+  "52": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/b/b1/52-al-wakil.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:52-al-wakil.ogg"
+  },
+  "53": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/4/43/53-al-qawi.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:53-al-qawi.ogg"
+  },
+  "54": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/8/8e/54-al-matin.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:54-al-matin.ogg"
+  },
+  "55": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/6/6a/55-al-wali.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:55-al-wali.ogg"
+  },
+  "56": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/f/f3/56-al-hamid.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:56-al-hamid.ogg"
+  },
+  "57": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/7/72/57-al-muhsi.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:57-al-muhsi.ogg"
+  },
+  "58": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/0/06/58-al-mubdi.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:58-al-mubdi.ogg"
+  },
+  "59": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/9/9e/59-al-muid.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:59-al-muid.ogg"
+  },
+  "60": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/2/21/60-al-muhyi.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:60-al-muhyi.ogg"
+  },
+  "61": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/7/78/61-al-mumit.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:61-al-mumit.ogg"
+  },
+  "62": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/6/65/62-al-hayy.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:62-al-hayy.ogg"
+  },
+  "63": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/4/42/63-al-qayyum.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:63-al-qayyum.ogg"
+  },
+  "64": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/1/16/64-al-wajid.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:64-al-wajid.ogg"
+  },
+  "65": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/e/e5/65-al-majid.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:65-al-majid.ogg"
+  },
+  "66": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/8/8c/66-al-wahid.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:66-al-wahid.ogg"
+  },
+  "67": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/3/38/67-al-ahad.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:67-al-ahad.ogg"
+  },
+  "68": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/c/c5/68-as-samad.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:68-as-samad.ogg"
+  },
+  "69": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/d/d7/69-al-qadir.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:69-al-qadir.ogg"
+  },
+  "70": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/4/49/70-al-muqtadir.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:70-al-muqtadir.ogg"
+  },
+  "71": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/7/77/71-al-muqaddim.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:71-al-muqaddim.ogg"
+  },
+  "72": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/f/fb/72-al-muakhkhir.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:72-al-muakhkhir.ogg"
+  },
+  "73": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/2/2e/73-al-awwal.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:73-al-awwal.ogg"
+  },
+  "74": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/8/8d/74-al-akhir.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:74-al-akhir.ogg"
+  },
+  "75": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/8/80/75-az-zahir.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:75-az-zahir.ogg"
+  },
+  "76": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/4/46/76-al-batin.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:76-al-batin.ogg"
+  },
+  "77": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/5/53/77-al-wali.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:77-al-wali.ogg"
+  },
+  "78": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/d/da/78-al-mutaali.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:78-al-mutaali.ogg"
+  },
+  "79": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/d/d8/79-al-barr.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:79-al-barr.ogg"
+  },
+  "80": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/1/15/80-at-tawwab.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:80-at-tawwab.ogg"
+  },
+  "81": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/c/cc/81-al-muntaqim.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:81-al-muntaqim.ogg"
+  },
+  "82": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/0/05/82-al-afuw.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:82-al-afuw.ogg"
+  },
+  "83": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/d/d3/83-ar-rauf.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:83-ar-rauf.ogg"
+  },
+  "84": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/0/01/84-malik-ul-mulk.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:84-malik-ul-mulk.ogg"
+  },
+  "85": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/3/3a/85-dhul-jalaal-wal-ikraam.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:85-dhul-jalaal-wal-ikraam.ogg"
+  },
+  "86": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/2/29/86-al-muqsit.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:86-al-muqsit.ogg"
+  },
+  "87": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/2/27/87-al-jame.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:87-al-jame.ogg"
+  },
+  "88": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/f/f4/88-al-ghani.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:88-al-ghani.ogg"
+  },
+  "89": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/b/b3/89-al-mughni.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:89-al-mughni.ogg"
+  },
+  "90": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/a/ad/90-al-mani.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:90-al-mani.ogg"
+  },
+  "91": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/8/86/91-ad-darr.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:91-ad-darr.ogg"
+  },
+  "92": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/0/0e/92-an-nafi.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:92-an-nafi.ogg"
+  },
+  "93": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/f/fa/93-an-nur.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:93-an-nur.ogg"
+  },
+  "94": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/0/07/94-al-hadi.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:94-al-hadi.ogg"
+  },
+  "95": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/2/2b/95-al-badi.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:95-al-badi.ogg"
+  },
+  "96": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/2/29/96-al-baqi.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:96-al-baqi.ogg"
+  },
+  "97": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/3/3f/97-al-warith.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:97-al-warith.ogg"
+  },
+  "98": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/e/e1/98-ar-rashid.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:98-ar-rashid.ogg"
+  },
+  "99": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/5/50/99-as-sabur.ogg",
+    "credit": "Mohammed Sadiq",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:99-as-sabur.ogg"
+  }
+}

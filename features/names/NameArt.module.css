@@ -1,0 +1,86 @@
+.root {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  min-block-size: var(--name-art-height, clamp(9.375rem, 32svh, 21.25rem));
+  block-size: var(--name-art-height, auto);
+}
+
+.content {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  inline-size: 100%;
+}
+
+.text {
+  color: inherit;
+  font-family: var(--font-amiri, "Traditional Arabic"), "Noto Naskh Arabic", serif;
+  font-size: clamp(2rem, 9vw, 6rem);
+  line-height: 1.7;
+  text-align: center;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+.filter {
+  position: absolute;
+}
+
+.artwork {
+  opacity: 0;
+  pointer-events: none;
+  object-fit: contain;
+}
+
+@supports (filter: url("#color")) {
+  .content[data-loaded="true"] .artwork {
+    opacity: 1;
+  }
+
+  /* Keep the same Arabic text available to assistive technology. */
+  .content[data-loaded="true"] .text {
+    position: absolute;
+    opacity: 0;
+    user-select: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .content[data-loaded="true"] .artwork {
+    opacity: 0;
+  }
+
+  .content[data-loaded="true"] .text {
+    position: static;
+    opacity: 1;
+    user-select: auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-auto-play-phase="incoming"][data-auto-play-transition="calligraphy"][data-animation="system"] .root {
+    animation: name-art-reveal var(--auto-play-enter-duration) cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @supports (filter: url("#color")) {
+    :global(html:not([data-initial-animation="reduced"])) [data-home][data-animation="system"]
+      .root[data-home-entrance="art"] .content {
+      :is(.text, .artwork) {
+        transition: opacity 240ms ease;
+      }
+
+      &[data-loaded="true"] .text {
+        position: static;
+      }
+    }
+  }
+}
+
+@keyframes name-art-reveal {
+  from { clip-path: inset(-0.375rem -0.375rem -0.375rem 100%); }
+  to { clip-path: inset(-0.375rem); }
+}

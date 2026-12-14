@@ -1,0 +1,136 @@
+.directory {
+  --paper: light-dark(#fffcf4, #1e322a);
+  --rule: light-dark(#d9ceba, #4f5e4d);
+  --gold: light-dark(#795820, #e4c184);
+  inline-size: min(76rem, calc(100% - 2 * clamp(1rem, 4vw, 3rem)));
+  margin-inline: auto;
+  padding-block: clamp(1rem, 3vw, 2.5rem) 5rem;
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  gap: 0.125rem;
+  overflow: hidden;
+  border: 1px solid #55694c;
+  border-radius: 0.75rem;
+  padding: clamp(2rem, 5vw, 4.25rem) 1rem;
+  background: radial-gradient(ellipse at top, #315545, #17352b 75%);
+  color: #fff4dc;
+  text-align: center;
+}
+
+.hero::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0.5rem;
+  border: 1px solid rgb(232 197 130 / 44%);
+  border-radius: 0.4rem;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 23px, rgb(232 197 130 / 8%) 24px 25px),
+    repeating-linear-gradient(-45deg, transparent 0 23px, rgb(232 197 130 / 8%) 24px 25px);
+  content: "";
+}
+
+.heroArabic {
+  color: #f0cb88;
+  font-family: var(--font-amiri), serif;
+  font-size: clamp(1.65rem, 4vw, 2.5rem);
+  line-height: 1.45;
+}
+
+.hero h1 {
+  font: 600 clamp(3rem, 8vw, 6.25rem) / 0.98 var(--type-display);
+  text-wrap: balance;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 0.75rem;
+  margin-block-start: clamp(1rem, 3vw, 2rem);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  border: 1px solid var(--rule);
+  border-radius: 0.6rem;
+  background: var(--paper);
+}
+
+.card:focus-within {
+  border-color: var(--gold);
+}
+
+.controls {
+  margin-inline: 0.75rem;
+  padding-block: 0.375rem 0.625rem;
+  border-block-start: 1px solid var(--rule);
+}
+
+.entry {
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  min-inline-size: 0;
+  border-radius: 0.6rem 0.6rem 0 0;
+  padding: 0.85rem 1rem 1rem;
+  background: var(--paper);
+}
+
+.entry:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.index {
+  align-self: start;
+  padding-block-start: 0.375rem;
+  color: var(--gold);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+}
+
+.arabic {
+  color: var(--gold);
+  font-family: var(--font-amiri), serif;
+  font-size: 1.8rem;
+  line-height: 1.45;
+}
+
+.name {
+  grid-column: 1 / -1;
+  font: 600 1.65rem / 1.1 var(--type-display);
+  overflow-wrap: anywhere;
+}
+
+.meaning {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.arrow {
+  grid-column: 2;
+  justify-self: end;
+  color: var(--gold);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-animation="system"] .card,
+  [data-animation="system"] .arrow {
+    transition: border-color 180ms ease, translate 180ms ease;
+  }
+
+  [data-animation="system"] .entry:hover .arrow {
+    translate: 0.2rem;
+  }
+}
