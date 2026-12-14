@@ -1,0 +1,36 @@
+{
+  "name": "ap",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "check:names": "node --experimental-strip-types --test data/names/catalog.test.mjs features/names/display-styles.test.mjs",
+    "check:study": "node --experimental-strip-types --test features/memorization/review-schedule.test.mjs",
+    "check:stores": "node --experimental-strip-types --test stores/local-storage.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/cormorant-garamond": "^5.3.1",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource/amiri": "^5.3.1",
+    "lucide-react": "^1.91.0",
+    "motion": "^15.0.2",
+    "next": "16.5.1",
+    "next-intl": "^4.17.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}

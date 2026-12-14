@@ -1,0 +1,8 @@
+.name-art { width: 100%; height: clamp(180px, 38svh, 420px); display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  .name-art { animation: arrive 950ms cubic-bezier(.2,.65,.28,1) both; }
+  @keyframes arrive {
+    from { opacity: 0; clip-path: inset(0 0 0 100%); }
+    to { opacity: 1; clip-path: inset(0); }
+  }
+}

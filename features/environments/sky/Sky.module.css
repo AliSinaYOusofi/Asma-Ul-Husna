@@ -1,0 +1,77 @@
+.sky{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(#adc9e1,#f9eee7 50%,#ffce9f 72%,#ffedcf)}
+.sky>*{position:absolute;inset:0}
+.night{opacity:var(--sky-night-opacity,0);background:linear-gradient(#06102a,#17335b 46%,#56648a 74%,#b28d99)}
+.stars{mask-image:radial-gradient(ellipse at 50% 68%,transparent 19%,black 62%);background:url(/assets/environments/sky/stars.svg) center top/cover;opacity:var(--sky-night-opacity,0);bottom:24%}
+.sun,.moon{width:clamp(210px,26vw,490px);aspect-ratio:1;inset:auto;translate:-50% -50%;background-size:contain}
+.sun{left:77%;top:68%;background-image:url(/assets/environments/sky/sun.svg);opacity:var(--sky-sun-opacity,1);transform:var(--sky-sun-transform,none)}
+.moon{left:81%;top:21%;background-image:url(/assets/environments/sky/moon.svg);opacity:var(--sky-night-opacity,0);transform:var(--sky-moon-transform,translateY(18vh))}
+.mountains{top:auto;height:30%;background:url(/assets/environments/sky/mountains.svg) center/100% 100% no-repeat;filter:var(--sky-night-land-filter,none)}
+.clouds {
+  --cloud-bank-height: clamp(16rem, 30vw, 49svh);
+  --cloud-strip-width: max(114%, calc(100% + 4.5rem));
+  --cloud-travel: clamp(2rem, 5vw, 6rem);
+  top: auto;
+  right: auto;
+  bottom: -5svh;
+  left: 50%;
+  width: var(--cloud-strip-width);
+  /* Crop the transparent top of the image out of the animated layer. */
+  height: calc(var(--cloud-bank-height) * 0.65);
+  margin-left: calc(var(--cloud-strip-width) / -2);
+}
+
+.clouds::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: url(/assets/environments/sky/cloud-bank.webp) center bottom / max(100%, 54rem) var(--cloud-bank-height) no-repeat;
+  mask-image: linear-gradient(to bottom, transparent, black 40%);
+  filter: var(--sky-night-cloud-filter, none);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sky[data-animation="system"] > :not(.clouds) {
+    transition: opacity var(--theme-duration) var(--theme-ease),
+      transform var(--theme-duration) var(--theme-ease),
+      filter var(--theme-duration) var(--theme-ease);
+  }
+
+  .sky[data-animation="system"] .clouds {
+    /* Start at the midpoint so hydration begins at the centered position. */
+    animation: skyDrift 48s ease-in-out -24s infinite alternate;
+    will-change: transform;
+  }
+
+  .sky[data-animation="system"] .clouds::before {
+    transition: filter var(--theme-duration) var(--theme-ease);
+  }
+}
+.arch{inset:5% 0 0;margin:auto;width:min(90vw,98vh);background:url(/assets/environments/sky/arch.svg) center/100% 100% no-repeat;opacity:.72;mask-image:linear-gradient(black 48%,transparent 91%)}
+
+.sky[data-color-mode="dark"],
+:global(html[data-initial-color-mode="dark"] [data-preferences-ready="false"]) .sky {
+  --sky-night-opacity: 1;
+  --sky-sun-opacity: 0;
+  --sky-sun-transform: translateY(17vh);
+  --sky-moon-transform: none;
+  --sky-night-land-filter: blur(3px) grayscale(1) brightness(.47) sepia(.95) hue-rotate(180deg) saturate(1.8);
+  --sky-night-cloud-filter: grayscale(1) brightness(.53) sepia(.4) hue-rotate(175deg) saturate(1.5);
+}
+
+@media (prefers-color-scheme: dark) {
+  :global([data-preferences-ready="true"]) .sky[data-color-mode="system"],
+  :global(html:not([data-initial-color-mode])) .sky[data-color-mode="system"] {
+    --sky-night-opacity: 1;
+    --sky-sun-opacity: 0;
+    --sky-sun-transform: translateY(17vh);
+    --sky-moon-transform: none;
+    --sky-night-land-filter: blur(3px) grayscale(1) brightness(.47) sepia(.95) hue-rotate(180deg) saturate(1.8);
+    --sky-night-cloud-filter: grayscale(1) brightness(.53) sepia(.4) hue-rotate(175deg) saturate(1.5);
+  }
+}
+
+@keyframes skyDrift {
+  from { transform: translateX(calc(-1 * var(--cloud-travel))); }
+  to { transform: translateX(var(--cloud-travel)); }
+}
+@media(max-aspect-ratio:4/5){.sky .arch{top:10%;height:74%;margin:0 auto}.sky .sun{left:84%;top:73%}.sky .moon{top:15%}.sky .mountains{background-size:180% 100%}}
