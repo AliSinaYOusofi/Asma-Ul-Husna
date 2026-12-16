@@ -1,0 +1,68 @@
+/* Keep native dismissal, focus and top-layer ordering. The browser holds the
+   closing surface just long enough to paint its exit, even for Escape. */
+.popup {
+  transform-origin: var(--popup-origin, calc(100% - 1.375rem) top);
+}
+
+.popup:not([open], :popover-open) {
+  pointer-events: none;
+  interactivity: inert;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .popup[data-animation="system"] {
+    --popup-time: var(--popup-close, 250ms);
+    --popup-curve: cubic-bezier(.28, .05, .38, 1);
+    --popup-fade: var(--popup-time);
+    --popup-fade-curve: cubic-bezier(.42, 0, .65, 1);
+    opacity: 0;
+    /* Offset the scale by its height loss so even the bottom edge moves down. */
+    transform: translateY(calc(1.125rem + 2.5%)) scale(.975);
+    transition:
+      opacity var(--popup-fade) var(--popup-fade-curve),
+      transform var(--popup-time) var(--popup-curve),
+      display var(--popup-time), overlay var(--popup-time),
+      background-color var(--theme-duration) var(--theme-ease), color var(--theme-foreground-transition);
+    transition-behavior: allow-discrete;
+  }
+
+  .popup[data-animation="system"]:is([open], :popover-open) {
+    --popup-time: var(--popup-open, 340ms);
+    --popup-curve: cubic-bezier(.18, .86, .22, 1.06);
+    --popup-fade: 190ms;
+    --popup-fade-curve: ease;
+    opacity: 1;
+    transform: none;
+  }
+
+  .popup[data-animation="system"]::backdrop {
+    opacity: 0;
+    transition: opacity 250ms ease-in-out, display 250ms, overlay 250ms;
+    transition-behavior: allow-discrete;
+  }
+
+  .popup[data-animation="system"]:is([open], :popover-open)::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .popup[data-animation="system"]:is([open], :popover-open) {
+      opacity: 0;
+      transform: var(--popup-enter-from, translateY(-0.5rem) scale(0.955));
+    }
+
+    .popup[data-animation="system"]:is([open], :popover-open)::backdrop {
+      opacity: 0;
+    }
+  }
+
+  @supports not (transition-behavior: allow-discrete) {
+    .popup[data-animation="system"]:is([open], :popover-open) {
+      animation: appear var(--popup-time) var(--popup-curve);
+    }
+  }
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: var(--popup-enter-from, translateY(-0.5rem) scale(0.955)); }
+}

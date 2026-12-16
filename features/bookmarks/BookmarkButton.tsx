@@ -5,7 +5,9 @@ import type { NameId } from "@/data/names/catalog";
 import { useProgress, useProgressHydrated } from "@/stores/StoreProvider";
 import styles from "../names/NameActions.module.css";
 
-export function BookmarkButton({ id, name, onToggle }: { id: NameId; name: string; onToggle?: () => void }) {
+export function BookmarkButton({ id, name, onToggle, iconOnly = false }: {
+  id: NameId; name: string; onToggle?: () => void; iconOnly?: boolean;
+}) {
   const bookmarked = useProgress((state) => state.progress.bookmarkedNameIds.includes(id));
   const setBookmarked = useProgress((state) => state.setBookmarked);
   const hydrated = useProgressHydrated();
@@ -13,7 +15,8 @@ export function BookmarkButton({ id, name, onToggle }: { id: NameId; name: strin
   return (
     <button
       type="button"
-      className={styles.action}
+      className={iconOnly ? styles.control : styles.action}
+      data-tooltip={iconOnly ? (bookmarked ? "Remove bookmark" : "Bookmark") : undefined}
       aria-pressed={bookmarked}
       aria-label={`Bookmark ${name}`}
       disabled={!hydrated}
@@ -23,7 +26,7 @@ export function BookmarkButton({ id, name, onToggle }: { id: NameId; name: strin
       }}
     >
       <Bookmark size={17} fill={bookmarked ? "currentColor" : "none"} aria-hidden="true" />
-      Bookmark
+      {!iconOnly && "Bookmark"}
     </button>
   );
 }

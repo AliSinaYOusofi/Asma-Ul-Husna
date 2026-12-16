@@ -3,13 +3,17 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useStore } from "zustand";
 import { createStore, type StoreApi } from "zustand/vanilla";
+import type { ReadingTiming } from "@/features/names/useAutoPlay";
 import { createPreferencesStore, preferenceStorage } from "./preferences";
 import { createProgressStore, progressStorage } from "./progress";
 
 type Stores = {
   preferences: ReturnType<typeof createPreferencesStore>;
   progress: ReturnType<typeof createProgressStore>;
+  speaking: StoreApi<boolean>;
+  immersive: StoreApi<boolean>;
   autoPlayFocus: StoreApi<boolean>;
+  readingTiming: StoreApi<ReadingTiming | null>;
 };
 
 const StoreContext = createContext<Stores | null>(null);
@@ -18,7 +22,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [stores] = useState<Stores>(() => ({
     preferences: createPreferencesStore(),
     progress: createProgressStore(),
+    speaking: createStore(() => false),
+    immersive: createStore(() => false),
     autoPlayFocus: createStore(() => false),
+    readingTiming: createStore<ReadingTiming | null>(() => null),
   }));
 
   useEffect(() => {
@@ -59,12 +66,33 @@ export function usePreferencesHydrated(): boolean {
   return useSyncExternalStore(persist.onFinishHydration, persist.hasHydrated, () => false);
 }
 
+export function useSpeaking() {
+  return useStore(useStores().speaking);
+}
+
+export function useSetSpeaking() {
+  return useStores().speaking.setState;
+}
+
+export function useImmersive() {
+  const store = useStores().immersive;
+  return [useStore(store), store.setState] as const;
+}
+
 export function useAutoPlayFocus(): boolean {
   return useStore(useStores().autoPlayFocus);
 }
 
 export function useSetAutoPlayFocus() {
   return useStores().autoPlayFocus.setState;
+}
+
+export function useReadingTiming() {
+  return useStore(useStores().readingTiming);
+}
+
+export function useSetReadingTiming() {
+  return useStores().readingTiming.setState;
 }
 
 export function useProgress<T>(selector: (state: ReturnType<Stores["progress"]["getState"]>) => T): T {

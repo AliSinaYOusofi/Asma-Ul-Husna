@@ -1,0 +1,122 @@
+.arch {
+  --polish: clamp(0%, (var(--sky-phase) - 0.16) * 250%, 100%);
+  --gold-low: color-mix(in srgb, #976025, #a87b3d var(--polish));
+  --gold-mid: color-mix(in srgb, #b9843b, #e4b970 var(--polish));
+  --gold-high: color-mix(in srgb, #f5cc78, #fff0b7 var(--polish));
+  inset: max(2.5rem, 5%) 0 0;
+  margin: auto;
+  width: min(90vw, 98svh);
+  container-type: size;
+  color: var(--gold-mid);
+}
+
+.frame,
+.progress {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke-linejoin: round;
+}
+
+.frame {
+  opacity: 0.72;
+  mask-image: linear-gradient(black 48%, transparent 91%);
+}
+
+.outer { stroke-width: 1.55; }
+.inner { stroke-width: 1.1; }
+.weave { opacity: 0.58; stroke-width: 0.9; }
+.chain { stroke-width: 1.3; }
+
+/* Size the rosette from the arch height so it stays circular on narrow screens. */
+.pendant {
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  translate: -50% 0;
+  width: 8cqh;
+  height: 8%;
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+  opacity: 0.9;
+}
+
+.jewel { fill: var(--gold-high); }
+
+.glint {
+  fill: #fff8cd;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px #ffdc80);
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+.sides { display: none; }
+
+.progress {
+  stroke: light-dark(#995a0e, #ffdf8c);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: var(--remaining);
+}
+
+/* Pausing removes the animation and holds the clock's exact offset. */
+.progress[data-running="true"] {
+  animation: read-name var(--reading-time) steps(4, end) forwards;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-animation="system"]) .progress[data-running="true"] {
+    animation-timing-function: linear;
+  }
+
+  :global([data-animation="system"]) .glint {
+    animation: glimmer 19s ease-in-out 4s infinite;
+  }
+
+  /* Both home and direct Name links draw the outline once on first entry. */
+  :global(html:not([data-initial-animation="reduced"]) [data-opening]:is([data-preferences-ready="false"], [data-animation="system"])) .arch {
+    .outer, .inner {
+      stroke-dasharray: 1;
+      animation: trace 1450ms cubic-bezier(.2,.52,.36,1) backwards;
+    }
+    .inner { animation-delay: 110ms; }
+    .inlay { animation: illuminate 830ms ease-out 470ms backwards; }
+    .chain, .pendant { animation: illuminate 800ms ease-out 190ms backwards; }
+  }
+}
+
+@keyframes trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes illuminate { from { opacity: 0; } }
+@keyframes read-name { to { stroke-dashoffset: 0; } }
+
+@keyframes glimmer {
+  0%, 9%, 100% { opacity: 0; scale: 0.35; }
+  3% { opacity: 0.95; scale: 1; }
+  5% { opacity: 0.45; scale: 0.85; }
+}
+
+@media (max-aspect-ratio: 4/5), (max-width: 40rem) {
+  .arch { top: max(6rem, 10%); height: 74%; margin: 0 auto; }
+}
+
+@media (max-width: 40rem) {
+  .arch { top: max(3.5rem, 8%); height: 80%; }
+}
+
+@media (max-width: 40rem), (max-height: 36rem) {
+  .outer { stroke-width: 2.25; }
+  .inner { stroke-width: 1.65; }
+  .weave { stroke-width: 1.2; }
+  .inlay, .chain { stroke-width: 1.75; }
+  .progress { stroke-width: 3.4; }
+}
+
+@media (max-height: 31rem), (max-height: 36rem) and (min-aspect-ratio: 1/1) {
+  .arch { top: 0; height: 100%; }
+  .pendant, .chain, .full { display: none; }
+  .sides { display: inline; }
+  .frame { mask-image: linear-gradient(transparent 21%, black 37%, black 48%, transparent 91%); }
+}

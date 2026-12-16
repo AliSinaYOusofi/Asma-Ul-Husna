@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useState } from "react";
+import { type CSSProperties, useCallback, useId, useState } from "react";
 import type { NameRecord } from "@/data/names/catalog";
 import {
   defaultNameDisplayStyle,
@@ -20,9 +20,18 @@ type NameArtProps = Readonly<{
 function SvgNameArt({ src, arabic, homeEntrance }: { src: string; arabic: string; homeEntrance?: boolean }) {
   const [loaded, setLoaded] = useState(false);
   const filterId = useId();
+  // A remounted, already decoded SVG can be painted immediately. Waiting for
+  // Next Image's load callback would flash the live-text fallback for a frame.
+  const checkCachedArt = useCallback((image: HTMLImageElement | null) => {
+    if (image?.complete && image.naturalWidth > 0) setLoaded(true);
+  }, []);
 
   return (
-    <span className={styles.content} data-loaded={loaded}>
+    <span
+      className={styles.content}
+      data-loaded={loaded}
+      style={{ "--art-mask": `url("${src}")` } as CSSProperties}
+    >
       <span className={styles.text}>{arabic}</span>
       <svg width="0" height="0" className={styles.filter} aria-hidden="true">
         <filter id={filterId} colorInterpolationFilters="sRGB">
@@ -31,6 +40,7 @@ function SvgNameArt({ src, arabic, homeEntrance }: { src: string; arabic: string
         </filter>
       </svg>
       <Image
+        ref={checkCachedArt}
         className={styles.artwork}
         src={src}
         alt=""
@@ -56,7 +66,7 @@ export default function NameArt({
   const src = displayStyle === null ? undefined : resolveNameArtwork(displayStyle, name.id);
 
   return (
-    <span className={className ? `${styles.root} ${className}` : styles.root} lang="ar" dir="rtl" data-home-entrance={homeEntrance ? "art" : undefined}>
+    <span className={className ? `${styles.root} ${className}` : styles.root} lang="ar" dir="rtl">
       {src ? (
         <SvgNameArt key={src} src={src} arabic={name.arabic} homeEntrance={homeEntrance} />
       ) : (

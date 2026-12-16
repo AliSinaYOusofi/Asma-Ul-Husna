@@ -1,28 +1,41 @@
 .dialog {
   --settings-accent: light-dark(#79511c, #f0cd8f);
+  --popup-origin: calc(100% - var(--settings-anchor, 1.375rem)) top;
   --settings-line: color-mix(in srgb, currentColor 17%, transparent);
   --settings-muted: color-mix(in srgb, currentColor 77%, transparent);
   --settings-padding: clamp(1rem, 4vw, 1.375rem);
+  flex-direction: column;
   position: fixed;
   inset: var(--settings-top) var(--settings-right) auto auto;
   inline-size: min(27rem, calc(100% - var(--settings-right) - 0.75rem));
-  max-block-size: min(36rem, calc(100dvh - var(--settings-top) - 0.75rem));
+  max-block-size: min(48rem, calc(100dvh - var(--settings-top) - 0.75rem));
   margin: 0;
   padding: 0;
+  text-align: start;
   overflow: hidden;
-  border: 1px solid var(--settings-line);
-  border-radius: 1rem;
-  background: light-dark(#fffaf0, #101e34);
-  color: inherit;
-  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 20%);
+  border: 1px solid light-dark(#b68d4f85, #eac58966);
+  border-radius: 1.375rem;
+  background-color: light-dark(#fffaf0, #101e34);
+  background-image: radial-gradient(ellipse 110% 12rem at 20% -3rem,
+    light-dark(#f3cf8440, #698fb627), transparent);
+  /* Match the panel's own background while the sky changes behind it. */
+  color: light-dark(var(--environment-light-foreground), var(--environment-dark-foreground));
+  box-shadow: inset 0 1px 0 #ffffff26, 0 0.375rem 1rem #060e211a, 0 1.5rem 4rem #060e2138;
 }
 
 .dialog:is(:popover-open, [open]) {
   display: flex;
-  flex-direction: column;
+}
+
+.dialog[popover]::backdrop {
+  background: rgb(5 13 31 / 12%);
+  pointer-events: none;
 }
 
 .modal {
+  --popup-origin: 50% 76%;
+  --popup-enter-from: translateY(1rem) scale(0.945);
+  --popup-open: 370ms;
   inset: 0;
   inline-size: min(27rem, calc(100% - 1.5rem));
   max-block-size: calc(100dvh - 1.5rem);
@@ -30,26 +43,32 @@
 }
 
 .modal::backdrop {
-  background: rgb(4 13 26 / 38%);
+  background: rgb(4 13 30 / 42%);
+  backdrop-filter: blur(4px);
+}
+
+.modal:not([open])::backdrop {
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .dialog:is(:popover-open, [open])[data-animation="system"] {
-    animation: settings-appear 160ms ease-out;
-    transition: background-color var(--theme-duration) var(--theme-ease);
-  }
-
   .dialog[data-animation="system"] .group legend {
     transition: color var(--theme-foreground-transition);
   }
-}
 
-@keyframes settings-appear {
-  from { opacity: 0; translate: 0 -0.25rem; }
-  to { opacity: 1; translate: 0 0; }
+  .dialog[data-animation="system"] .close {
+    transition: background-color 170ms ease, color 170ms ease, scale 150ms ease;
+  }
+
+  .dialog[data-animation="system"] .close:active { scale: 0.9; }
+
+  .dialog[data-animation="system"] :is(.sounds button, .select select, .durationInput) {
+    transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+  }
 }
 
 .dialogHeader {
+  position: relative;
   display: flex;
   flex: none;
   align-items: center;
@@ -59,11 +78,25 @@
   border-block-end: 1px solid var(--settings-line);
 }
 
+/* A fine gold accent echoes the ornament at the top of the arch. */
+.dialogHeader::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: var(--settings-padding);
+  width: 3.75rem;
+  height: 1px;
+  background: linear-gradient(90deg, var(--settings-accent), transparent);
+}
+
 .dialogContent {
   min-block-size: 0;
   padding: 0.75rem var(--settings-padding) 1rem;
   overflow: auto;
   overscroll-behavior: contain;
+  scroll-padding-block: 1rem;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--settings-accent) 50%, transparent) transparent;
 }
 
 .close {
@@ -72,13 +105,16 @@
   place-items: center;
   inline-size: 2.75rem;
   block-size: 2.75rem;
-  border-radius: 0.625rem;
+  border-radius: 50%;
+  margin-inline-end: -0.375rem;
   color: var(--settings-muted);
+  background: color-mix(in srgb, currentColor 5%, transparent);
   cursor: pointer;
 }
 
-.close:hover {
-  background: color-mix(in srgb, currentColor 10%, transparent);
+.close:is(:hover, :focus-visible) {
+  color: var(--settings-accent);
+  background: color-mix(in srgb, currentColor 12%, transparent);
 }
 
 .dialogHeader h2,
@@ -89,8 +125,8 @@
 
 .dialogHeader h2 {
   margin: 0;
-  font-size: 2rem;
-  line-height: 1;
+  font-size: clamp(1.5rem, 7.5vw, 2rem);
+  line-height: 1.1;
 }
 
 .settings {
@@ -189,6 +225,34 @@
   inline-size: 1.25rem;
   block-size: 1.25rem;
   accent-color: currentColor;
+}
+
+.sounds {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.375rem;
+  margin-block: 0.25rem;
+}
+
+.sounds button {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  padding: 0.5rem 0;
+  font-size: 0.8125rem;
+  border: 1px solid var(--settings-line);
+  border-radius: 0.75rem;
+  cursor: pointer;
+}
+
+.sounds button:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--settings-accent);
+}
+
+.sounds button[aria-pressed="true"] {
+  color: var(--settings-accent);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  box-shadow: inset 0 0 0 1px currentColor;
 }
 
 .volume {

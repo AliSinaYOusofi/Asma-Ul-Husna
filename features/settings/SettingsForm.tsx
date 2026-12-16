@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { AmbientControls } from "@/features/audio/AmbientControls";
 import { colorModes } from "@/features/appearance/color-modes";
 import { animationOptions } from "@/features/appearance/motion";
 import { environmentOptions } from "@/features/environments/options";
@@ -90,6 +91,8 @@ export function SettingsForm() {
         <SettingChoice id="motion" label="Motion" value={animation} options={animationOptions}
           onChange={(animation) => updatePreferences({ animation })} />
       </fieldset>
+
+      <AmbientControls />
 
       <fieldset className={styles.group} disabled={!hydrated}>
         <legend>Language</legend>
