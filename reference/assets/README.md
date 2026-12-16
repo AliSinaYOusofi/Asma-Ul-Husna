@@ -14,6 +14,8 @@ Open the [day and night preview](sky/Preview.html), the [calligraphy explorer](h
 
 The readable collections retain their SIL Open Font License files beside the production artwork. The Lateef license in `sky/Lateef-OFL.txt` is byte-identical to the production copy and belongs to the original Sky reference package.
 
-Sky uses a transparent WebP cloud bank generated with OpenAI ImageGen. The three original cloud SVGs in the Sky asset folder are retained as references.
+Sky and Misty valley use transparent WebP panoramas generated with OpenAI ImageGen. The [ridge and cloud deck prompts](alpine-scenery-prompts.txt) include the production dimensions. The original arch, moon, sun, mountains, and three cloud SVGs remain as references.
+
+Moonlit ocean uses a [coastal panorama](sky/ocean-prompt.txt) behind its animated reflections. The same WebP supplies the still water when motion is reduced or WebGL 2 is unavailable.
 
 The [readable collections notes](readable/README.md) document the Arabic vocalization choices for editorial review. The [Hadysylmy collection notes](hadysylmy/README.md) record attribution and partial license verification. Confirm rights for the full collection before publishing its artwork.

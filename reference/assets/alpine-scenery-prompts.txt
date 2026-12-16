@@ -1,0 +1,14 @@
+Sky and Misty valley
+
+Generated with built-in ImageGen using transparent backgrounds at 2172 × 724.
+The production WebPs use quality 81 and alpha quality 65. The ridge is
+1920 × 640. Only the bottom 471 rows of each cloud panorama are displayed,
+encoded at 1680 × 364 for the deck and 1920 × 416 for the bank.
+
+alpine-ridge.webp
+
+Photorealistic-natural. Create an ultra wide 3:1 panoramic alpine ridge cutout with actual TRANSPARENT sky. Full bleed from left edge to right edge and all the way to the bottom. Cinematic long-lens photograph of a distant Himalayan mountain chain from above the cloud line, calm clear dawn, warm light grazing the snow from the right, intricate glacial gullies and craggy rock, pale apricot snow highlights, muted slate blue and lavender shadows, many successively more hazy mountain ranges receding in the distance. Asymmetric natural skyline, a dramatic snow summit at the left fifth, smaller distant peaks dipping low across the center, another crag at the far right. Continuous terrain across the entire width of the bottom two thirds of the frame, summit tips extend well up into frame. Keep detail at the ridgeline. No sky, sun, mist above the peaks, clouds, type, borders, trees or buildings. Realistic landscape photography for a website parallax layer.
+
+cloud-deck.webp
+
+Photorealistic-natural. An ultra wide 3:1 panoramic cutout of a sea of realistic clouds seen from above, with genuinely transparent sky. Full bleed cloud deck from the left edge to the right edge and continuously all the way to the bottom. Long lens aerial photograph at sunrise. Delicate, irregular rolling stratocumulus with finely textured billows of varying sizes, thin wisps, soft feathered translucent upper edges. Soft peach and ivory light coming from the right catches the cloud tops with dusty lavender blue shadows. Brightest on the right. Distant small ripples across the center horizon, pillowy banks rolling up at left and right, airy gaps revealing depth. Clouds fill lower two thirds of image with empty transparent area above. No mountains, sun, visible sky, ground, strokes or text. Natural, luminous and serene. Website parallax layer.

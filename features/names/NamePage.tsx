@@ -331,7 +331,7 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
             </button>
           </div>
         </div>
-        <details key={slug} inert={playing} className={actions.attribution} data-home-entrance="credits">
+        {/* <details key={slug} inert={playing} className={actions.attribution} data-home-entrance="credits">
           <summary>Media credits</summary>
           {pronunciation && (
             <p>
@@ -350,7 +350,7 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
             {" by Matúš Motlo · "}<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
             {" · Resized, cropped and color adjusted"}
           </p>
-        </details>
+        </details> */}
       </footer>
     </main>
   );
