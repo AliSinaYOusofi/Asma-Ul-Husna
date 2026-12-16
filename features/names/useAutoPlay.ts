@@ -5,6 +5,8 @@ type Clock = {
   schedule: (callback: () => void, delay: number) => () => void;
 };
 
+export type ReadingTiming = Readonly<{ durationMs: number; remainingMs: number; running: boolean }>;
+
 // Browsers use a signed 32-bit timeout delay. Longer reading times use multiple timers.
 const maxTimerDelay = 2_147_483_647;
 
@@ -50,10 +52,23 @@ export function createReadingClock(
     }, Math.min(remaining, maxTimerDelay));
   }
 
-  return { pause, resume };
+  function timing(): ReadingTiming {
+    return {
+      durationMs: readingMs,
+      remainingMs: cancelTimer ? Math.max(0, deadline - clock.now()) : remaining,
+      running: Boolean(cancelTimer),
+    };
+  }
+
+  return { pause, resume, timing };
 }
 
-export function useAutoPlay(readyName: string | null, readingMs: number, onElapsed: () => void) {
+export function useAutoPlay(
+  readyName: string | null,
+  readingMs: number,
+  onElapsed: () => void,
+  setTiming: (timing: ReadingTiming | null) => void,
+) {
   const [paused, setPaused] = useState(false);
   const manualPause = useRef(false);
   const syncClock = useRef<(() => void) | null>(null);
@@ -68,6 +83,8 @@ export function useAutoPlay(readyName: string | null, readingMs: number, onElaps
     function sync() {
       if (canRun()) clock.resume();
       else clock.pause();
+      // Resynchronize only at clock boundaries, never render React on each frame.
+      setTiming(clock.timing());
     }
 
     syncClock.current = sync;
@@ -76,10 +93,11 @@ export function useAutoPlay(readyName: string | null, readingMs: number, onElaps
 
     return () => {
       clock.pause();
+      setTiming(null);
       document.removeEventListener("visibilitychange", sync);
       syncClock.current = null;
     };
-  }, [readingMs, readyName]);
+  }, [readingMs, readyName, setTiming]);
 
   const setManualPause = useCallback((value: boolean) => {
     manualPause.current = value;

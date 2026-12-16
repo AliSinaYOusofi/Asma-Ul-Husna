@@ -44,6 +44,21 @@ test("a reading interval starts on resume and elapses only once", () => {
   assert.equal(clock.elapsed(), 1);
 });
 
+test("arch timing follows the actual reading clock across pauses and completion", () => {
+  const clock = setup(undefined, 2_500);
+  clock.resume();
+  clock.tick(750);
+  assert.deepEqual(clock.timing(), { durationMs: 2_500, remainingMs: 1_750, running: true });
+  clock.pause();
+  clock.tick(15_000);
+  assert.deepEqual(clock.timing(), { durationMs: 2_500, remainingMs: 1_750, running: false });
+  clock.resume();
+  clock.tick(1_749);
+  assert.equal(clock.timing().remainingMs, 1);
+  clock.tick(1);
+  assert.deepEqual(clock.timing(), { durationMs: 2_500, remainingMs: 0, running: false });
+});
+
 test("custom pace converts seconds, minutes, and hours to reading time", () => {
   assert.equal(getAutoPlayReadingMs(defaultAutoPlaySettings), 6_000);
   for (const [amount, unit, expected] of [[2.5, "seconds", 2_500], [2, "minutes", 120_000], [1.5, "hours", 5_400_000]]) {

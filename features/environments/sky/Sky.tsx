@@ -1,12 +1,163 @@
+"use client";
+
+import { type CSSProperties, memo, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { EnvironmentId } from "../options";
 import type { EnvironmentBackgroundProps } from "../registry";
+import { Landscape } from "./Landscape";
+import { GoldenArch } from "./GoldenArch";
+import { scenePlaybackRate } from "./sceneTransition";
 import styles from "./Sky.module.css";
 
-const layers = ["night", "stars", "sun", "moon", "mountains", "clouds", "arch"] as const;
+// Seed the scatter so the server and client render the same sky.
+function scatterStars() {
+  let seed = 117;
+  function random() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 2 ** 32;
+  }
 
-export default function Sky({ colorMode, animation }: EnvironmentBackgroundProps) {
+  return Array.from({ length: 40 }, () => ({
+    left: `${(random() * 100).toFixed(2)}%`,
+    top: `${(random() * 94).toFixed(2)}%`,
+    width: `${(1.2 + random() * 1.5).toFixed(2)}px`,
+    animationDuration: `${(6 + random() * 10).toFixed(2)}s`,
+    animationDelay: `-${(random() * 16).toFixed(2)}s`,
+  } satisfies CSSProperties));
+}
+
+const stars = scatterStars();
+
+const Scene = memo(function Scene({ scene }: { scene: EnvironmentId }) {
+  const clouds = scene === "sky" || scene === "valley";
   return (
-    <div aria-hidden="true" data-color-mode={colorMode} data-animation={animation} className={styles.sky}>
-      {layers.map((layer) => <div key={layer} className={styles[layer]} />)}
+    <div className={styles.sky} data-scene={scene}>
+      <div className={styles.peach} />
+      <div className={styles.violet} />
+      <div className={styles.night} />
+      <div className={styles.sun} />
+      <div className={styles.horizon}>
+        {scene === "sky" ? <div className={styles.mountains} /> : <Landscape scene={scene} />}
+      </div>
+      {clouds && <div className={`${styles.clouds} ${styles.far}`} />}
+      <div className={styles.afterglow} />
+      {clouds && <div className={`${styles.clouds} ${styles.middle}`} />}
+      {scene !== "ocean" && <div className={styles.sunlight} />}
+      {scene === "sky" && <div className={`${styles.clouds} ${styles.near}`} />}
+    </div>
+  );
+});
+
+type ScenePair = { base: EnvironmentId; incoming: EnvironmentId | null; animate: boolean };
+
+function Scenery({ environment, animate }: { environment: EnvironmentId; animate: boolean }) {
+  const stack = useRef<HTMLDivElement>(null);
+  const [pair, setPair] = useState<ScenePair>({ base: environment, incoming: null, animate });
+  const { base, incoming } = pair;
+  // Hydration and motion changes should never create a second landscape.
+  if (pair.animate !== animate || (!animate && base !== environment)) {
+    setPair({ base: environment, incoming: null, animate });
+  } else if (!incoming && base !== environment) {
+    setPair({ base, incoming: environment, animate });
+  }
+
+  useLayoutEffect(() => {
+    const layer = stack.current?.lastElementChild;
+    if (!incoming || !layer) return;
+    // Only the two finite animations participate. Keep the opaque base until
+    // the fade completes, even if the user changes direction more than once.
+    const animations = layer.getAnimations();
+    const [fade] = animations;
+    const horizon = layer.querySelector(`.${styles.horizon}`);
+    if (horizon) animations.push(...horizon.getAnimations());
+    const progress = fade?.effect?.getComputedTiming().progress ?? 1;
+    const rate = scenePlaybackRate(base, incoming, environment, progress);
+    for (const animation of animations) animation.updatePlaybackRate(rate);
+
+    let cancelled = false;
+    void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
+      if (cancelled) return;
+      const settled = rate < 0 ? base : incoming;
+      setPair({ base: fade ? settled : environment, incoming: null, animate });
+    });
+    return () => { cancelled = true; };
+  }, [animate, base, incoming, environment]);
+
+  return (
+    <div ref={stack}>
+      <Scene key={base} scene={base} />
+      {incoming && <Scene key={incoming} scene={incoming} />}
+    </div>
+  );
+}
+
+export default function Sky({ environment, colorMode, animation }: EnvironmentBackgroundProps) {
+  const sky = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!sky.current || animation !== "system") return;
+    const { style } = sky.current;
+    const mouse = window.matchMedia("(any-pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)");
+    let frame: number | undefined;
+    let x = 0;
+    let y = 0;
+
+    function pan() {
+      frame = undefined;
+      style.setProperty("--pan-x", `${((0.5 - x / window.innerWidth) * 16).toFixed(2)}px`);
+      style.setProperty("--pan-y", `${((0.5 - y / window.innerHeight) * 8).toFixed(2)}px`);
+    }
+
+    function move(event: PointerEvent) {
+      if (event.pointerType !== "mouse" || event.buttons !== 0) return;
+      x = event.clientX;
+      y = event.clientY;
+      if (frame === undefined) frame = requestAnimationFrame(pan);
+    }
+
+    function reset() {
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      frame = undefined;
+      style.removeProperty("--pan-x");
+      style.removeProperty("--pan-y");
+    }
+
+    function detach() {
+      window.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerleave", reset);
+      window.removeEventListener("blur", reset);
+      window.removeEventListener("resize", reset);
+      reset();
+    }
+
+    function sync() {
+      if (!mouse.matches) return detach();
+      window.addEventListener("pointermove", move, { passive: true });
+      document.addEventListener("pointerleave", reset);
+      window.addEventListener("blur", reset);
+      window.addEventListener("resize", reset);
+    }
+
+    sync();
+    mouse.addEventListener("change", sync);
+    return () => {
+      mouse.removeEventListener("change", sync);
+      detach();
+    };
+  }, [animation]);
+
+  return (
+    <div ref={sky} aria-hidden="true" data-color-mode={colorMode} data-animation={animation}
+      data-full-moon={environment === "ocean" ? "" : undefined} className={styles.stage}>
+      <Scenery environment={environment} animate={animation === "system"} />
+      <div className={styles.stars}>
+        {stars.map((style, index) => <span key={index} className={styles.star} style={style} />)}
+        <span className={styles.meteor} />
+        <span className={styles.meteor} />
+        <span className={styles.meteor} />
+      </div>
+      <div className={styles.moonGlow} />
+      <div className={styles.lunarDisc} />
+      <GoldenArch />
     </div>
   );
 }

@@ -2,6 +2,7 @@
   display: grid;
   place-items: center;
   inline-size: 100%;
+  max-inline-size: var(--name-art-width, 100%);
   min-block-size: var(--name-art-height, clamp(9.375rem, 32svh, 21.25rem));
   block-size: var(--name-art-height, auto);
 }
@@ -24,6 +25,14 @@
   overflow-wrap: anywhere;
 }
 
+/* At-Tawwab uses corrected live Arabic text in both artwork styles. */
+.root > .text {
+  font-size: var(--name-fallback-size, clamp(2rem, 9vw, 6rem));
+  translate: 0 var(--name-fallback-offset, 0px);
+  /* The clipped gold gradient needs room above the shadda and vowels. */
+  line-height: 2.1;
+}
+
 .filter {
   position: absolute;
 }
@@ -32,6 +41,7 @@
   opacity: 0;
   pointer-events: none;
   object-fit: contain;
+  object-position: var(--name-art-position, center);
 }
 
 @supports (filter: url("#color")) {
@@ -59,28 +69,65 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  [data-auto-play-phase="incoming"][data-auto-play-transition="calligraphy"][data-animation="system"] .root {
-    animation: name-art-reveal var(--auto-play-enter-duration) cubic-bezier(0.2, 0.7, 0.3, 1) both;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  @supports (filter: url("#color")) {
-    :global(html:not([data-initial-animation="reduced"])) [data-home][data-animation="system"]
-      .root[data-home-entrance="art"] .content {
-      :is(.text, .artwork) {
-        transition: opacity 240ms ease;
-      }
+  [data-ink] .root {
+    --glint: light-dark(#b87925, #e1a949);
+    --shine: linear-gradient(108deg,
+      transparent 42%, color-mix(in srgb, var(--glint) 32%, transparent) 46%,
+      var(--glint) 49%, light-dark(#f2cc77, #ffedae) 50.3%,
+      var(--glint) 51.2%, transparent 57%);
+    animation: ink-flow var(--ink-duration) cubic-bezier(.28, .38, .63, .94) var(--ink-delay) backwards;
+  }
 
-      &[data-loaded="true"] .text {
-        position: static;
-      }
+  /* Clip the moving reflection to the exact outlines of the selected SVG. */
+  [data-ink] .content::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mask: var(--art-mask) var(--name-art-position, center) / contain no-repeat;
+    opacity: 0;
+  }
+
+  @supports (filter: url("#color")) and (mask-image: linear-gradient(black, black)) {
+    [data-ink] .content :is(.artwork, .text) {
+      transition: opacity 160ms ease-out;
+    }
+
+    [data-ink] .content[data-loaded="true"]::after {
+      opacity: 0.84;
+    }
+  }
+
+  [data-ink] .content::after,
+  [data-ink] .text {
+    background-size: 240% 100%;
+    background-repeat: no-repeat;
+    animation: gold-pass var(--gold-duration) cubic-bezier(.31, .16, .61, .88)
+      calc(var(--ink-delay) + var(--ink-duration));
+  }
+
+  @supports not (background-clip: text) {
+    [data-ink] .text { animation: none; }
+  }
+
+  /* The text fallback, including Name 80, gets the same single pass. */
+  @supports (background-clip: text) {
+    [data-ink] .text {
+      background-color: currentColor;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
   }
 }
 
-@keyframes name-art-reveal {
-  from { clip-path: inset(-0.375rem -0.375rem -0.375rem 100%); }
-  to { clip-path: inset(-0.375rem); }
+@keyframes ink-flow {
+  from { mask: url(/assets/ink-edge.svg) 0% 50% / 240% 100% no-repeat; }
+  to { mask: url(/assets/ink-edge.svg) 100% 50% / 240% 100% no-repeat; }
+}
+
+@keyframes gold-pass {
+  from, to { background-image: var(--shine); }
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
 }

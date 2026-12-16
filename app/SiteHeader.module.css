@@ -1,5 +1,6 @@
 .header {
-  --gold: light-dark(#79511c, #f0cd8f);
+  --gold: var(--sky-header-gold, light-dark(#79511c, #f0cd8f));
+  color: var(--sky-header-ink, inherit);
   display: grid;
   grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
   align-items: center;
@@ -99,9 +100,18 @@
   color: var(--gold);
 }
 
+.immersive {
+  justify-content: center;
+  inline-size: 2.75rem;
+  cursor: pointer;
+}
+
+.immersive svg { color: var(--gold); }
+.immersive:hover { background-color: color-mix(in srgb, var(--gold) 12%, transparent); border-radius: 50%; }
+
 .themeToggle {
-  --theme-icon-light: #79511c;
-  --theme-icon-dark: #f0cd8f;
+  --theme-icon-light: var(--gold);
+  --theme-icon-dark: var(--gold);
   display: inline-grid;
   place-items: center;
   inline-size: 2.75rem;
@@ -147,6 +157,7 @@
   }
 }
 
+.menuButton:focus-visible,
 .brand:focus-visible,
 .item:focus-visible {
   outline: 2px solid currentColor;
@@ -169,54 +180,114 @@
   translate: 0;
 }
 
-@media (max-width: 40rem) {
+.menuButton,
+.links svg,
+.themeLabel {
+  display: none;
+}
+
+@media (max-width: 48rem), (max-height: 31rem) and (max-width: 60rem) {
   .header {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    padding-block: 0.25rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: 0.375rem;
   }
 
-  .brand {
-    justify-self: center;
+  .menuButton {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border-radius: 50%;
+    cursor: pointer;
   }
 
+  .menuButton svg { grid-area: 1 / 1; }
+
+  .menuButton svg:last-child,
+  .header:has(.nav:popover-open) .menuButton svg:first-child {
+    opacity: 0;
+    transform: rotate(-40deg) scale(0.72);
+  }
+
+  .header:has(.nav:popover-open) .menuButton svg:last-child {
+    opacity: 1;
+    transform: none;
+  }
+
+  .menuButton:is(:hover, :focus-visible),
+  .header:has(.nav:popover-open) .menuButton {
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  /* Keep sizing and glass in place until the closing transition finishes. */
   .nav {
-    grid-column: 1;
-    grid-template-columns: auto auto;
-    gap: clamp(0.5rem, 2.5vw, 1.25rem);
+    --popup-open: 300ms;
+    --popup-close: 225ms;
+    --gold: light-dark(#88581c, #f0cd8f);
+    position: fixed;
+    inset: 3.5rem max(0.875rem, 4vw) auto auto;
+    display: none;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+    padding: 0.5rem;
+    inline-size: min(15rem, 92vw);
+    max-block-size: calc(100dvh - 4.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    color: light-dark(#0b3045, #fff4de);
+    background: light-dark(#fffaf0f0, #101e34ed);
+    border: 1px solid color-mix(in srgb, var(--gold) 48%, transparent);
+    border-radius: 1.25rem;
+    box-shadow: 0 1rem 2.5rem #07122533;
+    backdrop-filter: blur(18px);
   }
 
-  .links {
-    gap: clamp(0.5rem, 2.5vw, 1.25rem);
+  .nav:popover-open { display: grid; }
+
+  .header:has([role="dialog"]:popover-open) .nav { --popup-close: 155ms; }
+
+  .links, .utilities {
+    display: grid;
+    justify-self: stretch;
+    justify-content: stretch;
+    gap: 0.125rem;
+  }
+
+  .utilities {
+    margin-block-start: 0.375rem;
+    border-block-start: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+    padding-block-start: 0.375rem;
   }
 
   .item {
-    font-size: 0.75rem;
-  }
-
-  .settings svg {
-    display: none;
-  }
-}
-
-@media (36rem <= width <= 40rem) and (max-height: 31rem) {
-  .header {
-    grid-template-columns: max-content minmax(0, 1fr);
-    justify-items: stretch;
-    column-gap: 0.75rem;
-  }
-
-  .brand {
-    justify-self: start;
-  }
-
-  .nav {
-    grid-column: 2;
-    grid-template-columns: minmax(0, 1fr) auto;
+    inline-size: 100%;
     gap: 0.75rem;
+    padding-inline: 0.875rem;
+    font-size: 0.9375rem;
+    border-radius: 0.75rem;
   }
 
-  .links {
-    gap: 0.75rem;
+  .item:is(:hover, [aria-current], :active) {
+    text-decoration: none;
+    background-color: color-mix(in srgb, var(--gold) 12%, transparent);
+  }
+
+  .immersive, .immersive:hover { justify-content: start; border-radius: 0.75rem; }
+  .links svg, .themeLabel { display: block; }
+  .links svg, .settings svg { color: var(--gold); inline-size: 1.125rem; }
+  .themeToggle { grid-template-columns: 1.125rem auto; justify-items: start; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .header[data-animation="system"] .menuButton {
+      transition: background-color 180ms ease;
+    }
+
+    .header[data-animation="system"] .menuButton svg {
+      transition: opacity 150ms ease, transform 245ms cubic-bezier(.2,.8,.25,1);
+    }
+
+    .header[data-animation="system"] .item {
+      transition: background-color 140ms ease;
+    }
   }
 }

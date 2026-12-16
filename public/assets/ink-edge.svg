@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 500" preserveAspectRatio="none">
+  <!-- A bowed wet edge leads along the baseline. The upper marks follow. -->
+  <defs>
+    <filter id="soft" x="-20%" y="-30%" width="140%" height="160%">
+      <feGaussianBlur stdDeviation="22 10"/>
+    </filter>
+    <path id="wash" d="M1260 -100 C1350 80 1160 105 1210 186
+      S1060 266 1110 328 S1220 365 1140 456 L1080 600 H2600 V-100Z"/>
+  </defs>
+  <g fill="white" filter="url(#soft)">
+    <use href="#wash" x="-54" opacity=".18"/>
+    <use href="#wash" x="-18" opacity=".48"/>
+    <use href="#wash" x="24"/>
+  </g>
+</svg>

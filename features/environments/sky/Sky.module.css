@@ -1,77 +1,497 @@
-.sky{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(#adc9e1,#f9eee7 50%,#ffce9f 72%,#ffedcf)}
-.sky>*{position:absolute;inset:0}
-.night{opacity:var(--sky-night-opacity,0);background:linear-gradient(#06102a,#17335b 46%,#56648a 74%,#b28d99)}
-.stars{mask-image:radial-gradient(ellipse at 50% 68%,transparent 19%,black 62%);background:url(/assets/environments/sky/stars.svg) center top/cover;opacity:var(--sky-night-opacity,0);bottom:24%}
-.sun,.moon{width:clamp(210px,26vw,490px);aspect-ratio:1;inset:auto;translate:-50% -50%;background-size:contain}
-.sun{left:77%;top:68%;background-image:url(/assets/environments/sky/sun.svg);opacity:var(--sky-sun-opacity,1);transform:var(--sky-sun-transform,none)}
-.moon{left:81%;top:21%;background-image:url(/assets/environments/sky/moon.svg);opacity:var(--sky-night-opacity,0);transform:var(--sky-moon-transform,translateY(18vh))}
-.mountains{top:auto;height:30%;background:url(/assets/environments/sky/mountains.svg) center/100% 100% no-repeat;filter:var(--sky-night-land-filter,none)}
+.stage,
+:where(.stage) > *,
+.sky,
+:where(.sky) > * {
+  position: absolute;
+  inset: 0;
+}
+
+.stage {
+  --moon-size: clamp(210px, 26vw, 490px);
+  --moon-x: 81%;
+  --moon-y: max(5.5rem, 21dvh);
+  --moon-distance: clamp(0, (1 - var(--sky-phase)) / 0.54, 1);
+  --moon-offset-x: calc(var(--moon-drift, 10vw) * var(--moon-distance));
+  --moon-offset-y: calc(var(--moon-rise, 38svh) * var(--moon-distance) * var(--moon-distance));
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sky {
+  /* Align both discs with the ocean reflection during a dissolve. Each sun
+     stays behind its own ridge, including during a simultaneous sunset. */
+  --sun-x: 81%;
+  --sun-y: 68%;
+  --bank-height: min(49svh, max(16rem, 30vw));
+  /* Day is 0, night is 1. Overlapping ranges keep sunrise and sunset symmetric. */
+  --sun-drop: clamp(0, var(--sky-phase) / 0.56, 1);
+  --sun-light: clamp(0, (0.56 - var(--sky-phase)) / 0.24, 1);
+  --sun-path: translate(calc(3vw * var(--sun-drop)), calc(15svh * var(--sun-drop)));
+  --warmth: clamp(0, min(var(--sky-phase) / 0.32, (0.79 - var(--sky-phase)) / 0.36), 1);
+  background: linear-gradient(#adc9e1, #f9eee7 50%, #ffce9f 72%, #ffedcf);
+}
+
+/* Layer static gradients so the warm horizon lingers below the violet sky. */
+.peach {
+  opacity: clamp(0, var(--sky-phase) / 0.29, 1);
+  background:
+    radial-gradient(ellipse 52% 42% at var(--sun-x) 75%, #ffdf95 0%, #ffaf6066 48%, transparent 100%),
+    linear-gradient(#8589bd, #e89baa 35%, #ffbf97 60%, #ff976f 78%, #b96680);
+}
+
+.violet {
+  opacity: clamp(0, (var(--sky-phase) - 0.24) / 0.32, 1);
+  background:
+    radial-gradient(ellipse 60% 25% at var(--sun-x) 82%, #ffa066, #ea72896e 56%, transparent),
+    linear-gradient(#211c50, #483978 32%, #724789 56%, #af6084 73%, #f48a76 83%, #874f84);
+}
+
+.night {
+  opacity: clamp(0, (var(--sky-phase) - 0.53) / 0.47, 1);
+  background: linear-gradient(#06102a, #17335b 46%, #56648a 74%, #b28d99);
+}
+
+.sky[data-scene="desert"] {
+  --hue: -24deg;
+  background: radial-gradient(ellipse 50% 46% at var(--sun-x) 72%, #ffe89c, transparent 75%),
+    linear-gradient(#ccb1bf, #f7b497 40%, #ffca8c 62%, #ff9255 78%, #bc5249);
+
+  .night {
+    background: radial-gradient(ellipse 24% 13% at var(--sun-x) 79%, #ff9062, transparent),
+      linear-gradient(#151431, #492948 42%, #75354d 69%, #ab4b47 80%, #9e4450);
+  }
+
+  .sun {
+    --sun-tint: #ffca53;
+    --sun-glow: #ffe29c7a;
+  }
+  .sunlight { height: 16svh; opacity: calc(var(--sun-light) * 0.5); }
+}
+
+.sky[data-scene="ocean"] {
+  --hue: 19deg;
+  background: linear-gradient(#88bfd7, #bce0ec 44%, #ffedcf 76%, #82b9bc);
+
+  .night {
+    background: radial-gradient(ellipse 32% 19% at 81% 79%, #a0d1d9, transparent 72%),
+      linear-gradient(#04152e, #10335b 44%, #194967 68%, #376883 80%, #103660);
+  }
+}
+
+.sky[data-scene="valley"] {
+  --hue: 26deg;
+  background: linear-gradient(#9ebdcc, #dfe9d9 46%, #ffe4c3 73%, #9cbdbc);
+
+  .night { background: linear-gradient(#061c29, #193d4c 48%, #416271 72%, #679099); }
+  .far { bottom: 2%; opacity: 0.22; }
+  .middle { opacity: 0.35; }
+}
+
+.stars {
+  --depth: 0.2;
+  --occlusion: calc(var(--moon-size) * .16);
+  inset: -3px -3px 24%;
+  /* Move a fixed cutout with the Moon instead of changing the gradient
+     across the whole star field on each frame of sunrise or sunset. */
+  mask-image: radial-gradient(ellipse at 50% 68%, transparent 19%, black 62%),
+    linear-gradient(black 82%, transparent 94%),
+    radial-gradient(circle var(--occlusion) at var(--moon-x) 50%, black 80%, transparent);
+  mask-size: 100% 100%, 100% 100%, 100% calc(2 * var(--occlusion));
+  mask-position: center, center, var(--moon-offset-x) calc(var(--moon-y) + var(--moon-offset-y) + 3px - var(--occlusion));
+  mask-repeat: no-repeat;
+  mask-composite: intersect, subtract;
+  background: url(/assets/environments/sky/stars.svg) center top / max(100%, 152svh) max(100%, 50vw);
+  opacity: clamp(0, (var(--sky-phase) - 0.42) / 0.53, 1);
+}
+
+.star {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fffbe6;
+  box-shadow: 0 0 4px 1px #b4d9ff80;
+  opacity: 0.45;
+}
+
+.meteor {
+  position: absolute;
+  left: 24%;
+  top: 14%;
+  width: clamp(3rem, 6vw, 6rem);
+  height: 1px;
+  transform-origin: left;
+  rotate: -26deg;
+  background: linear-gradient(90deg, #fffde8, #c8e5ff80 28%, transparent);
+  opacity: 0;
+  animation-delay: 14s;
+}
+
+.meteor::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #fffde8;
+  box-shadow: 0 0 6px 1px #c1deff;
+}
+
+.meteor:nth-last-child(2) {
+  left: 94%;
+  top: 36%;
+  rotate: -34deg;
+  animation-delay: 63s;
+}
+
+.meteor:last-child {
+  left: 33%;
+  top: 8%;
+  rotate: -19deg;
+  animation-delay: 122s;
+}
+
+.sun,
+.moonGlow,
+.lunarDisc {
+  --depth: 0.3;
+  aspect-ratio: 1;
+  inset: auto;
+  translate: -50% -50%;
+}
+
+.sun {
+  --heat: calc(var(--warmth) * 100%);
+  width: clamp(210px, 26vw, 490px);
+  left: var(--sun-x);
+  top: var(--sun-y);
+  opacity: var(--sun-light);
+  transform: var(--sun-path);
+  background:
+    radial-gradient(circle closest-side, #fff9cf 12%, #ffef9ddb 16%, #ffe78fa8 20%,
+      var(--sun-glow, #ffdb7961) 28%, #ffdc801c 48%, transparent 88%),
+    radial-gradient(ellipse 50% 9% at 50% 51%, #ffefac99, #ffcb672b 45%, transparent);
+}
+
+/* Feather the photograph into the glow before reaching the black margin.
+   One alpha edge avoids seams between rounded backgrounds and inset shadows. */
+.sun::before {
+  content: "";
+  position: absolute;
+  inset: 41%;
+  mask-image: radial-gradient(circle closest-side, black 84%, #000e 86%, #0003 90%, transparent 92%);
+  background:
+    linear-gradient(transparent 35%, #ffbf3f36),
+    color-mix(in srgb, var(--sun-tint, #ffe08d), #ff8b23 var(--heat))
+      url(/assets/environments/sky/sun-white-light.webp) center / 121% no-repeat;
+  background-blend-mode: normal, screen;
+  scale: 1 calc(1 - .06 * var(--sun-drop));
+}
+
+/* Thin warm haze builds below the disc as it sinks behind the terrain. */
+.sun::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 24% 6% at 50% 55%, #ff944994, transparent),
+    radial-gradient(ellipse 43% 21% at 50% 56%, #ff892c52, transparent);
+  opacity: var(--warmth);
+}
+
+.moonGlow,
+.lunarDisc {
+  left: var(--moon-x);
+  top: var(--moon-y);
+  opacity: clamp(0, (var(--sky-phase) - 0.51) / 0.38, 1);
+  transform: translate(var(--moon-offset-x), var(--moon-offset-y));
+}
+
+.moonGlow {
+  width: var(--moon-size);
+}
+
+.moonGlow::before,
+.moonGlow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.moonGlow::before {
+  inset: -22%;
+  background: radial-gradient(ellipse at 49% 51%, #f4edcb28 5%, #abd4ff20 14%, #749fff0a 35%, transparent 65%);
+}
+
+/* Keep the bloom close to the illuminated limb, inside the wider moving halo. */
+.moonGlow::after {
+  background: radial-gradient(circle at 43% 56%, #fff4cf43, #fff3c91f 8%, #c6dfff0d 17%, transparent 32%);
+}
+
+.stage[data-full-moon] .moonGlow::after { opacity: 0; }
+
+/* Only the photograph needs to blend with the scenery. The larger halo
+   uses ordinary transparency and moves independently behind it. */
+.lunarDisc {
+  width: calc(var(--moon-size) * .28);
+  transform: translate(var(--moon-offset-x), var(--moon-offset-y)) rotate(-36deg);
+  mix-blend-mode: screen;
+}
+
+/* Match the apparent diameters in the two NASA frames. Their black sky
+   disappears with screen blending, including along the rugged terminator. */
+.lunarDisc::before,
+.lunarDisc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: center / 94% no-repeat url(/assets/environments/sky/moon-crescent.webp);
+  filter: sepia(.18) brightness(1.76);
+}
+
+.lunarDisc::after {
+  background-image: url(/assets/environments/sky/moon-full.webp);
+  background-size: 102%;
+  filter: sepia(.14) brightness(1.1);
+  opacity: 0;
+}
+
+.stage[data-full-moon] .lunarDisc::after { opacity: 1; }
+
+.mountains {
+  position: absolute;
+  --depth: 0.4;
+  --shade: clamp(0, (var(--sky-phase) - 0.14) / 0.78, 1);
+  inset: auto -5px -3px;
+  height: 30%;
+  background: url(/assets/environments/sky/mountains.svg) center / 100% 100% no-repeat;
+  filter: blur(calc(3px * var(--shade))) grayscale(var(--shade))
+    brightness(calc(1 - 0.53 * var(--shade))) sepia(calc(0.95 * var(--shade)))
+    hue-rotate(calc(-180deg * var(--shade))) saturate(calc(1 + 0.8 * var(--shade)));
+}
+
 .clouds {
-  --cloud-bank-height: clamp(16rem, 30vw, 49svh);
-  --cloud-strip-width: max(114%, calc(100% + 4.5rem));
-  --cloud-travel: clamp(2rem, 5vw, 6rem);
-  top: auto;
-  right: auto;
-  bottom: -5svh;
-  left: 50%;
-  width: var(--cloud-strip-width);
-  /* Crop the transparent top of the image out of the animated layer. */
-  height: calc(var(--cloud-bank-height) * 0.65);
-  margin-left: calc(var(--cloud-strip-width) / -2);
+  --shade: clamp(0, (var(--sky-phase) - var(--shadow-start)) / 0.68, 1);
+  --travel: clamp(2rem, 5vw, 6rem);
+  --height: var(--bank-height);
+  inset: auto calc(-1 * var(--travel) - 12px) -5svh;
+  /* The upper third of the texture is transparent. */
+  height: calc(var(--height) * 0.65);
 }
 
 .clouds::before {
+  content: "";
   position: absolute;
   inset: 0;
-  content: "";
-  background: url(/assets/environments/sky/cloud-bank.webp) center bottom / max(100%, 54rem) var(--cloud-bank-height) no-repeat;
+  background: url(/assets/environments/sky/cloud-bank.webp) center bottom / max(100%, 54rem) var(--height) no-repeat;
   mask-image: linear-gradient(to bottom, transparent, black 40%);
-  filter: var(--sky-night-cloud-filter, none);
+  filter: grayscale(var(--shade)) brightness(calc(1 - 0.47 * var(--shade)))
+    sepia(calc(0.4 * var(--shade))) hue-rotate(calc(-185deg * var(--shade)))
+    saturate(calc(1 + 0.5 * var(--shade) + 0.45 * var(--warmth)));
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .sky[data-animation="system"] > :not(.clouds) {
-    transition: opacity var(--theme-duration) var(--theme-ease),
-      transform var(--theme-duration) var(--theme-ease),
-      filter var(--theme-duration) var(--theme-ease);
-  }
-
-  .sky[data-animation="system"] .clouds {
-    /* Start at the midpoint so hydration begins at the centered position. */
-    animation: skyDrift 48s ease-in-out -24s infinite alternate;
-    will-change: transform;
-  }
-
-  .sky[data-animation="system"] .clouds::before {
-    transition: filter var(--theme-duration) var(--theme-ease);
-  }
+.far {
+  --depth: 0.48;
+  --shadow-start: 0.32;
+  --height: calc(var(--bank-height) * 0.8);
+  --travel: clamp(1.5rem, 3vw, 4rem);
+  --drift: 86s;
+  bottom: 1svh;
+  opacity: 0.45;
 }
-.arch{inset:5% 0 0;margin:auto;width:min(90vw,98vh);background:url(/assets/environments/sky/arch.svg) center/100% 100% no-repeat;opacity:.72;mask-image:linear-gradient(black 48%,transparent 91%)}
 
-.sky[data-color-mode="dark"],
-:global(html[data-initial-color-mode="dark"] [data-preferences-ready="false"]) .sky {
-  --sky-night-opacity: 1;
-  --sky-sun-opacity: 0;
-  --sky-sun-transform: translateY(17vh);
-  --sky-moon-transform: none;
-  --sky-night-land-filter: blur(3px) grayscale(1) brightness(.47) sepia(.95) hue-rotate(180deg) saturate(1.8);
-  --sky-night-cloud-filter: grayscale(1) brightness(.53) sepia(.4) hue-rotate(175deg) saturate(1.5);
+.far::before {
+  transform: scaleX(-1);
+  background-position: 25% bottom;
+}
+
+.middle {
+  --depth: 0.7;
+  --shadow-start: 0.23;
+  --drift: 54s;
+}
+
+.near {
+  --depth: 1;
+  --shadow-start: 0.14;
+  --height: calc(var(--bank-height) * 1.3);
+  --travel: clamp(3rem, 7vw, 8rem);
+  --drift: 39s;
+  bottom: calc(-5svh - var(--bank-height) * 0.36);
+}
+
+.near::before {
+  background-size: max(142%, 76rem) var(--height);
+  background-position: 85% bottom;
+  transform: scaleX(-1);
+}
+
+/* The last sunlight stays on distant ridges as the near clouds fall into shadow. */
+.afterglow {
+  inset: 55% 0 0;
+  opacity: var(--warmth);
+  background:
+    radial-gradient(ellipse 32% 17% at calc(var(--sun-x) + 3%) 57%, #ffe5a591, #ff945452 45%, transparent),
+    radial-gradient(ellipse 82% 43% at var(--sun-x) 56%, #ffac6b75, #f5828138 66%, transparent);
+}
+
+/* Light falls across the two distant banks, behind the closest clouds. */
+.sunlight {
+  --depth: 0.3;
+  inset: var(--sun-y) auto auto var(--sun-x);
+  width: clamp(30rem, 65vw, 80rem);
+  height: 43svh;
+  translate: -50% 0;
+  opacity: var(--sun-light);
+  transform: var(--sun-path);
+  mask-image:
+    linear-gradient(transparent, black 12%),
+    radial-gradient(ellipse at 50% 0, black, transparent 70%);
+  mask-composite: intersect;
+}
+
+.sunlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform-origin: top center;
+  background:
+    radial-gradient(ellipse at 50% 0, #fff9d178, #ffce7f38 36%, transparent 66%),
+    conic-gradient(from 90deg at 50% 0, transparent 17deg, #fff4c040 30deg, transparent 43deg,
+      #fffad354 52deg, transparent 70deg, #fff9c868 85deg, transparent 92deg,
+      #fff9c83d 105deg, transparent 116deg, #fff8c97a 129deg, transparent 139deg,
+      #fff5ce4a 150deg, transparent 162deg);
+}
+
+.stage[data-color-mode="dark"],
+:global(html[data-initial-color-mode="dark"] [data-preferences-ready="false"]) .stage {
+  --night-motion: running;
+  --day-motion: paused;
 }
 
 @media (prefers-color-scheme: dark) {
-  :global([data-preferences-ready="true"]) .sky[data-color-mode="system"],
-  :global(html:not([data-initial-color-mode])) .sky[data-color-mode="system"] {
-    --sky-night-opacity: 1;
-    --sky-sun-opacity: 0;
-    --sky-sun-transform: translateY(17vh);
-    --sky-moon-transform: none;
-    --sky-night-land-filter: blur(3px) grayscale(1) brightness(.47) sepia(.95) hue-rotate(180deg) saturate(1.8);
-    --sky-night-cloud-filter: grayscale(1) brightness(.53) sepia(.4) hue-rotate(175deg) saturate(1.5);
+  :global([data-preferences-ready="true"]) .stage[data-color-mode="system"],
+  :global(html:not([data-initial-color-mode])) .stage[data-color-mode="system"] {
+    --night-motion: running;
+    --day-motion: paused;
   }
 }
 
-@keyframes skyDrift {
-  from { transform: translateX(calc(-1 * var(--cloud-travel))); }
-  to { transform: translateX(var(--cloud-travel)); }
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-animation="system"] {
+    .moonGlow::after, .lunarDisc::after {
+      transition: opacity var(--scene-duration) var(--theme-ease);
+    }
+
+    .sky + .sky {
+      animation: dissolve var(--scene-duration) var(--theme-ease) both;
+    }
+
+    .sky + .sky .horizon {
+      animation: rise var(--scene-duration) cubic-bezier(.22, .68, .32, 1) both;
+    }
+
+    :is(.stars, .mountains, .clouds) {
+      transition: translate 950ms ease-out;
+      translate: calc(var(--pan-x, 0px) * var(--depth)) calc(var(--pan-y, 0px) * var(--depth));
+    }
+
+    :is(.sun, .moonGlow, .lunarDisc, .sunlight) {
+      transition: translate 950ms ease-out;
+      translate: calc(-50% + var(--pan-x, 0px) * var(--depth)) calc(var(--base-y, -50%) + var(--pan-y, 0px) * var(--depth));
+    }
+
+    .sunlight {
+      --base-y: 0%;
+    }
+
+    .clouds {
+      animation: drift var(--drift) ease-in-out calc(var(--drift) * -0.5) infinite alternate;
+    }
+
+    .star {
+      animation-name: twinkle;
+      animation-iteration-count: infinite;
+      animation-play-state: var(--night-motion, paused);
+    }
+
+    .meteor {
+      animation-name: streak;
+      animation-duration: 166s;
+      animation-iteration-count: infinite;
+      animation-timing-function: linear;
+      animation-play-state: var(--night-motion, paused);
+    }
+
+    .moonGlow::before {
+      animation: halo 19s ease-in-out infinite alternate var(--night-motion, paused);
+    }
+
+    .sunlight::before {
+      animation: rays 24s ease-in-out infinite alternate var(--day-motion, running);
+    }
+  }
 }
-@media(max-aspect-ratio:4/5){.sky .arch{top:10%;height:74%;margin:0 auto}.sky .sun{left:84%;top:73%}.sky .moon{top:15%}.sky .mountains{background-size:180% 100%}}
+
+@keyframes dissolve { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise { from { translate: 0 1.2svh; } to { translate: 0 0; } }
+
+@keyframes drift {
+  from { transform: translateX(calc(-1 * var(--travel))); }
+  to { transform: translateX(var(--travel)); }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.26; }
+  30% { opacity: 0.56; }
+  48% { opacity: 0.36; }
+  72% { opacity: 0.96; }
+}
+
+/* Just over two seconds of flight, then a long quiet interval. */
+@keyframes streak {
+  0% { opacity: 0; transform: translateX(0) scaleX(0.2); }
+  0.35% { opacity: 0.78; }
+  0.65% { transform: translateX(-95%) scaleX(1); }
+  1.3%, 100% { opacity: 0; transform: translateX(-190%) scaleX(0.2); }
+}
+
+@keyframes halo {
+  from { opacity: 0.5; transform: translate(-3%, 2%) scale(0.88); }
+  to { opacity: 1; transform: translate(3%, -2%) scale(1.09); }
+}
+
+@keyframes rays {
+  from { opacity: 0.68; transform: rotate(-3deg) scaleX(0.94); }
+  to { opacity: 1; transform: rotate(4deg) scaleX(1.08); }
+}
+
+@media (max-aspect-ratio: 4/5) {
+  .sky { --sun-y: 70%; }
+  .stage { --moon-y: 15dvh; }
+  .mountains { background-size: 180% 100%; }
+  .star:nth-child(even) { display: none; }
+  .meteor { left: 34%; top: 23%; }
+  .meteor:nth-last-child(2) { top: 32%; }
+  .meteor:last-child { left: 29%; top: 16%; }
+}
+
+/* Keep the crescent below the compact header. */
+@media (max-width: 40rem) {
+  .stage { --moon-drift: 7vw; --moon-y: max(6rem, 14dvh); }
+}
+
+@media (max-height: 31rem), (max-height: 36rem) and (min-aspect-ratio: 1/1) {
+  .sky { --sun-x: 87%; --bank-height: 40svh; }
+  .mountains { height: 23%; }
+  .stage {
+    --moon-drift: -6vw;
+    --moon-rise: 22svh;
+    --moon-x: 86%;
+    --moon-size: min(11rem, 38svh);
+  }
+}
+
+@media (min-width: 34rem) and (max-height: 36rem) {
+  .stage { --moon-y: max(4.875rem, 21dvh); }
+}

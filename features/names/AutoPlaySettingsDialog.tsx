@@ -3,6 +3,7 @@
 import { SlidersHorizontal, X } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { SettingChoice } from "@/features/settings/SettingsForm";
+import popup from "@/features/settings/Popup.module.css";
 import styles from "@/features/settings/Settings.module.css";
 import { usePreferences, usePreferencesHydrated } from "@/stores/StoreProvider";
 import { preferenceSelectors } from "@/stores/preferences";
@@ -48,21 +49,25 @@ export function AutoPlaySettingsDialog() {
     <>
       <button
         ref={trigger}
-        className={actions.action}
+        className={actions.control}
         type="button"
         aria-label="Auto Play settings"
-        title="Auto Play settings"
+        data-tooltip="Auto Play settings"
         aria-haspopup="dialog"
         aria-controls={id}
         disabled={!hydrated}
-        onClick={() => dialog.current?.showModal()}
+        onClick={() => {
+          // Reset discarded input on the next open so the closing panel keeps its height.
+          setDraft(null);
+          dialog.current?.showModal();
+        }}
       >
         <SlidersHorizontal size={17} aria-hidden="true" />
       </button>
       <dialog
         ref={dialog}
         id={id}
-        className={`${styles.dialog} ${styles.modal}`}
+        className={`${styles.dialog} ${styles.modal} ${popup.popup}`}
         data-animation={animation}
         aria-labelledby={`${id}-title`}
         onPointerDown={(event) => {
@@ -77,8 +82,8 @@ export function AutoPlaySettingsDialog() {
           if (shouldClose) event.currentTarget.close();
         }}
         onClose={() => {
+          if (dialog.current?.open) return;
           pressedOutside.current = false;
-          setDraft(null);
           trigger.current?.focus({ preventScroll: true });
         }}
       >

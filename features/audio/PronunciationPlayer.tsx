@@ -1,9 +1,9 @@
 "use client";
 
-import { Pause, Volume2 } from "lucide-react";
+import { LoaderCircle, Pause, Volume2 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { NamePronunciation } from "@/data/names/catalog";
-import { usePreferences, usePreferencesHydrated } from "@/stores/StoreProvider";
+import { usePreferences, usePreferencesHydrated, useSetSpeaking } from "@/stores/StoreProvider";
 import { preferenceSelectors } from "@/stores/preferences";
 import styles from "../names/NameActions.module.css";
 
@@ -12,16 +12,24 @@ const playbackTimeout = 10_000;
 let activeAudio: HTMLAudioElement | null = null;
 
 export function PronunciationPlayer({
-  recording, name, suspended = false, compact = false,
-}: { recording: NamePronunciation; name: string; suspended?: boolean; compact?: boolean }) {
+  recording, name, suspended = false, compact = false, iconOnly = false,
+}: { recording: NamePronunciation; name: string; suspended?: boolean; compact?: boolean; iconOnly?: boolean }) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playback, setPlayback] = useState<Playback>("idle");
   const muted = usePreferences(preferenceSelectors.audioMuted);
   const volume = usePreferences(preferenceSelectors.audioVolume);
   const hydrated = usePreferencesHydrated();
+  const setSpeaking = useSetSpeaking();
+  const audible = playback === "playing" && !muted && volume > 0;
   const active = playback === "loading" || playback === "playing";
   const label = playback === "loading" ? "Loading pronunciation" : active ? "Pause pronunciation" : "Listen";
   const buttonLabel = compact && active ? (playback === "loading" ? "Loading" : "Pause") : label;
+
+  useEffect(() => {
+    if (!audible) return;
+    setSpeaking(true);
+    return () => setSpeaking(false);
+  }, [audible, setSpeaking]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -93,14 +101,19 @@ export function PronunciationPlayer({
       />
       <button
         type="button"
-        className={styles.action}
+        className={iconOnly ? styles.control : styles.action}
+        data-tooltip={iconOnly ? label : undefined}
         data-playback={playback}
         aria-label={`${label}: ${name}`}
         disabled={!hydrated || suspended}
         onClick={() => void togglePlayback()}
       >
-        {active ? <Pause size={17} aria-hidden="true" /> : <Volume2 size={17} aria-hidden="true" />}
-        {buttonLabel}
+        {iconOnly && playback === "playing" ? (
+          <span className={styles.waveform} aria-hidden="true"><i /><i /><i /><i /><i /></span>
+        ) : iconOnly && playback === "loading" ? (
+          <LoaderCircle className={styles.loader} aria-hidden="true" />
+        ) : active ? <Pause size={17} aria-hidden="true" /> : <Volume2 size={17} aria-hidden="true" />}
+        {!iconOnly && buttonLabel}
       </button>
       {playback === "error" && <p className={styles.error} role="status">Playback failed. Try Listen again.</p>}
     </div>
