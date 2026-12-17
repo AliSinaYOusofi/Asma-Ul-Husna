@@ -58,13 +58,16 @@ def check_sky():
     css = (ROOT / "features/environments/sky/Sky.module.css").read_text(encoding="utf-8")
     urls = set(re.findall(r'url\(\s*["\']?(/assets/environments/sky/[^)"\'\s]+)', css))
     directory = PUBLIC / "assets/environments/sky"
-    original_clouds = {f"clouds-{layer}.svg" for layer in ("far", "middle", "near")}
+    reference_layers = {
+        "arch.svg", "moon.svg", "sun.svg", "mountains.svg",
+        "clouds-far.svg", "clouds-middle.svg", "clouds-near.svg",
+    }
     svg_files = set(directory.glob("*.svg"))
     webp_files = set(directory.glob("*.webp"))
-    require(original_clouds <= {path.name for path in svg_files}, "Sky's original cloud SVGs are missing")
-    active_files = {path for path in svg_files | webp_files if path.name not in original_clouds}
-    require(urls and urls == {f"/{path.relative_to(PUBLIC).as_posix()}" for path in active_files},
-            "Sky URLs do not match its active layer assets")
+    require(reference_layers <= {path.name for path in svg_files}, "Sky's original SVGs are missing")
+    active_files = {path for path in svg_files | webp_files if path.name not in reference_layers}
+    expected = {f"/{path.relative_to(PUBLIC).as_posix()}" for path in active_files}
+    require(urls and urls == expected, f"Unmatched Sky assets or URLs: {sorted(urls ^ expected)}")
     for file in svg_files:
         read_svg(file)
     for file in webp_files:
@@ -78,7 +81,7 @@ def check_sky():
     for layer in embedded:
         root = ET.fromstring(base64.b64decode(layer, validate=True))
         require(root.tag == f"{SVG}svg", "Sky preview contains an invalid SVG layer")
-    print(f"Sky: {len(active_files)} active layers, {len(original_clouds)} original cloud SVGs, and {len(embedded)} embedded preview layers")
+    print(f"Sky: {len(active_files)} active layers, {len(reference_layers)} reference SVGs, and {len(embedded)} embedded preview layers")
 
 
 def main():

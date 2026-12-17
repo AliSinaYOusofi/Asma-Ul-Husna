@@ -10,6 +10,26 @@
   color: var(--gold-mid);
 }
 
+:global([data-environment="milky-way"]) .arch {
+  --polish: 100%;
+  --gold-low: #c89750;
+  --gold-mid: #f1c678;
+  color-scheme: dark;
+
+  .frame { opacity: 0.92; }
+  .weave { opacity: 0.72; }
+  .backing { opacity: 1; }
+}
+
+/* Shade the stars behind the ink and give the fine gold rails a darker edge.
+   The frame mask fades both into the horizon. */
+.backing {
+  fill: #02071c52;
+  stroke: #03081bc9;
+  stroke-width: 19;
+  opacity: 0;
+}
+
 .frame,
 .progress {
   position: absolute;
@@ -68,6 +88,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  :global([data-animation="system"]) .arch :is(.backing, .frame, .weave) {
+    transition: opacity var(--scene-duration) var(--theme-ease);
+  }
+
   :global([data-animation="system"]) .progress[data-running="true"] {
     animation-timing-function: linear;
   }

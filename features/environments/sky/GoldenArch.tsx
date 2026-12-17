@@ -61,8 +61,12 @@ function Pendant() {
   );
 }
 
-// Follow the centre of the band from right to left. Stop above the cloud bank.
-const progressPath = "M863 622V454Q863 280.5 637 157Q506 90 440 18.5Q374 90 243 157Q17 280.5 17 454V622";
+// The backing follows the full band. Reading progress stops above the cloud bank.
+function archBand(bottom: number) {
+  return `M863 ${bottom}V454Q863 280.5 637 157Q506 90 440 18.5Q374 90 243 157Q17 280.5 17 454V${bottom}`;
+}
+const progressPath = archBand(622);
+const backingPath = archBand(899);
 // At low heights only the uprights and the lower half of the curves are visible.
 const progressSide = "M17 622V454Q17 367.25 73.5 293";
 
@@ -103,6 +107,9 @@ export function GoldenArch() {
             <stop offset="1" stopColor="var(--gold-mid)" />
           </linearGradient>
         </defs>
+        <g className={styles.inlay}>
+          <path className={styles.backing} d={backingPath} />
+        </g>
         {[false, true].map((mirror) => (
           <g key={String(mirror)} transform={mirror ? "translate(880) scale(-1 1)" : undefined} stroke={`url(#${gold})`}>
             <path className={styles.outer} d={outerLine} pathLength="1" />

@@ -25,10 +25,102 @@ function scatterStars() {
   } satisfies CSSProperties));
 }
 
-const stars = scatterStars();
+const starField = (
+  <div className={styles.stars}>
+    {scatterStars().map((style, index) => <span key={index} className={styles.star} style={style} />)}
+    <span className={styles.meteor} />
+    <span className={styles.meteor} />
+    <span className={styles.meteor} />
+  </div>
+);
+
+function Ocean() {
+  const surface = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = surface.current;
+    if (!canvas) return;
+    // ResizeObserver also sees the canvas collapse for reduced motion and
+    // forced colors. Leave the still seascape in place in those modes.
+    let disposed = false;
+    let loading = false;
+    let waves: ReturnType<typeof import("./ocean").startWaves>;
+
+    const stop = () => {
+      waves?.dispose();
+      waves = undefined;
+    };
+    const sync = async () => {
+      if (disposed) return;
+      if (!canvas.clientWidth || !canvas.clientHeight) return stop();
+      if (document.hidden) return waves?.pause();
+      if (!waves && !loading) {
+        loading = true;
+        const renderer = await import("./ocean").catch(() => null);
+        loading = false;
+        if (!renderer || disposed || document.hidden || !canvas.clientWidth || !canvas.clientHeight) return;
+        waves = renderer.startWaves(canvas);
+      }
+      waves?.resize(canvas.clientWidth, canvas.clientHeight);
+    };
+    const lost = (event: Event) => {
+      event.preventDefault();
+      stop();
+    };
+    const observer = new ResizeObserver(sync);
+    observer.observe(canvas);
+    canvas.addEventListener("webglcontextlost", lost);
+    canvas.addEventListener("webglcontextrestored", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      disposed = true;
+      observer.disconnect();
+      canvas.removeEventListener("webglcontextlost", lost);
+      canvas.removeEventListener("webglcontextrestored", sync);
+      document.removeEventListener("visibilitychange", sync);
+      stop();
+    };
+  }, []);
+
+  return (
+    <div className={styles.ocean}>
+      <canvas ref={surface} />
+    </div>
+  );
+}
+
+function MilkyWay() {
+  const surface = useRef<HTMLCanvasElement>(null);
+  const ridge = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const canvas = surface.current;
+    if (!canvas) return;
+    let disposed = false;
+    let sky: ReturnType<typeof import("./milkyWay").createMilkyWayRenderer>;
+    void import("./milkyWay").then(({ createMilkyWayRenderer }) => {
+      if (disposed) return;
+      sky = createMilkyWayRenderer(canvas, ridge.current);
+      sky?.resume();
+    }).catch(() => console.warn("Milky Way unavailable, keeping the photographic sky."));
+    return () => {
+      disposed = true;
+      sky?.dispose();
+    };
+  }, []);
+  return (
+    <div className={styles.sky} data-scene="milky-way">
+      <div className={styles.galaxy} />
+      <canvas ref={surface} className={styles.panorama} />
+      <div className={styles.airglow} />
+      <div className={styles.horizon}><div ref={ridge} className={styles.ridge} /></div>
+    </div>
+  );
+}
 
 const Scene = memo(function Scene({ scene }: { scene: EnvironmentId }) {
-  const clouds = scene === "sky" || scene === "valley";
+  if (scene === "milky-way") return <MilkyWay />;
+
+  const alpine = scene === "sky" || scene === "valley";
   return (
     <div className={styles.sky} data-scene={scene}>
       <div className={styles.peach} />
@@ -36,11 +128,13 @@ const Scene = memo(function Scene({ scene }: { scene: EnvironmentId }) {
       <div className={styles.night} />
       <div className={styles.sun} />
       <div className={styles.horizon}>
-        {scene === "sky" ? <div className={styles.mountains} /> : <Landscape scene={scene} />}
+        {alpine && <div className={styles.mountains} />}
+        {scene === "ocean" && <Ocean />}
+        {(scene === "desert" || scene === "valley") && <Landscape scene={scene} />}
       </div>
-      {clouds && <div className={`${styles.clouds} ${styles.far}`} />}
+      {alpine && <div className={`${styles.clouds} ${styles.far}`} />}
       <div className={styles.afterglow} />
-      {clouds && <div className={`${styles.clouds} ${styles.middle}`} />}
+      {alpine && <div className={`${styles.clouds} ${styles.middle}`} />}
       {scene !== "ocean" && <div className={styles.sunlight} />}
       {scene === "sky" && <div className={`${styles.clouds} ${styles.near}`} />}
     </div>
@@ -147,16 +241,14 @@ export default function Sky({ environment, colorMode, animation }: EnvironmentBa
 
   return (
     <div ref={sky} aria-hidden="true" data-color-mode={colorMode} data-animation={animation}
-      data-full-moon={environment === "ocean" ? "" : undefined} className={styles.stage}>
+      data-full-moon={environment === "ocean" ? "" : undefined}
+      data-milky-way={environment === "milky-way" ? "" : undefined} className={styles.stage}>
       <Scenery environment={environment} animate={animation === "system"} />
-      <div className={styles.stars}>
-        {stars.map((style, index) => <span key={index} className={styles.star} style={style} />)}
-        <span className={styles.meteor} />
-        <span className={styles.meteor} />
-        <span className={styles.meteor} />
+      {starField}
+      <div className={styles.moon}>
+        <div className={styles.moonGlow} />
+        <div className={styles.lunarDisc} />
       </div>
-      <div className={styles.moonGlow} />
-      <div className={styles.lunarDisc} />
       <GoldenArch />
     </div>
   );

@@ -31,4 +31,5 @@ export const environments = {
   desert: scene("desert", "#442336", "#fff1d4"),
   ocean: scene("ocean", "#10384a", "#fff6e2"),
   valley: scene("valley", "#163c3b", "#fff4de"),
+  "milky-way": scene("milky-way", "#172743", "#fff2d9"),
 } satisfies { [Id in EnvironmentId]: EnvironmentDefinition<Id> };

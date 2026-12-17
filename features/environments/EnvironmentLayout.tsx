@@ -59,7 +59,18 @@ export function EnvironmentLayout({ children }: { children: ReactNode }) {
           <Background environment={environment} colorMode={colorMode} animation={hydrated ? animation : "reduced"} />
         </div>
       )}
-      <div className={styles.content} style={colors}>{children}</div>
+      <div className={styles.content} style={colors}>
+        {children}
+        {!usesPaperLayout && (
+          <small className={styles.credit} inert={environment !== "milky-way"}>
+            <span>
+              <a href="https://www.eso.org/public/images/eso0932a/">ESO/S. Brunier</a>
+              {" · "}<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+              {" · Cropped and tinted"}
+            </span>
+          </small>
+        )}
+      </div>
     </div>
   );
 }

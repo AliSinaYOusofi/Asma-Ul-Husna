@@ -88,8 +88,42 @@
     var(--environment-dark-foreground) var(--sky-horizon));
 }
 
+/* Both blue hour and midnight need pale ink. Leave the system color scheme
+   intact for the theme toggle, menus, and settings panel. */
+.environment[data-environment="milky-way"][data-paper-layout="false"] .content {
+  --sky-top: 100%;
+  --sky-middle: 100%;
+  --sky-horizon: 100%;
+}
+
+.credit {
+  display: grid;
+  grid-template-rows: 1fr;
+  align-self: center;
+  padding: 0 0.875rem max(0.625rem, env(safe-area-inset-bottom));
+  color: #d6d9e6;
+  font-size: 0.6875rem;
+  text-shadow: 0 1px 3px #030615;
+}
+
+.credit > span { overflow: hidden; }
+.credit[inert] { grid-template-rows: 0fr; padding-bottom: 0; opacity: 0; }
+
+.credit a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+@media (min-width: 62rem) {
+  .credit { position: absolute; right: 0; bottom: 0; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .environment[data-preferences-ready="true"][data-animation="system"] {
+    .credit {
+      transition: grid-template-rows var(--scene-duration) var(--theme-ease),
+        padding-bottom var(--scene-duration) var(--theme-ease), opacity var(--scene-duration) var(--theme-ease);
+    }
     transition: color var(--theme-foreground-transition),
       background-color var(--theme-duration) var(--theme-ease);
 
