@@ -30,25 +30,42 @@ test("Arabic text matches the preserved artwork with the sourced At-Tawwab corre
     for (const { id, arabic } of artwork) {
       if (id === 80) {
         assert.equal(arabic, "التَّوَابُ", `${collection} original At-Tawwab`);
-        assert.equal(getNameById(id)?.arabic, "التَّوَّابُ");
+        assert.equal(getNameById(id)?.arabic, "ٱلتَّوَّابُ");
         assert.ok(getNameById(id)?.quranReferences.some(({ sourceUrl }) =>
           sourceUrl === nameCatalogSources.arabicCorrections[80],
         ));
       } else {
-        assert.equal(getNameById(id)?.arabic, arabic, `${collection} name ${id}`);
+        const withWasla = arabic.replace(/(^| وَ| )ال/gu, "$1ٱل");
+        assert.equal(getNameById(id)?.arabic, withWasla, `${collection} name ${id}`);
       }
     }
   }
 });
 
-test("Latin labels match the attributed reference dataset", () => {
-  const url = new URL("../../reference/assets/hadysylmy/paths.json", import.meta.url);
-  const labels = JSON.parse(readFileSync(url, "utf8"));
-
-  assert.equal(labels.length, names.length);
-  for (const { id, name } of labels) {
-    assert.equal(getNameById(id)?.transliteration, name, `Name ${id}`);
-  }
+test("transliterations match the supplied list in reading order", () => {
+  const expected = [
+    "Ar-Raḥmān", "Ar-Raḥīm", "Al-Malik", "Al-Quddūs", "As-Salām",
+    "Al-Mu’min", "Al-Muhaymin", "Al-‘Azīz", "Al-Jabbār", "Al-Mutakabbir",
+    "Al-Khāliq", "Al-Bāriʾ", "Al-Muṣawwir", "Al-Ghaffār", "Al-Qahhār",
+    "Al-Wahhāb", "Ar-Razzāq", "Al-Fattāḥ", "Al-ʿAlīm", "Al-Qābiḍ",
+    "Al-Bāsiṭ", "Al-Khāfiḍ", "Ar-Rāfiʿ", "Al-Muʿizz", "Al-Mudhil",
+    "As-Samīʿ", "Al-Baṣīr", "Al-Ḥakam", "Al-‘Adl", "Al-Laṭīf",
+    "Al-Khabīr", "Al-Ḥalīm", "Al-ʿAẓīm", "Al-Ghafūr", "Ash-Shakūr",
+    "Al-ʿAliyy", "Al-Kabīr", "Al-Ḥafīẓ", "Al-Muqīt", "Al-Ḥasīb",
+    "Al-Jalīl", "Al-Karīm", "Ar-Raqīb", "Al-Mujīb", "Al-Wāsiʿ",
+    "Al-Ḥakīm", "Al-Wadūd", "Al-Majīd", "Al-Bāʿith", "As-Shahīd",
+    "Al-Ḥaqq", "Al-Wakīl", "Al-Qawiyy", "Al-Matīn", "Al-Waliyy",
+    "Al-Ḥamīd", "Al-Muḥṣī", "Al-Mubdiʾ", "Al-Muʿīd", "Al-Muḥyī",
+    "Al-Mumīt", "Al-Ḥayy", "Al-Qayyūm", "Al-Wājid", "Al-Mājid",
+    "Al-Wāḥid", "Al-Aḥad", "Aṣ-Ṣamad", "Al-Qādir", "Al-Muqtadir",
+    "Al-Muqaddim", "Al-Muʾakhkhir", "Al-Awwal", "Al-Ākhir", "Aẓ-Ẓāhir",
+    "Al-Bāṭin", "Al-Wālī", "Al-Mutaʿālī", "Al-Barr", "At-Tawwāb",
+    "Al-Muntaqim", "Al-ʿAfūw", "Ar-Raʾūf", "Mālik al-Mulk", "Dhū al-Jalāli wa’l-Ikrām",
+    "Al-Muqsiṭ", "Al-Jāmiʿ", "Al-Ghaniyy", "Al-Mughnī", "Al-Māniʿ",
+    "Aḍ-Ḍārr", "An-Nāfiʿ", "An-Nūr", "Al-Hādī", "Al-Badīʿ",
+    "Al-Bāqī", "Al-Wāriṯ", "Ar-Rashīd", "Aṣ-Ṣabūr",
+  ];
+  assert.deepEqual(names.map(({ transliteration }) => transliteration), expected);
 });
 
 test("each name has an English meaning and Quranic references link to the specified verses", () => {

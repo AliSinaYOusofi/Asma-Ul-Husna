@@ -17,6 +17,10 @@
   padding-block-end: max(1rem, env(safe-area-inset-bottom));
 }
 
+:global([data-environment="milky-way"]) .namePage {
+  --sky-phase: 1;
+}
+
 .nameFooter {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

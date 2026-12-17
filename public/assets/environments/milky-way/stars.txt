@@ -1,0 +1,6 @@
+stars.bin is adapted from the HYG v4.1 stellar database by David Nash (Astronexus).
+https://github.com/astronexus/HYG-Database/tree/main/hyg/CURRENT
+The original catalogue and this adaptation are licensed under CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
+The adaptation excludes the Sun, selects stars through magnitude 6.5, converts
+coordinates to Galactic directions and packs records in order of brightness.

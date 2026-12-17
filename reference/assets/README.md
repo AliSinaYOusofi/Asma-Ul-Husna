@@ -18,4 +18,19 @@ Sky and Misty valley use transparent WebP panoramas generated with OpenAI ImageG
 
 Moonlit ocean uses a [coastal panorama](sky/ocean-prompt.txt) behind its animated reflections. The same WebP supplies the still water when motion is reduced or WebGL 2 is unavailable.
 
+Milky Way uses [The Milky Way panorama](https://www.eso.org/public/images/eso0932a/) by ESO/S. Brunier, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [4,000 × 2,000 JPEG from Sky3D](https://github.com/TokisanGames/Sky3D/blob/main/addons/sky_3d/assets/thirdparty/textures/milkyway/Milkyway.jpg) was encoded as WebP at full size and at 2,280 × 1,140. CSS rotates, crops and color grades the photograph, layering it behind the existing alpine ridge. The full credit and license are linked on the scene.
+
+The WebGL background textures in `public/assets/environments/milky-way/` use the same ESO/S. Brunier panorama and license. Run `node scripts/prepare-milky-way.mjs <path-to-Milkyway.jpg>` with the original Sky3D JPEG. The script verifies the source, applies a 3 × 3 median filter to suppress small stars, then resizes and encodes two sRGB WebPs. Some bright stars remain. Both maps preserve the full 2:1 panorama with the galactic centre in the middle and north at the top.
+
+The renderer skips the northernmost 3/8 of the source during upload. The remaining rows cover galactic latitudes from +22.5° to −90° at the original resolution. Recheck the northern limit across screen sizes and the full camera cycle when changing the projection. Memory estimates include mipmaps and exclude driver overhead.
+
+| WebGL background | WebP dimensions | GPU dimensions | sRGB8 + alpha |
+| --- | --- | --- | --- |
+| Mobile · `diffuse-2048.webp` | 2048 × 1024 | 2048 × 640 | ~6.7 MiB |
+| Desktop · `diffuse-3072.webp` | 3072 × 1536 | 3072 × 960 | ~15 MiB |
+
+Run `python scripts/prepare_stars.py <path-to-hygdata_v41.csv>` with the [HYG v4.1 CSV](https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v41.csv). Keep the [catalogue credit and license](../../public/assets/environments/milky-way/stars.txt) with `stars.bin`.
+
+Each 10-byte record contains five little-endian signed 16-bit integers. Divide the first three by 32767 for the ESO direction (right, north, core), the fourth by 100 for apparent magnitude and the fifth by 1000 for B−V color index (`-32768` means unknown). The first 2,865 records reach magnitude 5.5 and all 8,920 reach 6.5.
+
 The [readable collections notes](readable/README.md) document the Arabic vocalization choices for editorial review. The [Hadysylmy collection notes](hadysylmy/README.md) record attribution and partial license verification. Confirm rights for the full collection before publishing its artwork.

@@ -3,6 +3,7 @@ export const environmentOptions = {
   desert: { id: "desert", label: "Sunset dunes" },
   ocean: { id: "ocean", label: "Moonlit ocean" },
   valley: { id: "valley", label: "Misty valley" },
+  "milky-way": { id: "milky-way", label: "Milky Way" },
 } as const;
 
 export type EnvironmentId = keyof typeof environmentOptions;

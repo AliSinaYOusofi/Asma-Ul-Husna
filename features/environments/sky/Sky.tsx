@@ -25,7 +25,14 @@ function scatterStars() {
   } satisfies CSSProperties));
 }
 
-const stars = scatterStars();
+const starField = (
+  <div className={styles.stars}>
+    {scatterStars().map((style, index) => <span key={index} className={styles.star} style={style} />)}
+    <span className={styles.meteor} />
+    <span className={styles.meteor} />
+    <span className={styles.meteor} />
+  </div>
+);
 
 function Ocean() {
   const surface = useRef<HTMLCanvasElement>(null);
@@ -82,7 +89,37 @@ function Ocean() {
   );
 }
 
+function MilkyWay() {
+  const surface = useRef<HTMLCanvasElement>(null);
+  const ridge = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const canvas = surface.current;
+    if (!canvas) return;
+    let disposed = false;
+    let sky: ReturnType<typeof import("./milkyWay").createMilkyWayRenderer>;
+    void import("./milkyWay").then(({ createMilkyWayRenderer }) => {
+      if (disposed) return;
+      sky = createMilkyWayRenderer(canvas, ridge.current);
+      sky?.resume();
+    }).catch(() => console.warn("Milky Way unavailable, keeping the photographic sky."));
+    return () => {
+      disposed = true;
+      sky?.dispose();
+    };
+  }, []);
+  return (
+    <div className={styles.sky} data-scene="milky-way">
+      <div className={styles.galaxy} />
+      <canvas ref={surface} className={styles.panorama} />
+      <div className={styles.airglow} />
+      <div className={styles.horizon}><div ref={ridge} className={styles.ridge} /></div>
+    </div>
+  );
+}
+
 const Scene = memo(function Scene({ scene }: { scene: EnvironmentId }) {
+  if (scene === "milky-way") return <MilkyWay />;
+
   const alpine = scene === "sky" || scene === "valley";
   return (
     <div className={styles.sky} data-scene={scene}>
@@ -204,16 +241,14 @@ export default function Sky({ environment, colorMode, animation }: EnvironmentBa
 
   return (
     <div ref={sky} aria-hidden="true" data-color-mode={colorMode} data-animation={animation}
-      data-full-moon={environment === "ocean" ? "" : undefined} className={styles.stage}>
+      data-full-moon={environment === "ocean" ? "" : undefined}
+      data-milky-way={environment === "milky-way" ? "" : undefined} className={styles.stage}>
       <Scenery environment={environment} animate={animation === "system"} />
-      <div className={styles.stars}>
-        {stars.map((style, index) => <span key={index} className={styles.star} style={style} />)}
-        <span className={styles.meteor} />
-        <span className={styles.meteor} />
-        <span className={styles.meteor} />
+      {starField}
+      <div className={styles.moon}>
+        <div className={styles.moonGlow} />
+        <div className={styles.lunarDisc} />
       </div>
-      <div className={styles.moonGlow} />
-      <div className={styles.lunarDisc} />
       <GoldenArch />
     </div>
   );
