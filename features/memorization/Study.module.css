@@ -1,7 +1,4 @@
 .page {
-  --paper: light-dark(#fffcf4, #1e322a);
-  --rule: light-dark(#d9ceba, #4f5e4d);
-  --gold: light-dark(#795820, #e4c184);
   inline-size: min(68rem, calc(100% - 2 * clamp(1rem, 4vw, 3rem)));
   margin-inline: auto;
   padding-block: clamp(1rem, 3vw, 2.5rem) 4rem;
@@ -31,7 +28,8 @@
 }
 
 .hero h1 {
-  font-size: clamp(2.75rem, 8vw, 5.5rem);
+  /* Fit the title on one line at phone widths so resizing never drops a line. */
+  font-size: clamp(clamp(2rem, 12.5vw, 2.75rem), 8vw, 5.5rem);
   line-height: 1;
   text-wrap: balance;
 }
@@ -58,6 +56,34 @@
   color: #fff4dc;
 }
 
+.review.skeleton {
+  min-block-size: clamp(16.5rem, 14rem + 7vw, 19.375rem);
+}
+
+.skeleton:nth-child(2) {
+  min-block-size: clamp(12rem, 10rem + 5vw, 13.5rem);
+}
+
+.skeleton::before,
+.skeleton:nth-child(-n + 2)::after {
+  content: "";
+  display: block;
+  inline-size: 34%;
+  block-size: 1.5rem;
+  margin-block: 0.35rem;
+  border-radius: 0.375rem;
+  background: currentColor;
+  opacity: 0.12;
+}
+
+.skeleton:nth-child(-n + 2)::after {
+  margin-block-start: 2rem;
+  inline-size: 72%;
+  block-size: 0.7rem;
+  box-shadow: 0 1.5rem, 0 4.5rem;
+  opacity: 0.08;
+}
+
 .card h2,
 .card summary {
   font-size: clamp(1.55rem, 4vw, 2rem);
@@ -77,6 +103,7 @@
 }
 
 .card summary::after {
+  flex: none;
   inline-size: 0.45rem;
   block-size: 0.45rem;
   border-inline-end: 1px solid var(--gold);
@@ -100,6 +127,13 @@
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.disclosure {
+  display: flow-root;
+  min-block-size: 0;
+  overflow: clip;
+  overflow-clip-margin: 5px;
 }
 
 .card p {
@@ -149,7 +183,7 @@
 }
 
 .review .modeHelp {
-  margin-block: 0.125rem 0.75rem;
+  margin-block: 0.125rem 0;
   color: #e2dcc6;
   font-size: 0.8125rem;
 }
@@ -161,11 +195,12 @@
   box-shadow: 0 1rem 2.5rem rgb(20 36 31 / 12%);
 }
 
-.page:has(.flashcard) .hero {
+/* Start resizing the heading while the old panel is still fading out. */
+.page:has(.workspace[inert], .session:not([inert])) .hero {
   padding-block: clamp(0.75rem, 2vw, 1.25rem);
 }
 
-.page:has(.flashcard) .hero h1 {
+.page:has(.workspace[inert], .session:not([inert])) .hero h1 {
   font-size: clamp(2rem, 5vw, 3.25rem);
 }
 
@@ -196,8 +231,10 @@
 .cardBody {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: clamp(1rem, 3vw, 2rem);
   padding: clamp(0.75rem, 3vw, 1.5rem);
+  overflow: clip;
 }
 
 .artwork {
@@ -216,9 +253,29 @@
     radial-gradient(ellipse at top, #315545, #17352b 80%);
 }
 
-.response {
-  align-self: center;
+.artFace {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
   min-inline-size: 0;
+}
+
+.artFace > * { grid-area: 1 / 1; }
+.ink { inline-size: 100%; min-inline-size: 0; }
+
+.response {
+  position: relative;
+  display: grid;
+  align-items: safe center;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+.prompt[inert] { position: absolute; inset-inline: 0; }
+
+:is(.prompt, .ink, .meaningClue)[inert] {
+  opacity: 0;
+  visibility: hidden;
 }
 
 .artwork .meaningClue {
@@ -241,14 +298,28 @@
   gap: 0.55rem;
 }
 
-.reviewNotice {
-  margin-block: 0.75rem;
-  text-align: center;
+.ratings button { -webkit-tap-highlight-color: transparent; }
+.ratings button[data-rated="false"] { opacity: .55; }
+
+.ratings .button[data-rated="true"] {
+  color: var(--gold);
+  border-color: var(--gold);
+  background-color: var(--theme-selected);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 16%, transparent);
 }
 
-.reviewNotice:empty {
-  position: absolute;
-  margin: 0;
+.ratings .primary[data-rated="true"] {
+  background-color: var(--primary-hover);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-fill) 22%, transparent);
+}
+
+@media (forced-colors: active) {
+  .ratings button[data-rated="true"] { outline: 2px solid Highlight; }
+}
+
+.reviewNotice {
+  --notice-spacing: 0.75rem;
+  text-align: center;
 }
 
 .answer {
@@ -314,13 +385,13 @@
 .flashcard .actions button[aria-pressed="true"] {
   border-color: var(--gold);
   border-radius: 0.55rem;
-  background: light-dark(#f5ecd7, #303d2d);
+  background: var(--theme-selected);
 }
 
 .primary {
   border-color: transparent;
-  color: light-dark(#fff4dc, #203126);
-  background: light-dark(#23483a, #f0cb88);
+  color: var(--primary-ink);
+  background: var(--primary-fill);
 }
 
 .review .primary {
@@ -338,7 +409,7 @@
   }
 
   .page .primary:hover {
-    background-color: light-dark(#315545, #f6d79e);
+    background-color: var(--primary-hover);
   }
 
   .page .review .primary:hover {
@@ -351,7 +422,7 @@
 }
 
 .page .primary:active {
-  background-color: light-dark(#17352b, #dfb673);
+  background-color: color-mix(in srgb, #17352b, #dfb673 var(--theme-surface));
 }
 
 .page .review .primary:active {
@@ -359,26 +430,186 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  [data-animation="system"] .page {
+    --session-resize: 420ms cubic-bezier(.36,0,.18,1);
+    .hero { transition: padding-block var(--session-resize); }
+    .hero h1 { transition: font-size var(--session-resize); }
+    .session, .workspace[data-returning="true"] {
+      transform-origin: center top;
+      animation: session-enter 300ms cubic-bezier(.18,.75,.25,1) both;
+    }
+    .workspace[data-returning="true"] { --session-offset: -10px; }
+    .workspace[data-returning="true"] .review > [role="status"] {
+      animation: study-enter 220ms ease-out 90ms backwards;
+    }
+  }
+
+  [data-animation="system"] .session[data-first="false"] [data-card-face] {
+    animation: face-enter 280ms cubic-bezier(.18,.75,.25,1) backwards;
+  }
+
   [data-animation="system"] .cardBody {
-    animation: study-enter 270ms ease-out;
+    .prompt, .meaningClue {
+      transition: opacity 130ms ease-in, translate 150ms ease-in, visibility 0s linear 150ms;
+    }
+    .prompt[inert], .meaningClue[inert] { translate: 0 -5px; }
+    .ink {
+      transition: opacity 260ms ease-out 65ms, scale 340ms cubic-bezier(.2,.75,.2,1) 45ms;
+    }
+    .ink[inert] { scale: .955; }
+    .revealed { animation: face-enter 270ms cubic-bezier(.18,.75,.25,1) 90ms backwards; }
   }
 
-  [data-animation="system"] :is(.revealed, details.card[open] > :not(summary)) {
-    animation: study-enter 220ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  [data-animation="system"] details.card {
+    --disclose: 340ms cubic-bezier(.25,.72,.25,1);
+    summary { transition: color var(--hover-color-time, 160ms) ease; }
+    summary::after { transition: rotate var(--disclose); }
+    /* Keep the native content painted until the closing row reaches zero. */
+    &::details-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows var(--disclose), opacity 180ms ease,
+        content-visibility 340ms allow-discrete;
+    }
+    &[open]::details-content { grid-template-rows: 1fr; opacity: 1; }
+    .list { transition: margin-block 280ms cubic-bezier(.32,0,.2,1); }
+    ol.list li { transition: opacity 200ms ease, translate 240ms ease-out; }
   }
 
-  [data-animation="system"] .card summary::after {
-    transition: rotate 200ms ease;
+  @starting-style {
+    [data-animation="system"] details.card ol.list li {
+      opacity: 0;
+      translate: 0 5px;
+    }
+  }
+
+  @supports not selector(details::details-content) {
+    [data-animation="system"] details.card[open] .disclosure {
+      animation: study-enter 220ms ease-out;
+    }
   }
 
   [data-animation="system"] .page :is(.button, .primary) {
-    transition: background-color 140ms ease, border-color 140ms ease;
+    transition: background-color var(--hover-color-time, 140ms) ease, border-color var(--hover-color-time, 140ms) ease,
+      scale 180ms ease;
+    &:active:enabled { scale: .96; transition-duration: 85ms; }
   }
+
+  [data-animation="system"] .page .ratings button {
+    transition: background-color var(--hover-color-time, 140ms) ease, border-color var(--hover-color-time, 140ms) ease,
+      color var(--hover-color-time, 140ms) ease, box-shadow 160ms ease, opacity 170ms ease,
+      scale 210ms cubic-bezier(.22,.8,.32,1.35);
+    &:active { scale: .96; transition-duration: 85ms; }
+  }
+
+  [data-animation="system"] .ratings .primary[data-rated="true"] svg {
+    stroke-dasharray: 24;
+    animation: remembered 240ms ease-out both;
+  }
+
+  [data-animation="system"] .ratings .button[data-rated="true"] svg {
+    animation: practice 240ms cubic-bezier(.3,0,.25,1) both;
+  }
+}
+
+@keyframes remembered {
+  from { stroke-dashoffset: 24; scale: .85; }
+  72% { stroke-dashoffset: 0; scale: 1.22; }
+  to { stroke-dashoffset: 0; scale: 1.08; }
+}
+
+@keyframes practice {
+  from { rotate: 0deg; }
+  55% { rotate: -65deg; scale: 1.15; }
+  to { rotate: 0deg; scale: 1.05; }
+}
+
+@keyframes session-enter {
+  from { opacity: 0; translate: 0 var(--session-offset, 12px); scale: .985; }
+}
+
+@keyframes face-enter {
+  from { opacity: 0; translate: 0 8px; }
 }
 
 @keyframes study-enter {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+
+.dailyGoal { container-type: inline-size; }
+
+.goalHeader, .goalStatus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .25rem .5rem;
+}
+
+.goalFeedback {
+  display: grid;
+  justify-items: end;
+  color: var(--gold);
+  font-size: .8125rem;
+  font-weight: 500;
+}
+
+.goalFeedback > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+}
+
+.goalFeedback > [aria-hidden="true"] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.goalStatus { font-variant-numeric: tabular-nums; }
+.goalTarget { color: var(--gold); font-weight: 500; }
+
+.goalMeter, .goalClear { display: grid; grid-template-rows: 1fr; }
+.goalMeter > div, .goalClear > div {
+  position: relative;
+  min-block-size: 0;
+  overflow: clip;
+  overflow-clip-margin: 6px;
+}
+
+.goalTrack, .goalNative {
+  display: block;
+  inline-size: 100%;
+  block-size: .5rem;
+  border-radius: 1rem;
+}
+
+.goalTrack {
+  background: var(--rule);
+  overflow: hidden;
+}
+
+.goalTrack span {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--gold);
+  translate: var(--goal-to) 0;
+}
+
+@media (forced-colors: none) {
+  .goalNative { position: absolute; opacity: 0; pointer-events: none; }
+}
+
+@media (forced-colors: active) {
+  .goalTrack { display: none; }
+}
+
+.dailyGoal[data-active="false"] {
+  .goalMeter, .goalClear { grid-template-rows: 0fr; }
+  .goalMeter, .goalClear, .goalTarget { opacity: 0; visibility: hidden; }
 }
 
 .goalForm input {
@@ -387,7 +618,46 @@
   padding-inline: 0.65rem;
   border: 1px solid var(--rule);
   border-radius: 0.55rem;
-  background: light-dark(#f5f0e5, #14241f);
+  background: var(--theme-background);
+}
+
+.goalError {
+  --notice-spacing: 0.55rem 0;
+  font-size: 0.875rem;
+}
+
+@container (max-width: 20rem) {
+  .goalStatus { font-size: .875rem; }
+  .goalForm { row-gap: 0; }
+  .goalForm label { margin-block-end: .55rem; }
+  .goalClear { flex-basis: 100%; }
+  .goalClear button { margin-block-start: .55rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-animation="system"] .dailyGoal {
+    .goalFeedback > span {
+      transition: opacity 170ms ease-out 45ms, translate 230ms ease-out 30ms, visibility 0s;
+    }
+    .goalFeedback > [aria-hidden="true"] {
+      translate: 0 -.25rem;
+      transition: opacity 150ms ease-in, translate 200ms ease, visibility 0s 200ms;
+    }
+    .goalTrack span { transition: translate 460ms cubic-bezier(.33,1,.68,1); }
+    &[data-active="false"] .goalTrack span { transition-duration: 240ms; }
+    .goalMeter, .goalClear, .goalTarget {
+      transition: grid-template-rows 300ms cubic-bezier(.22,.75,.25,1), opacity 200ms ease,
+        translate 250ms ease, visibility 0s;
+    }
+    &[data-active="false"] :is(.goalMeter, .goalClear, .goalTarget) {
+      translate: 0 -.25rem;
+      transition-delay: 0s, 0s, 0s, 250ms;
+    }
+  }
+
+  @starting-style {
+    [data-animation="system"] .dailyGoal .goalTrack span { translate: var(--goal-from) 0; }
+  }
 }
 
 .progress {
@@ -427,8 +697,14 @@
   list-style: none;
 }
 
+.list:not(:has(> li:not([inert]))) { margin-block: 0; }
+.list li[inert] { overflow: clip; }
+
 .list li {
   display: flex;
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 2.75rem;
+  overflow-clip-margin: 6px;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
@@ -468,7 +744,10 @@
 
   .cardBody {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
   }
+
+  .response { align-items: start; }
 
   .sessionBar {
     grid-template-columns: minmax(0, 1fr) auto;

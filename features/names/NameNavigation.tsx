@@ -1,16 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { getNameById, getNameBySlug } from "@/data/names/catalog";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, useTransition, type PointerEvent, type ReactNode } from "react";
-import { usePreferences, usePreferencesHydrated } from "@/stores/StoreProvider";
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
+import { usePreferences, usePreferencesHydrated, useMotionPreference } from "@/stores/StoreProvider";
 import { preferenceSelectors } from "@/stores/preferences";
 import { resolveNameArtwork } from "./display-styles";
-import { measureSwipe } from "./nameSwipe";
+import { useNameSwipe } from "./useNameSwipe";
 import type { AutoPlaySettings } from "./autoPlaySettings";
 import styles from "./NamePages.module.css";
 
-type Destination = Readonly<{ id: number; slug: string; transliteration: string }>;
+type Destination = Readonly<{ id: number; slug: string; transliteration: string; preview: ReactNode }>;
 type Direction = "previous" | "next";
 type NameNavigationProps = Readonly<{
   slug: string;
@@ -34,10 +35,42 @@ const editableOrComposite = "dialog, [role='dialog'], input, textarea, select, [
   + "[role='slider'], [role='spinbutton'], [role='tablist'], [role='tree']";
 
 // Name routes can remount this component. Carry only the explicit navigation intent.
-let arrival: { slug: string; direction: Direction; expiresAt: number } | null = null;
+type StepTarget = { id: number };
+let arrival: { slug: string; direction: Direction; swiped: boolean; expiresAt: number; target?: StepTarget; from?: number } | null = null;
 
-function requestArrival(slug: string, direction: Direction) {
-  arrival = { slug, direction, expiresAt: performance.now() + arrivalTimeout };
+function queueStep(target: StepTarget, direction: Direction) {
+  const next = getNameById(target.id + (direction === "next" ? 1 : -1));
+  if (next) target.id = next.id;
+}
+
+function useArrowKeys(step: (direction: Direction) => boolean) {
+  const handleStep = useEffectEvent(step);
+  useLayoutEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      const target = event.target;
+      if (
+        (event.key !== "ArrowLeft" && event.key !== "ArrowRight") ||
+        event.defaultPrevented || event.repeat || event.isComposing ||
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+        (target instanceof Element && (
+          target.closest(editableOrComposite) ||
+          (target !== document.body && target !== document.documentElement && !target.closest("main"))
+        )) || document.querySelector(":popover-open")
+      ) return;
+      if (handleStep(event.key === "ArrowLeft" ? "previous" : "next")) event.preventDefault();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+}
+
+// A streamed fallback can briefly be the only mounted reader during navigation.
+export function usePendingNameKeys(slug: string) {
+  useArrowKeys(direction => {
+    if (arrival?.slug !== slug || !arrival.target || arrival.expiresAt < performance.now()) return false;
+    queueStep(arrival.target, direction);
+    return true;
+  });
 }
 
 function subscribeToVisibility(onChange: () => void) {
@@ -48,7 +81,7 @@ function subscribeToVisibility(onChange: () => void) {
 function NameLink({ destination, direction, navigate }: {
   destination?: Destination;
   direction: Direction;
-  navigate: (destination: Destination, direction: Direction) => void;
+  navigate: (destination: Destination | undefined, direction: Direction) => void;
 }) {
   const isPrevious = direction === "previous";
   const label = isPrevious ? "Previous" : "Next";
@@ -67,6 +100,7 @@ function NameLink({ destination, direction, navigate }: {
       className={styles.stepLink}
       data-direction={direction}
       href={`/names/${destination.slug}`}
+      prefetch={true}
       onNavigate={(event) => {
         event.preventDefault();
         navigate(destination, direction);
@@ -87,31 +121,96 @@ export function NameNavigation({
   slug, playing, settled, immersive, paused, phase, playbackTransition, onNameReady, onExitComplete, previous, next, position, children,
 }: NameNavigationProps) {
   const router = useRouter();
-  const animation = usePreferences(preferenceSelectors.animation);
+  const animation = useMotionPreference();
   const displayStyle = usePreferences(preferenceSelectors.displayStyle);
   const preferencesHydrated = usePreferencesHydrated();
   const visible = useSyncExternalStore(subscribeToVisibility, () => !document.hidden, () => true);
   const region = useRef<HTMLDivElement>(null);
   const identity = useRef<HTMLDivElement>(null);
+  const fallbackExit = useRef<Animation | null>(null);
+  const pendingStep = useRef<StepTarget | null>(null);
   const [navigating, startNavigation] = useTransition();
   // The component is keyed by slug. Starting or exiting playback on the same
   // Name must never rewind its entrance or change a simple fade into ink.
-  const [entrance, setEntrance] = useState(() => !playing ? "opening" : playbackTransition === "calligraphy" ? "step" : undefined);
+  const [entrance, setEntrance] = useState(() => {
+    if (playing) return playbackTransition === "calligraphy" ? "step" : undefined;
+    if (arrival?.swiped && arrival.slug === slug && arrival.expiresAt >= performance.now()) return undefined;
+    return "opening";
+  });
   const ink = settled ? undefined : entrance;
-  const touch = useRef<{ id: number; x: number; y: number } | null>(null);
+  const previousSlug = previous?.slug;
+  const nextSlug = next?.slug;
+  const finishSwipe = useCallback((direction: Direction) => {
+    const destination = direction === "next" ? nextSlug : previousSlug;
+    if (!destination) return;
+    arrival = { slug: destination, direction, swiped: true, expiresAt: performance.now() + arrivalTimeout };
+    router.push(`/names/${destination}`, { scroll: false });
+  }, [previousSlug, nextSlug, router]);
 
-  const resetSwipe = useCallback(() => {
-    touch.current = null;
+  const { track, previews, handlers, reset: resetSwipe } = useNameSwipe({
+    enabled: !playing && !navigating && visible,
+    motion: preferencesHydrated && animation === "system",
+    hasPrevious: !!previous,
+    hasNext: !!next,
+    ignore: `a, button, ${editableOrComposite}`,
+    onStep: finishSwipe,
+  });
+
+  const navigate = useCallback((destination: Pick<Destination, "id" | "slug"> | undefined, direction: Direction) => {
+    // Keep one logical destination while a route or its snapshot is in flight.
+    // Opposite inputs cancel out instead of issuing competing router pushes.
+    if (pendingStep.current) {
+      queueStep(pendingStep.current, direction);
+      const exit = fallbackExit.current;
+      if (exit && exit.playState === "running" && pendingStep.current.id === getNameBySlug(slug)?.id) {
+        pendingStep.current = null;
+        fallbackExit.current = null;
+        exit.reverse();
+        exit.onfinish = () => exit.cancel();
+      }
+      return;
+    }
+    if (!destination) return;
+    resetSwipe();
+    const destinationSlug = destination.slug;
+    const target = { id: destination.id };
+    pendingStep.current = target;
+    function commit() {
+      arrival = { slug: destinationSlug, direction, swiped: false, target,
+        from: getNameBySlug(slug)?.id, expiresAt: performance.now() + arrivalTimeout };
+      startNavigation(() => router.push(`/names/${destinationSlug}`, {
+        scroll: false,
+        transitionTypes: [`name-${direction}`],
+      }));
+    }
+
     const node = identity.current;
-    if (!node) return;
-    delete node.dataset.dragging;
-    node.style.removeProperty("--swipe-x");
+    const native = typeof document.startViewTransition === "function"
+      && CSS.supports("selector(:active-view-transition-type(name-next))");
+    if (native || !node || region.current?.dataset.animation !== "system") {
+      return commit();
+    }
+
+    // Without snapshots, finish the live exit before replacing the Name.
+    const { opacity, translate } = getComputedStyle(node);
+    fallbackExit.current?.cancel();
+    const exit = node.animate([
+      { opacity, translate },
+      { opacity: 0.15, translate: direction === "next" ? "max(-4vw, -36px) 0" : "min(4vw, 36px) 0" },
+    ], { duration: 150, easing: "ease-in", fill: "forwards" });
+    fallbackExit.current = exit;
+    void exit.finished.then(() => {
+      if (fallbackExit.current === exit) commit();
+    }, () => {});
+  }, [router, resetSwipe, slug]);
+
+  const cancelExit = useCallback(() => {
+    pendingStep.current = null;
+    fallbackExit.current?.cancel();
+    fallbackExit.current = null;
   }, []);
 
-  const navigate = useCallback((destination: Destination, direction: Direction) => {
-    requestArrival(destination.slug, direction);
-    startNavigation(() => router.push(`/names/${destination.slug}`, { scroll: false }));
-  }, [router]);
+  useLayoutEffect(() => cancelExit, [playing, cancelExit]);
 
   useLayoutEffect(() => {
     resetSwipe();
@@ -121,7 +220,10 @@ export function NameNavigation({
 
     const container = region.current;
     if (!container) return;
-    container.dataset.direction = request.direction;
+    if (!request.swiped) {
+      container.dataset.direction = request.direction;
+      if (request.from) container.style.setProperty("--previous-number", `"${String(request.from).padStart(2, "0")}"`);
+    }
     const heading = container.querySelector("h1");
     if (!heading) return;
     heading.focus({ preventScroll: true });
@@ -129,17 +231,29 @@ export function NameNavigation({
     if (top < 0 || bottom > window.innerHeight) {
       heading.scrollIntoView({ block: "nearest", behavior: "instant" });
     }
-  }, [slug, resetSwipe]);
 
-  useLayoutEffect(() => {
-    if (playing || !visible) resetSwipe();
-  }, [playing, visible, resetSwipe]);
+    const target = request.target;
+    const current = getNameBySlug(slug);
+    if (!target || !current) return;
+    pendingStep.current = target;
+    const snapshot = (document as Document & { activeViewTransition?: ViewTransition }).activeViewTransition;
+    const settled = snapshot?.finished ?? Promise.allSettled(
+      (identity.current?.getAnimations() ?? []).map(animation => animation.finished)
+    );
+    const flush = () => {
+      if (pendingStep.current !== target) return;
+      pendingStep.current = null;
+      if (target.id !== current.id) navigate(getNameById(target.id), target.id > current.id ? "next" : "previous");
+    };
+    void settled.then(flush, flush);
+  }, [slug, resetSwipe, navigate]);
 
   const previousArt = previous && resolveNameArtwork(displayStyle, previous.id);
   const nextArt = next && resolveNameArtwork(displayStyle, next.id);
   const transition = playing && (phase !== "outgoing" || (!paused && visible)) ? phase : undefined;
 
   useLayoutEffect(() => {
+    if (!ink && region.current) delete region.current.dataset.direction;
     if ((!transition && !ink) || !preferencesHydrated || !identity.current) return;
     const animations = identity.current.getAnimations({ subtree: transition !== "outgoing" });
     let cancelled = false;
@@ -164,96 +278,29 @@ export function NameNavigation({
       if (!src) continue;
       const artwork = new Image();
       artwork.src = src;
-      if (src === nextArt) void artwork.decode().catch(() => {});
+      void artwork.decode().catch(() => {});
     }
   }, [nextArt, playing, preferencesHydrated, previousArt]);
 
   useEffect(() => {
     function clearArrival() {
       arrival = null;
-    }
-
-    function cancelMultitouch(event: globalThis.PointerEvent) {
-      if (event.pointerType === "touch" && !event.isPrimary) resetSwipe();
+      cancelExit();
+      resetSwipe();
     }
 
     window.addEventListener("popstate", clearArrival);
-    window.addEventListener("pointerdown", cancelMultitouch, { passive: true });
-    window.addEventListener("blur", resetSwipe);
-    window.addEventListener("resize", resetSwipe);
     return () => {
       window.removeEventListener("popstate", clearArrival);
-      window.removeEventListener("pointerdown", cancelMultitouch);
-      window.removeEventListener("blur", resetSwipe);
-      window.removeEventListener("resize", resetSwipe);
     };
-  }, [resetSwipe]);
+  }, [cancelExit, resetSwipe]);
 
-  useEffect(() => {
-    if (playing) return;
-    function onKeyDown(event: KeyboardEvent) {
-      const target = event.target;
-      if (
-        event.defaultPrevented || event.repeat || event.isComposing ||
-        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-        (target instanceof Element && (
-          target.closest(editableOrComposite) ||
-          (target !== document.body && target !== document.documentElement && !target.closest("main"))
-        ))
-      ) {
-        return;
-      }
-
-      const destination = event.key === "ArrowLeft" ? previous
-        : event.key === "ArrowRight" ? next
-        : undefined;
-      if (destination && !document.querySelector(":popover-open")) {
-        event.preventDefault();
-        navigate(destination, event.key === "ArrowLeft" ? "previous" : "next");
-      }
-    }
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [navigate, next, playing, previous]);
-
-  function startSwipe(event: PointerEvent<HTMLDivElement>) {
-    if (playing || navigating || event.pointerType !== "touch") return;
-    resetSwipe();
-    if (
-      !event.isPrimary ||
-      (event.target instanceof Element && event.target.closest(`a, button, ${editableOrComposite}`))
-    ) {
-      return;
-    }
-    touch.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    event.currentTarget.setPointerCapture(event.pointerId);
-  }
-
-  function endSwipe(event: PointerEvent<HTMLDivElement>) {
-    const start = touch.current;
-    if (playing || !start || start.id !== event.pointerId) return;
-    resetSwipe();
-    const { destination } = measureSwipe(event.clientX - start.x, event.clientY - start.y, !!previous, !!next);
-    if (destination === "next" && next) navigate(next, destination);
-    if (destination === "previous" && previous) navigate(previous, destination);
-  }
-
-  function trackSwipe(event: PointerEvent<HTMLDivElement>) {
-    const start = touch.current;
-    if (!start || start.id !== event.pointerId) return;
-
-    const { vertical, offset } = measureSwipe(event.clientX - start.x, event.clientY - start.y, !!previous, !!next);
-    if (vertical) return resetSwipe();
-    const node = identity.current;
-    if (!node || animation === "reduced") return;
-    node.dataset.dragging = "";
-    node.style.setProperty("--swipe-x", `${offset.toFixed(2)}px`);
-  }
-
-  function cancelSwipe(event: PointerEvent<HTMLDivElement>) {
-    if (touch.current?.id === event.pointerId) resetSwipe();
-  }
+  useArrowKeys(direction => {
+    const destination = direction === "previous" ? previous : next;
+    if (playing || (!destination && !pendingStep.current)) return false;
+    navigate(destination, direction);
+    return true;
+  });
 
   return (
     <div
@@ -262,16 +309,21 @@ export function NameNavigation({
       data-animation={preferencesHydrated ? animation : "reduced"}
       data-auto-play-phase={transition}
       data-auto-play-transition={playing ? playbackTransition : undefined}
-      onPointerDown={startSwipe}
-      onPointerMove={trackSwipe}
-      onPointerUp={endSwipe}
-      onPointerCancel={cancelSwipe}
-      onLostPointerCapture={cancelSwipe}
+      {...handlers}
     >
       <header className={styles.hero}>
         {position}
-        <div ref={identity} className={styles.nameIdentity} data-ink={ink} data-leaving={navigating || undefined}>
-          {children}
+        <div className={styles.swipeViewport}>
+          <div ref={track} className={styles.swipeTrack}>
+            <div ref={identity} className={styles.nameIdentity} data-current-name data-ink={ink} data-leaving-name={navigating || undefined}>
+              {children}
+            </div>
+            {previews && !playing && [previous, next].map((neighbor, index) => neighbor && (
+              <div key={neighbor.slug} className={styles.swipePreview} data-side={index ? "next" : "previous"} inert aria-hidden="true">
+                <div className={styles.nameIdentity}>{neighbor.preview}</div>
+              </div>
+            ))}
+          </div>
         </div>
         <nav inert={playing || immersive} className={styles.nameNavigation} aria-label="Name navigation" data-home-entrance-row="steps">
           <NameLink destination={previous} direction="previous" navigate={navigate} />

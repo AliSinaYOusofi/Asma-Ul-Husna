@@ -18,19 +18,28 @@ type NameArtProps = Readonly<{
 }>;
 
 function SvgNameArt({ src, arabic, homeEntrance }: { src: string; arabic: string; homeEntrance?: boolean }) {
-  const [loaded, setLoaded] = useState(false);
+  // Load styles on demand. Keep the layers mounted so a rapid change of mind
+  // reverses the same opacity transitions, even while the new SVG is loading.
+  const [ready, setReady] = useState<string[]>([]);
+  const selected = ready.includes(src);
+  const active = selected ? src : ready.at(-1);
+  const sources = selected ? ready : [...ready, src];
   const filterId = useId();
+  const markReady = useCallback((source: string) => {
+    setReady((current) => current.includes(source) ? current : [...current, source]);
+  }, []);
   // A remounted, already decoded SVG can be painted immediately. Waiting for
   // Next Image's load callback would flash the live-text fallback for a frame.
   const checkCachedArt = useCallback((image: HTMLImageElement | null) => {
-    if (image?.complete && image.naturalWidth > 0) setLoaded(true);
-  }, []);
+    if (image?.complete && image.naturalWidth > 0) markReady(src);
+  }, [markReady, src]);
 
   return (
     <span
       className={styles.content}
-      data-loaded={loaded}
-      style={{ "--art-mask": `url("${src}")` } as CSSProperties}
+      data-loaded={!!active}
+      data-crossfade={ready.length > 1 || undefined}
+      style={{ "--art-mask": `url("${active ?? src}")` } as CSSProperties}
     >
       <span className={styles.text}>{arabic}</span>
       <svg width="0" height="0" className={styles.filter} aria-hidden="true">
@@ -39,20 +48,24 @@ function SvgNameArt({ src, arabic, homeEntrance }: { src: string; arabic: string
           <feComposite in="ink" in2="SourceAlpha" operator="in" />
         </filter>
       </svg>
-      <Image
-        ref={checkCachedArt}
-        className={styles.artwork}
-        src={src}
-        alt=""
-        aria-hidden="true"
-        fill
-        unoptimized
-        loading="eager"
-        fetchPriority={homeEntrance ? "high" : undefined}
-        style={{ filter: `url("#${filterId}")` }}
-        onLoad={() => setLoaded(true)}
-        onError={() => setLoaded(false)}
-      />
+      {sources.map((source) => (
+        <Image
+          key={source}
+          ref={source === src ? checkCachedArt : undefined}
+          className={styles.artwork}
+          data-active={source === active || undefined}
+          src={source}
+          alt=""
+          aria-hidden="true"
+          fill
+          unoptimized
+          loading="eager"
+          fetchPriority={homeEntrance ? "high" : undefined}
+          style={{ filter: `url("#${filterId}")` }}
+          onLoad={() => markReady(source)}
+          onError={() => setReady((current) => current.filter((item) => item !== source))}
+        />
+      ))}
     </span>
   );
 }
@@ -68,7 +81,7 @@ export default function NameArt({
   return (
     <span className={className ? `${styles.root} ${className}` : styles.root} lang="ar" dir="rtl">
       {src ? (
-        <SvgNameArt key={src} src={src} arabic={name.arabic} homeEntrance={homeEntrance} />
+        <SvgNameArt key={name.id} src={src} arabic={name.arabic} homeEntrance={homeEntrance} />
       ) : (
         <span className={styles.text}>{name.arabic}</span>
       )}

@@ -2,7 +2,9 @@
 
 import { LoaderCircle, Pause, Volume2 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { NamePronunciation } from "@/data/names/catalog";
+import { StatusMessage } from "@/features/navigation/StatusMessage";
 import { usePreferences, usePreferencesHydrated, useSetSpeaking } from "@/stores/StoreProvider";
 import { preferenceSelectors } from "@/stores/preferences";
 import styles from "../names/NameActions.module.css";
@@ -15,15 +17,15 @@ export function PronunciationPlayer({
   recording, name, suspended = false, compact = false, iconOnly = false,
 }: { recording: NamePronunciation; name: string; suspended?: boolean; compact?: boolean; iconOnly?: boolean }) {
   const audioRef = useRef<HTMLAudioElement>(null);
+  const [initialized, setInitialized] = useState(!compact);
   const [playback, setPlayback] = useState<Playback>("idle");
-  const muted = usePreferences(preferenceSelectors.audioMuted);
-  const volume = usePreferences(preferenceSelectors.audioVolume);
+  const muted = usePreferences(state => initialized && preferenceSelectors.audioMuted(state));
+  const volume = usePreferences(state => initialized ? preferenceSelectors.audioVolume(state) : 1);
   const hydrated = usePreferencesHydrated();
   const setSpeaking = useSetSpeaking();
   const audible = playback === "playing" && !muted && volume > 0;
   const active = playback === "loading" || playback === "playing";
   const label = playback === "loading" ? "Loading pronunciation" : active ? "Pause pronunciation" : "Listen";
-  const buttonLabel = compact && active ? (playback === "loading" ? "Loading" : "Pause") : label;
 
   useEffect(() => {
     if (!audible) return;
@@ -37,16 +39,16 @@ export function PronunciationPlayer({
       audio?.pause();
       if (activeAudio === audio) activeAudio = null;
     };
-  }, []);
+  }, [initialized]);
 
   useLayoutEffect(() => {
     if (suspended) audioRef.current?.pause();
   }, [suspended]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const audio = audioRef.current;
     if (audio) audio.volume = volume;
-  }, [volume]);
+  }, [initialized, volume]);
 
   useEffect(() => {
     if (playback !== "loading") return;
@@ -58,6 +60,9 @@ export function PronunciationPlayer({
   }, [playback]);
 
   async function togglePlayback() {
+    // Mount just the requested card's player within the original user gesture
+    // so mobile browsers still allow play() on the very first tap.
+    if (!initialized) flushSync(() => setInitialized(true));
     const audio = audioRef.current;
     if (!audio) return;
     if (!audio.paused) {
@@ -69,7 +74,6 @@ export function PronunciationPlayer({
     if (audio.error || playback === "error") audio.load();
     if (activeAudio !== audio) activeAudio?.pause();
     activeAudio = audio;
-    audio.volume = volume;
     setPlayback("loading");
 
     try {
@@ -83,7 +87,7 @@ export function PronunciationPlayer({
 
   return (
     <div className={styles.player}>
-      <audio
+      {initialized && <audio
         ref={audioRef}
         preload="none"
         muted={muted}
@@ -98,7 +102,7 @@ export function PronunciationPlayer({
         }}
         onEnded={() => setPlayback("idle")}
         onError={() => setPlayback("error")}
-      />
+      />}
       <button
         type="button"
         className={iconOnly ? styles.control : styles.action}
@@ -108,14 +112,31 @@ export function PronunciationPlayer({
         disabled={!hydrated || suspended}
         onClick={() => void togglePlayback()}
       >
-        {iconOnly && playback === "playing" ? (
-          <span className={styles.waveform} aria-hidden="true"><i /><i /><i /><i /><i /></span>
-        ) : iconOnly && playback === "loading" ? (
-          <LoaderCircle className={styles.loader} aria-hidden="true" />
-        ) : active ? <Pause size={17} aria-hidden="true" /> : <Volume2 size={17} aria-hidden="true" />}
-        {!iconOnly && buttonLabel}
+        {iconOnly ? (
+          <>
+            <Volume2 aria-hidden="true" data-hidden={active} />
+            <LoaderCircle className={styles.loader} aria-hidden="true" data-hidden={playback !== "loading"} />
+            <span className={styles.waveform} aria-hidden="true" data-hidden={playback !== "playing"}>
+              <i /><i /><i /><i /><i />
+            </span>
+          </>
+        ) : (
+          <>
+            <span className={styles.playbackIcon} aria-hidden="true">
+              <Volume2 size={17} data-hidden={active} />
+              {initialized && <LoaderCircle size={17} className={styles.loader} data-hidden={playback !== "loading"} />}
+              {initialized && <Pause size={17} data-hidden={playback !== "playing"} />}
+            </span>
+            <span className={styles.playbackLabel} aria-hidden="true">
+              <span data-hidden={active}>Listen</span>
+              {initialized && <span data-hidden={playback !== "loading"}>{compact ? "Loading" : "Loading pronunciation"}</span>}
+              {initialized && <span data-hidden={playback !== "playing"}>{compact ? "Pause" : "Pause pronunciation"}</span>}
+            </span>
+          </>
+        )}
       </button>
-      {playback === "error" && <p className={styles.error} role="status">Playback failed. Try Listen again.</p>}
+      {initialized && <StatusMessage className={styles.error}
+        message={!suspended && playback === "error" ? "Playback failed. Try Listen again." : null} />}
     </div>
   );
 }

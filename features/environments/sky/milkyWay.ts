@@ -1,5 +1,6 @@
 import { createMilkyWayProgram } from "./milkyWayProgram";
 import { createMilkyWayStars } from "./milkyWayStars";
+import { limitedGraphics, nextDriftFrame, scenePixels } from "./renderBudget";
 
 // Rotate around the J2000 north celestial pole in the ESO map's (right, north, core) basis.
 function updateSkyRotation(matrix: Float32Array, phase: number) {
@@ -19,9 +20,11 @@ function updateSkyRotation(matrix: Float32Array, phase: number) {
 }
 
 const trailLifetime = 0.64; // Fraction of the meteor's flight time.
-// All camera paths stay below +17° galactic latitude. Keep up to +22.5°
+// All camera paths stay below +21° galactic latitude. Keep up to +22.5°
 // for filtering and recheck this margin when changing the framing or rotation.
 const panoramaTop = 3 / 8;
+// Native crop of the 6000 × 3000 map for desktop aspects ≥ 1.3.
+const wide = { left: 2000, top: 1125, width: 3200, height: 1728 };
 
 const vertexMain = `#version 300 es
 layout(location = 0) in vec3 starDirection;
@@ -39,7 +42,8 @@ uniform float meteorAge;
 out vec3 trail;
 flat out vec3 starlight;
 flat out vec2 starProfile;
-out vec3 skyRay;
+out vec3 skyPlane;
+flat out vec3 skyAxis;
 out vec2 screenUV;
 out vec2 airUV;
 vec3 transmission(float pathScale);
@@ -109,14 +113,21 @@ void main() {
   vec4 frame = mix(portrait, mix(landscapePhone, desktop, heightBlend), landscape);
 
   vec2 film = vec2(aspect, 1.0) / max(aspect, 1.0);
-  float focal = 0.5 / tan(radians(0.5 * frame.w));
+  // Stereographic radius is tan(half the angle from the optical axis).
+  float focal = 0.5 / tan(radians(0.25 * frame.w));
 
   // Pan the shared camera basis so the catalogue and panorama stay registered.
   vec2 anchor = frame.xy + cameraDrift;
+  // Keep the top left inside the uploaded latitude band on squarer screens.
+  anchor.y += 0.04 * smoothstep(0.45, 0.9, min(film.x, film.y));
   float tilt = radians(frame.z);
-  vec3 core = normalize(vec3((anchor - 0.5) * film, focal));
-  vec3 north = normalize(cross(core, vec3(cos(tilt), sin(tilt), 0.0)));
-  vec3 right = cross(north, core);
+  vec2 p = (anchor - 0.5) * film / focal;
+  float r2 = dot(p, p);
+  vec3 core = vec3(2.0 * p, 1.0 - r2) / (1.0 + r2);
+  // Map the dust lane tangent at the core so its on-screen tilt stays fixed.
+  vec2 axis = vec2(cos(tilt), sin(tilt));
+  vec3 right = vec3(axis, 0.0) - dot(p, axis) * (core + vec3(0.0, 0.0, 1.0));
+  vec3 north = cross(core, right);
   // Adjust the lens after aiming so the push stays centred on the viewport.
   focal *= 1.0 + cameraPush;
   // Place the atmosphere between the distant sky and the faster foreground ridge.
@@ -125,13 +136,14 @@ void main() {
   if (starPass) {
     // Project catalogue directions with the inverse of this frame's panorama rotation.
     vec3 eye = mat3(right, north, core) * (transpose(skyRotation) * starDirection);
-    gl_Position = vec4(2.0 * focal * eye.xy / film, 0.0, eye.z);
+    gl_Position = vec4(2.0 * focal * eye.xy / film, 0.0, length(eye) + eye.z);
     // Skip photometry, noise and haze for stars whose halos cannot reach the frame.
-    if (eye.z <= 0.0 || any(greaterThan(abs(gl_Position.xy), eye.z * starBounds))) {
+    if (eye.z <= 0.0 || any(greaterThan(abs(gl_Position.xy), gl_Position.w * starBounds))) {
+      gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
       gl_PointSize = 1.0;
       return;
     }
-    screenUV = 0.5 + 0.5 * gl_Position.xy / max(eye.z, 0.0001);
+    screenUV = 0.5 + 0.5 * gl_Position.xy / gl_Position.w;
     airUV = 0.5 + (screenUV - 0.5 - airOffset) / airZoom;
     // Pogson flux relative to magnitude 4, compressed for the display.
     float magnitude = photometry.x * 0.01;
@@ -152,14 +164,16 @@ void main() {
   gl_Position = vec4(corner * 2.0 - 1.0, 0.0, 1.0);
   screenUV = corner;
   airUV = 0.5 + (corner - 0.5 - airOffset) / airZoom;
-  vec3 view = vec3((corner - 0.5) * film, focal);
-  skyRay = skyRotation * vec3(dot(view, right), dot(view, north), dot(view, core));
+  mat3 cameraToSky = skyRotation * transpose(mat3(right, north, core));
+  skyPlane = cameraToSky * vec3((corner - 0.5) * film / focal, 0.0);
+  skyAxis = cameraToSky[2];
 }`;
 
 const fragmentInputs = `#version 300 es
 precision highp float;
 precision highp int;
 uniform sampler2D panorama;
+uniform vec4 panoramaRect;
 uniform float meteorAge;
 uniform float meteorBrightness;
 in vec3 trail;
@@ -168,7 +182,8 @@ uniform float skyTime;
 uniform vec2 viewport;
 flat in vec3 starlight;
 flat in vec2 starProfile;
-in vec3 skyRay;
+in vec3 skyPlane;
+flat in vec3 skyAxis;
 in vec2 screenUV;
 in vec2 airUV;
 out vec4 color;
@@ -225,24 +240,29 @@ vec3 scatterHorizon(vec3 sky) {
   return mix(airlight, sky, through);
 }
 
-vec3 gradeSky(vec3 sky) {
-  // The sRGB panorama is sampled in linear light. Cool the faint dust and
-  // let the bright stellar bulge transition to warm ivory.
-  float luma = dot(sky, vec3(0.2126, 0.7152, 0.0722));
-  vec3 tint = mix(vec3(0.64, 0.9, 1.3), vec3(1.14, 1.0, 0.81),
+vec3 gradeSky(vec3 sky, vec3 nearby) {
+  // Sharpen luminance in linear light. Limit the gain around stars and
+  // damp it in dark sky so faint noise doesn't shimmer as the camera moves.
+  const vec3 weights = vec3(0.2126, 0.7152, 0.0722);
+  float luma = dot(sky, weights);
+  float local = dot(nearby, weights);
+  float detail = (luma - local) / (luma + local + 0.05);
+  float gain = 1.0 + clamp(0.55 * detail, -0.12, 0.14);
+
+  vec3 tint = mix(vec3(0.67, 0.91, 1.24), vec3(1.12, 1.0, 0.85),
                   smoothstep(0.024, 0.30, luma));
-  vec3 dust = max(mix(vec3(luma), sky, 1.22), vec3(0.0)) * tint;
+  vec3 dust = max(mix(vec3(luma), sky, 1.16), vec3(0.0)) * tint;
 
   // Hold back the sky behind the lettering and gently darken the corners.
   vec2 p = screenUV - 0.5;
   vec2 centre = p * vec2(3.0, 2.2);
-  float exposure = mix(0.52, 1.42, smoothstep(0.08, 1.0, dot(centre, centre)));
+  float exposure = mix(0.52, 1.29, smoothstep(0.08, 1.0, dot(centre, centre)));
   exposure *= 1.0 - 0.65 * smoothstep(0.81, 1.0, screenUV.y);
   exposure *= 1.0 - 0.38 * smoothstep(0.18, 0.5, dot(p, p));
 
   // A soft shoulder rolls off highlights without clipping the core.
-  vec3 x = dust * exposure;
-  vec3 mapped = x * (2.5 * x + 0.036) / (x * (2.5 * x + 0.4) + 0.155);
+  vec3 x = dust * (exposure * gain);
+  vec3 mapped = x * (2.5 * x + 0.036) / (x * (2.5 * x + 0.54) + 0.175);
   vec3 linear = mix(vec3(0.0015, 0.0035, 0.013), vec3(1.0), mapped);
   linear = scatterHorizon(linear);
   return mix(12.92 * linear, 1.055 * pow(linear, vec3(1.0 / 2.4)) - 0.055,
@@ -283,13 +303,13 @@ void main() {
     color = vec4(starlight * intensity, 1.0);
     return;
   }
-  // Normalize after interpolation. The ESO map has north at the top and
-  // the galactic centre at the midpoint of its 360 by 180 degree extent.
-  vec3 direction = normalize(skyRay);
+  // Invert the star projection after interpolating the flat image plane.
+  float radius2 = dot(skyPlane, skyPlane);
+  vec3 direction = (2.0 * skyPlane + (1.0 - radius2) * skyAxis) / (1.0 + radius2);
   float longitude = atan(direction.x, direction.z);
   float latitude = asin(clamp(direction.y, -1.0, 1.0));
   vec2 uv = 0.5 + vec2(0.5 * longitude, -latitude) / radians(180.0);
-  uv.y = (uv.y - ${panoramaTop}) / ${1 - panoramaTop};
+  uv = (uv - panoramaRect.xy) * panoramaRect.zw;
   // Wrap longitude derivatives too, or the seam samples the coarsest mip.
   vec2 dx = dFdx(uv), dy = dFdy(uv);
   // At a pole, a single pixel can span every longitude but very little latitude.
@@ -297,7 +317,9 @@ void main() {
   dx.x = clamp(dx.x - round(dx.x), -maxSpan, maxSpan);
   dy.x = clamp(dy.x - round(dy.x), -maxSpan, maxSpan);
   vec3 sky = textureGrad(panorama, uv, dx, dy).rgb;
-  color = vec4(gradeSky(sky), 1.0);
+  // Sample two mip levels coarser for local contrast without a blur pass.
+  vec3 nearby = textureGrad(panorama, uv, dx * 4.0, dy * 4.0).rgb;
+  color = vec4(gradeSky(sky, nearby), 1.0);
 }`;
 
 // Each sky owns a dedicated canvas. Leave the photographic fallback in place
@@ -311,7 +333,11 @@ export function createMilkyWayRenderer(canvas: HTMLCanvasElement, ridge?: HTMLEl
     session.dispose();
     if (ridge) ridge.style.transform = originalTransform;
   };
-  const lost = (event: Event) => { event.preventDefault(); stop(); };
+  const lost = (event: Event) => {
+    event.preventDefault();
+    stop();
+    canvas.dataset.fallback = "true";
+  };
   const restored = () => {
     const next = createSession(canvas, ridge, session.snapshot());
     if (!next) return;
@@ -347,6 +373,8 @@ function createSession(canvas: HTMLCanvasElement, ridge?: HTMLElement | null, st
     failIfMajorPerformanceCaveat: true,
   });
   if (!gl || gl.isContextLost()) return;
+  let limit = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
+  if (limit < 2048) return;
 
   const program = createMilkyWayProgram(gl, vertex, fragment);
   if (!program) return;
@@ -356,7 +384,13 @@ function createSession(canvas: HTMLCanvasElement, ridge?: HTMLElement | null, st
   const starBounds = gl.getUniformLocation(program, "starBounds");
   let starCount = 0;
   const viewport = gl.getUniformLocation(program, "viewport");
-  let limit = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
+  const panoramaRect = gl.getUniformLocation(program, "panoramaRect");
+  const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+  const memory = device.deviceMemory ?? Infinity;
+  const limited = limitedGraphics(device);
+  // Approximate GPU budgets including mipmaps: 6.7 MiB, 15 MiB and 28 MiB.
+  if (device.connection?.saveData || memory <= 2) limit = Math.min(limit, 2048);
+  else if (limited) limit = Math.min(limit, 3072);
   let requested = 0;
   let residentSize = 0;
   let pending: HTMLImageElement | undefined;
@@ -365,7 +399,9 @@ function createSession(canvas: HTMLCanvasElement, ridge?: HTMLElement | null, st
   const cameraDrift = gl.getUniformLocation(program, "cameraDrift");
   const cameraPush = gl.getUniformLocation(program, "cameraPush");
   let viewWidth = 0, viewHeight = 0, maxScale = 1;
+  let mobile = false, monitorAfter = 0;
   let level = state.level, sampleMs = 0, sampleFrames = 0, fastWindows = 0;
+  let slowWindows = 0, lastUpgrade = -Infinity, retryLevel = -1;
   let peakMs = 0, slowFrames = 0, starBudget = 0, quality = 1;
   let averageMs = 0, worstMs = 0, slowFraction = 0;
   const skyRotation = new Float32Array(9);
@@ -377,6 +413,8 @@ function createSession(canvas: HTMLCanvasElement, ridge?: HTMLElement | null, st
   gl.uniform4fv(meteorPath, state.path);
   gl.uniform1f(meteorBrightness, state.brightness);
   let last: number | undefined;
+  let animateAfter = 0;
+  let nextDraw = 0;
   let frame: number | undefined;
   // Wait for resume() so setup and still previews don't run a frame loop.
   let running = false;
@@ -454,7 +492,9 @@ function createSession(canvas: HTMLCanvasElement, ridge?: HTMLElement | null, st
   };
 
   const resetMonitor = () => {
-    sampleMs = sampleFrames = peakMs = slowFrames = fastWindows = 0;
+    sampleMs = sampleFrames = peakMs = slowFrames = fastWindows = slowWindows = 0;
+    lastUpgrade = -Infinity;
+    retryLevel = -1;
   };
 
   const monitorFrame = (dt: number) => {
@@ -462,7 +502,8 @@ function createSession(canvas: HTMLCanvasElement, ridge?: HTMLElement | null, st
     sampleFrames++;
     peakMs = Math.max(peakMs, dt);
     if (dt > 25) slowFrames++;
-    if (sampleMs < 1000 || sampleFrames < 10) return;
+    // React to sustained desktop load sooner, but require headroom before upgrading.
+    if (sampleMs < (mobile ? 1000 : 500) || sampleFrames < 10) return;
     averageMs = sampleMs / sampleFrames;
     worstMs = peakMs;
     slowFraction = slowFrames / sampleFrames;
@@ -471,11 +512,22 @@ function createSession(canvas: HTMLCanvasElement, ridge?: HTMLElement | null, st
     sampleMs = sampleFrames = peakMs = slowFrames = 0;
     const smooth = averageMs < 18.5 && slowFraction < 0.05;
     fastWindows = smooth && level > 0 ? fastWindows + 1 : 0;
-    if ((steadyMs > 23 || slowFraction >= 0.15) && level < 3) level++;
-    else if (fastWindows >= 4) level--;
-    else return;
-    fastWindows = 0;
+    // Confirm borderline slowdowns twice. Severe drops still get immediate relief.
+    slowWindows = steadyMs > 23 || slowFraction >= 0.15 ? slowWindows + 1 : 0;
+    const upgradeWindows = (mobile ? 4 : 16) * (level === retryLevel ? 3 : 1);
+    if (level < 3 && (slowWindows >= 2 || steadyMs > 25 || slowFraction >= 0.35)) {
+      level++;
+      // If the higher resolution failed quickly, wait longer before retrying it.
+      retryLevel = performance.now() - lastUpgrade < 4000 ? level : -1;
+      lastUpgrade = -Infinity;
+    } else if (fastWindows >= upgradeWindows) {
+      level--;
+      lastUpgrade = performance.now();
+    } else return;
+    fastWindows = slowWindows = 0;
     resizeBuffer();
+    // Let the new buffer settle before reacting to the same burst again.
+    if (!mobile) monitorAfter = performance.now() + 1000;
   };
 
   const canAnimate = () => running && !reduced && texture && hasSize && !disposed && !document.hidden && !gl.isContextLost();
@@ -485,15 +537,31 @@ function createSession(canvas: HTMLCanvasElement, ridge?: HTMLElement | null, st
       last = undefined;
       return;
     }
+    // Keep the first frame still during the 480ms photo dissolve in Sky.module.css.
+    if (now < animateAfter) {
+      frame = requestAnimationFrame(tick);
+      return;
+    }
     // Count active seconds only, limiting jumps after a stalled frame.
-    if (last === undefined) resetMonitor();
-    else {
+    if (last === undefined) {
+      nextDraw = 0;
+      // Loading and resizing already drew the still frame. Start the clock only.
+      resetMonitor();
+      // The first frame can include texture upload or tab restoration time.
+      monitorAfter = mobile ? 0 : performance.now() + 250;
+    } else {
       const dt = now - last;
       elapsed += Math.min(dt, 64) / 1000;
-      monitorFrame(dt);
+      if (now >= monitorAfter) monitorFrame(dt);
+      // Measure every display frame for adaptive quality. Only the fast meteor
+      // needs the full refresh rate on phones and smaller GPUs.
+      const fullRate = (!mobile && !limited) || elapsed >= meteorStart;
+      if (fullRate || now >= nextDraw - 1) {
+        render();
+        nextDraw = fullRate ? 0 : nextDriftFrame(now, nextDraw);
+      }
     }
     last = now;
-    render();
     frame = requestAnimationFrame(tick);
   };
 
@@ -508,6 +576,14 @@ function createSession(canvas: HTMLCanvasElement, ridge?: HTMLElement | null, st
 
   const load = async (size: number) => {
     if (requested === size || size > limit) return;
+    // Narrow screens can see beyond the crop. Release it before loading the full sky.
+    if (residentSize === wide.width) {
+      gl.deleteTexture(texture);
+      texture = null;
+      residentSize = 0;
+      delete canvas.dataset.ready;
+      sync();
+    }
     requested = size;
     pending?.removeAttribute("src");
     pending = undefined;
@@ -515,18 +591,24 @@ function createSession(canvas: HTMLCanvasElement, ridge?: HTMLElement | null, st
     const image = new Image();
     pending = image;
     let next: WebGLTexture | null = null;
-    image.src = `/assets/environments/milky-way/diffuse-${size}.webp`;
+    const variant = size === 2048 ? "diffuse" : "detail";
+    image.fetchPriority = "high";
+    image.src = `/assets/environments/milky-way/${variant}-${size}.webp`;
     try {
       await image.decode();
       if (disposed || pending !== image || gl.isContextLost()) return;
+      const cropped = size === wide.width;
+      if (image.naturalWidth !== size || image.naturalHeight !== (cropped ? wide.height : size / 2)) {
+        throw new Error("Unexpected Milky Way texture dimensions");
+      }
       next = gl.createTexture();
       if (!next) throw new Error("Texture allocation failed");
-      // Use sampler unit 0 and the default longitude repeat. Clamp at the poles.
       gl.bindTexture(gl.TEXTURE_2D, next);
+      if (cropped) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
       // Upload only the visible latitude band, without a second decoded image.
-      const skip = image.naturalHeight * panoramaTop;
+      const skip = cropped ? 0 : image.naturalHeight * panoramaTop;
       const rows = image.naturalHeight - skip;
       const levels = 1 + Math.floor(Math.log2(size));
       gl.texStorage2D(gl.TEXTURE_2D, levels, gl.SRGB8_ALPHA8, size, rows);
@@ -538,18 +620,27 @@ function createSession(canvas: HTMLCanvasElement, ridge?: HTMLElement | null, st
       }
       gl.generateMipmap(gl.TEXTURE_2D);
       if (gl.getError() !== gl.NO_ERROR) throw new Error("Texture upload failed");
+      if (cropped) gl.uniform4f(panoramaRect, wide.left / 6000, wide.top / 3000, 6000 / size, 3000 / rows);
+      else gl.uniform4f(panoramaRect, 0, panoramaTop, 1, 1 / (1 - panoramaTop));
       gl.deleteTexture(texture);
       texture = next;
       residentSize = size;
       render();
+      if (!reduced && !canvas.dataset.ready) animateAfter = performance.now() + 480;
       canvas.dataset.ready = "true";
+      delete canvas.dataset.fallback;
       sync();
     } catch (error) {
       if (disposed || pending !== image || gl.isContextLost()) return;
       gl.deleteTexture(next);
       gl.bindTexture(gl.TEXTURE_2D, texture);
-      if (size === 3072) { limit = 2048; void load(2048); }
-      else console.warn("Milky Way texture unavailable", error);
+      if (size === 2048) {
+        canvas.dataset.fallback = "true";
+        return console.warn("Milky Way texture unavailable", error);
+      }
+      // Remember failed tiers so resizing never retries a rejected allocation.
+      limit = size === wide.width ? 3072 : 2048;
+      void load(limit);
     } finally {
       if (pending === image) pending = undefined;
     }
@@ -575,13 +666,17 @@ function createSession(canvas: HTMLCanvasElement, ridge?: HTMLElement | null, st
     gl.uniform2f(viewport, width, height);
 
     // Keep the same pixel budget when a phone rotates.
-    const mobile = Math.min(width, height) <= 600 || matchMedia("(pointer: coarse)").matches;
+    mobile = Math.min(width, height) <= 600 || matchMedia("(pointer: coarse)").matches;
     starBudget = stars.count(mobile);
-    void load(mobile || limit < 3072 ? 2048 : 3072);
-    const pixels = mobile ? 1_000_000 : 1920 * 1080;
+    const useCrop = !mobile && width / height >= 1.3 && limit >= wide.width;
+    void load(useCrop ? wide.width : limit >= 3072 ? 3072 : 2048);
+    const pixels = scenePixels(mobile, limited);
     maxScale = Math.min(devicePixelRatio, 2, Math.sqrt(pixels / (width * height)), 4096 / Math.max(width, height));
-    resetMonitor();
-    if (resizeBuffer() || !wasVisible) render();
+    // Window and ResizeObserver can both report the same size. Keep the retry delay.
+    if (resizeBuffer() || !wasVisible) {
+      resetMonitor();
+      render();
+    }
   };
 
   const resizeBuffer = () => {

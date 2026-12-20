@@ -7,8 +7,9 @@
   padding-inline: 0.8rem;
   border: 1px solid color-mix(in srgb, currentColor 34%, transparent);
   border-radius: 999px;
-  background: light-dark(rgb(255 252 245 / 65%), rgb(12 23 43 / 62%));
+  background: color-mix(in srgb, rgb(255 252 245 / 65%), rgb(12 23 43 / 62%) var(--theme-surface));
   font-size: 0.875rem;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .action:hover:not(:disabled),
@@ -22,27 +23,36 @@
 }
 
 .nameActions {
-  --action-accent: light-dark(#79511c, #f0cd8f);
+  --action-accent: var(--theme-accent);
 }
 
 .nameActions .action:not(:disabled) {
   cursor: pointer;
 }
 
-.nameActions.subtle .action:is([aria-pressed="true"], [data-playback="playing"]) {
-  border-color: var(--action-accent);
-  background-color: light-dark(#f5ecd7, #303d2d);
-}
-
-.nameActions .action:is([aria-pressed="true"], [data-playback="playing"]) svg {
-  color: var(--action-accent);
-}
-
 @media (hover: hover) {
-  .nameActions.subtle .action:hover:not(:disabled) {
+  .nameActions.subtle .action:hover:where(:enabled) {
     border-color: color-mix(in srgb, var(--action-accent) 55%, transparent);
     background-color: color-mix(in srgb, var(--action-accent) 9%, transparent);
   }
+}
+
+.nameActions.subtle .action:is([aria-pressed="true"], [data-playback="playing"], [data-playback="loading"]) {
+  border-color: var(--action-accent);
+  background-color: var(--theme-selected);
+}
+
+.nameActions .action:is([aria-pressed="true"], [data-playback="playing"], [data-playback="loading"]) svg {
+  color: var(--action-accent);
+}
+
+.action .check circle { fill: transparent; }
+.action .check path { stroke-dasharray: 16; stroke-dashoffset: 16; }
+.action[aria-pressed="true"] .check circle { fill: currentColor; }
+.action[aria-pressed="true"] .check path {
+  stroke-dashoffset: 0;
+  stroke: var(--paper);
+  stroke-width: 2.6;
 }
 
 .nameActions.subtle .action:active:not(:disabled) {
@@ -51,8 +61,35 @@
 
 @media (prefers-reduced-motion: no-preference) {
   [data-animation="system"] .nameActions.subtle .action {
-    transition: background-color 140ms ease, border-color 140ms ease;
+    transition: background-color var(--hover-color-time, 180ms) ease, border-color var(--hover-color-time, 180ms) ease,
+      transform 200ms cubic-bezier(.2,.8,.25,1);
+    @media (hover: hover) {
+      &:hover:enabled { transform: translateY(-1px); }
+    }
+    &:active:enabled { transform: scale(.95); transition-duration: 85ms; }
+    svg {
+      transition: color var(--hover-color-time, 180ms) ease, fill var(--hover-color-time, 180ms) ease,
+        scale 250ms cubic-bezier(.2,.8,.25,1.6);
+    }
+    .check circle { transition: fill var(--hover-color-time, 180ms) ease; }
+    .check path {
+      transition: stroke-dashoffset 250ms ease-out, stroke var(--hover-color-time, 160ms) ease;
+    }
+    .playbackIcon svg {
+      transition: opacity 150ms ease, scale 190ms ease, color var(--hover-color-time, 180ms) ease;
+    }
+    .playbackLabel span {
+      transition: opacity 100ms ease, translate 160ms ease;
+    }
+    .playbackLabel [data-hidden="false"] { transition-delay: 65ms; }
   }
+
+  [data-animation="system"] :is(.action, .control)[aria-pressed="true"] > svg { scale: 1.075; }
+  [data-animation="system"] :is(.action, .control)[aria-pressed]:active > svg {
+    scale: .88;
+    transition-duration: 85ms;
+  }
+  [data-animation="system"] [data-playback="loading"] .loader { animation: load 1s linear infinite; }
 }
 
 .player {
@@ -60,10 +97,21 @@
   justify-items: center;
 }
 
+/* Stack each state so loading, playing and stopping never resize the button. */
+.playbackIcon, .playbackLabel {
+  display: grid;
+  place-items: center;
+}
+
+:is(.playbackIcon, .playbackLabel) > * { grid-area: 1 / 1; }
+.playbackIcon [data-hidden="true"] { opacity: 0; scale: .6; }
+.playbackLabel [data-hidden="true"] { opacity: 0; translate: 0 .2rem; }
+
 .compact {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
-  gap: 0.25rem;
+  /* The full-width status spans every track, so cap the grid at three actions. */
+  grid-template-columns: repeat(auto-fit, minmax(clamp(30%, 5.5rem, 100%), 1fr));
+  column-gap: 0.25rem;
 }
 
 .compact .player {
@@ -88,6 +136,7 @@
 }
 
 .compact .error {
+  --notice-spacing: 0.65rem 0;
   order: 1;
   grid-column: 1 / -1;
   padding-inline: 0.45rem;
@@ -95,12 +144,19 @@
 }
 
 .error {
-  margin-block-start: 0.4rem;
   font-size: 0.85rem;
 }
 
+/* Switch the inherited target once. Only the glass and moving controls
+   interpolate, so the browser needn't restyle the whole subtree per frame. */
 .dock {
-  --shade: clamp(0%, (var(--sky-phase) - 0.32) * 250%, 100%);
+  --dock-progress: 0;
+  --dock-duration: 440ms;
+  --dock-ease: cubic-bezier(.32, .04, .18, 1);
+  --dock-motion: var(--dock-duration) var(--dock-ease) var(--dock-delay, 0ms);
+  --exit-size: 4rem;
+  --exit-gap: 0.75rem;
+  --shade: clamp(var(--space-weight), (var(--sky-phase) - 0.32) * 250%, 100%);
   --accent: color-mix(in srgb, #8d5610, #ffda8a var(--sky-horizon));
   --rim: color-mix(in srgb, rgb(153 107 38 / 56%), rgb(244 210 148 / 61%) var(--shade));
   --glass: color-mix(in srgb, rgb(255 251 239 / 68%), rgb(13 28 54 / 63%) var(--shade));
@@ -112,58 +168,47 @@
   color: color-mix(in srgb, #2f3b43, #fff5de var(--sky-horizon));
 }
 
+.dock[data-playing="true"] { --dock-progress: 1; }
+
+@media (max-width: 40rem), (pointer: coarse) {
+  .dock {
+    --glass: color-mix(in srgb, rgb(255 251 239 / 82%), rgb(13 28 54 / 80%) var(--shade));
+    --glass-blur: 8px;
+  }
+}
+
 /* The glass contracts around Pause and Exit without moving the Name above it. */
 .dock::before {
   content: "";
   position: absolute;
   inset-block: 0;
-  inline-size: 100%;
+  inline-size: calc(100% - max(0%, 100% - 10.5rem) * var(--dock-progress));
   border: 1px solid var(--rim);
   border-radius: 2.6rem;
   background: linear-gradient(165deg, rgb(255 255 255 / 13%), transparent 58%), var(--glass);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 21%), 0 10px 30px rgb(11 19 35 / 18%);
-  backdrop-filter: blur(22px) saturate(130%);
+  backdrop-filter: blur(var(--glass-blur, 22px)) saturate(130%);
 }
 
-.dock[data-playing="true"]::before {
-  inline-size: min(100%, 10.5rem);
-}
-
-.bar,
-.transport {
+.bar {
   position: relative;
   grid-area: 1 / 1;
   display: grid;
   align-items: center;
   justify-items: center;
   padding: 0.625rem clamp(0.5rem, 3vw, 1rem);
-}
-
-.bar {
   inline-size: 100%;
   grid-template-columns: repeat(2, 1fr) calc(var(--play-size) + 0.875rem) repeat(2, 1fr);
 }
 
+.side,
 .bar .player {
   display: contents;
 }
 
 .bar .error {
   grid-area: 2 / 1 / auto / -1;
-  margin: 0.4rem 0 0.25rem;
-}
-
-.bar[inert] .error { display: none; }
-
-.transport {
-  grid-auto-flow: column;
-  gap: 0.75rem;
-}
-
-.bar[inert],
-.transport[inert] {
-  opacity: 0;
-  pointer-events: none;
+  --notice-spacing: 0.4rem 0.25rem;
 }
 
 .control {
@@ -187,19 +232,46 @@
   stroke-width: 1.7;
 }
 
-.transport .control:last-child {
-  padding-inline: 0.5rem;
-  border-radius: 2rem;
+/* The side buttons fold inward before Exit appears in their place. */
+.side .control {
+  translate: calc(var(--fold) * var(--dock-progress)) 0;
+  scale: calc(1 - .22 * var(--dock-progress));
+  opacity: clamp(0, 1 - 2 * var(--dock-progress), 1);
 }
 
-.transport .control:last-child svg {
+.side:first-child { --fold: 1rem; }
+.side:last-child { --fold: -1rem; }
+.side:first-child > .control:first-child { --fold: 3.5rem; }
+.side:last-child > .control:last-child { --fold: -3.5rem; }
+
+.primary,
+.exit {
+  grid-area: 1 / 3;
+}
+
+.primary {
+  z-index: 1;
+  translate: calc((var(--exit-size) + var(--exit-gap)) * -.5 * var(--dock-progress)) 0;
+}
+
+.control.exit {
+  inline-size: var(--exit-size);
+  border-radius: 2rem;
+  translate: calc((var(--play-size) + var(--exit-gap)) / 2 + (1 - var(--dock-progress)) * 1rem) 0;
+  scale: calc(.8 + .2 * var(--dock-progress));
+  opacity: clamp(0, 2 * var(--dock-progress) - 1, 1);
+}
+
+.exit svg {
   inline-size: 1.125rem;
 }
 
-.control:disabled { cursor: default; opacity: 0.55; }
+.control:disabled { cursor: default; }
+.dock[data-playing="false"] .control:disabled { opacity: 0.55; }
 .control:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 .control::after {
+  --tip-delay: 0ms;
   content: attr(data-tooltip);
   position: absolute;
   inset-block-end: calc(100% + 1rem);
@@ -207,32 +279,36 @@
   padding: 0.45rem 0.7rem;
   border-radius: 0.65rem;
   border: 1px solid var(--rim);
-  background: light-dark(#fffbf0, #14233c);
-  color: light-dark(#28394c, #fff5de);
+  background: color-mix(in srgb, #fffbf0, #14233c var(--theme-surface));
+  color: color-mix(in srgb, #28394c, #fff5de var(--theme-ink));
   box-shadow: 0 4px 14px #09132326;
   font-size: 0.8125rem;
   line-height: 1.25;
   visibility: hidden;
+  opacity: 0;
   pointer-events: none;
 }
 
 /* Keep edge labels inside the viewport, including at 320px. */
-.bar > .control:first-child::after { inset-inline-start: -0.5rem; }
-.bar > .control:last-child::after { inset-inline-end: -0.5rem; }
-.bar > .control[aria-pressed]:not(:last-child)::after { inset-inline-end: -1rem; }
+.side:first-child > .control:first-child::after { inset-inline-start: -0.5rem; }
+.side:last-child > .control:last-child::after { inset-inline-end: -0.5rem; }
+.side > .control[aria-pressed]:not(:last-child)::after { inset-inline-end: -1rem; }
 
 .dock:not([data-dismissed]) .control:focus-visible::after {
   visibility: visible;
+  opacity: 1;
 }
 
 @media (hover: hover) {
   .dock:has(.control:hover):not([data-dismissed]) .control:focus-visible:not(:hover)::after {
     visibility: hidden;
+    opacity: 0;
   }
 
   .dock:not([data-dismissed]) .control:hover:enabled::after {
+    --tip-delay: 350ms;
     visibility: visible;
-    transition: visibility 0s 350ms;
+    opacity: 1;
   }
 }
 
@@ -241,9 +317,13 @@
   background-color: color-mix(in srgb, currentColor 11%, transparent);
 }
 
+.control[aria-pressed="false"] svg,
+.control .check circle { fill: transparent; }
+.control .check path { stroke-dasharray: 16; stroke-dashoffset: 16; }
 .control[aria-pressed="true"] .check circle { fill: currentColor; }
 .control[aria-pressed="true"] .check path {
-  stroke: light-dark(#fff9e8, #162a44);
+  stroke-dashoffset: 0;
+  stroke: color-mix(in srgb, #fff9e8, #162a44 var(--sky-horizon));
   stroke-width: 2.4;
 }
 
@@ -256,6 +336,13 @@
     0 3px 12px rgb(41 29 12 / 22%), 0 0 0 4px rgb(233 193 123 / 17%);
 }
 
+.control:is(.primary, [data-playback]) {
+  display: inline-grid;
+  place-items: center;
+}
+
+.control > [data-hidden] { grid-area: 1 / 1; }
+.control > [data-hidden="true"] { opacity: 0; scale: .6; }
 .primary svg { stroke-width: 1.5; inline-size: 1.5rem; block-size: 1.5rem; }
 .primary svg:global(.lucide-play) { translate: 1px 0; }
 
@@ -291,38 +378,58 @@
 
 @media (prefers-reduced-motion: no-preference) {
   [data-animation="system"] .dock {
-    &::before { transition: inline-size 320ms cubic-bezier(.2,.75,.25,1); }
-    :is(.bar, .transport) { transition: opacity 180ms ease 100ms; }
-    [inert] { transition: opacity 100ms ease; }
-    .control {
-      transition: transform 180ms ease, color 160ms ease, background-color 180ms ease, filter 150ms ease;
+    &::before { transition: inline-size var(--dock-motion); }
+    .control::after {
+      transition: visibility 140ms var(--tip-delay), opacity 140ms ease var(--tip-delay);
     }
+    .control > [data-hidden] { transition: opacity 180ms ease-in-out, scale 180ms ease-in-out; }
+    .control[aria-pressed] svg, .check circle, .check path {
+      transition: fill var(--hover-color-time, 180ms) ease, stroke var(--hover-color-time, 180ms) ease, stroke-width 180ms ease,
+        stroke-dashoffset 250ms ease-out, scale 250ms cubic-bezier(.2,.8,.25,1.6);
+    }
+    .control {
+      transition: transform var(--press-time, 180ms) ease, color var(--hover-color-time, 160ms) ease,
+        background-color var(--hover-color-time, 180ms) ease, filter var(--press-time, 150ms) ease,
+        translate var(--dock-motion), scale var(--dock-motion),
+        opacity var(--dock-duration) var(--fold-fade, ease) var(--dock-delay, 0ms);
+    }
+    /* Stagger visibility without a delay that could stall a reversal. */
+    .exit, &[data-playing="false"] .side .control { --fold-fade: cubic-bezier(.53,0,.32,1); }
+    .side .control, &[data-playing="false"] .exit { --fold-fade: cubic-bezier(.1,.85,.16,1); }
     @media (hover: hover) {
       .control:hover:enabled { transform: translateY(-2px); }
     }
-    .control:active:enabled { transform: scale(0.93); transition-duration: 80ms; }
-    [aria-pressed="true"] svg { animation: confirm 300ms ease-out; }
-    [aria-pressed="true"] .check path {
-      stroke-dasharray: 16;
-      animation: draw-check 340ms ease-out;
-    }
-    .waveform i {
+    .control:active:enabled { transform: scale(0.93); --press-time: 80ms; }
+    [data-playback="playing"] .waveform i {
       animation-name: sound;
       animation-duration: 510ms;
       animation-iteration-count: infinite;
       animation-direction: alternate;
       animation-timing-function: ease-in-out;
     }
-    .loader { animation: load 1s linear infinite; }
+  }
+  /* A replacement route picks up the original transition at its elapsed
+     time. A quick restart can then reverse it at the current frame. */
+  [data-animation="system"][data-auto-play-arrival] .dock {
+    --dock-delay: var(--auto-play-restore-delay);
+  }
+
+  [data-animation="system"][data-auto-play-arrival="playing"] .dock .primary svg {
+    transition-delay: var(--auto-play-restore-delay);
+  }
+
+  [data-animation="system"][data-restore-start] .dock {
+    --dock-progress: 1;
+    &::before, .control { transition: none; }
+  }
+
+  [data-animation="system"][data-auto-play-arrival="playing"][data-restore-start] .dock .primary svg {
+    transition: none;
+    &[data-hidden="false"] { opacity: 0; scale: .6; }
+    &[data-hidden="true"] { opacity: 1; scale: 1; }
   }
 }
 
-@keyframes confirm {
-  0% { scale: 0.85; }
-  55% { scale: 1.15; }
-  100% { scale: 1; }
-}
-@keyframes draw-check { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
 @keyframes sound { from { scale: 1 0.28; } to { scale: 1 1; } }
 @keyframes load { to { rotate: 1turn; } }
 
@@ -333,8 +440,8 @@
 
 @media (forced-colors: active) {
   .dock::before, .primary { border: 1px solid ButtonText; }
-  .control[aria-pressed="true"] { outline: 2px solid Highlight; }
-  .control[aria-pressed="true"] .check path { stroke: Canvas; }
+  :is(.action, .control)[aria-pressed="true"] { outline: 2px solid Highlight; }
+  :is(.action, .control)[aria-pressed="true"] .check path { stroke: Canvas; }
 }
 
 .attribution {
@@ -342,7 +449,7 @@
   font-size: 0.75rem;
   line-height: 1.5;
   text-align: center;
-  text-shadow: 0 1px 3px light-dark(#fff5decc, #071935cc);
+  text-shadow: 0 1px 3px color-mix(in srgb, #fff5decc, #071935cc var(--theme-surface));
 }
 
 .attribution summary {
@@ -354,13 +461,13 @@
 }
 
 .attribution:not([open]) summary {
-  background: light-dark(#fff7e3cf, #09182bbf);
+  background: color-mix(in srgb, #fff7e3cf, #09182bbf var(--theme-surface));
   text-shadow: none;
 }
 
 .attribution[open] {
   border-radius: 0.5rem;
-  background: light-dark(rgb(255 252 245 / 90%), rgb(12 23 43 / 90%));
+  background: color-mix(in srgb, rgb(255 252 245 / 90%), rgb(12 23 43 / 90%) var(--theme-surface));
 }
 
 .attribution p {

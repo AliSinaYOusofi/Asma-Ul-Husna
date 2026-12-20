@@ -2,12 +2,12 @@
 
 import { BookOpen, Bookmark, LayoutGrid, Maximize, Menu, Moon, SlidersHorizontal, Sun, X } from "lucide-react";
 import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
-import Link from "next/link";
+import { PageLink } from "@/features/navigation/PageTransition";
+import { changeTheme } from "@/features/appearance/changeTheme";
 import { useSelectedLayoutSegments } from "next/navigation";
 import { getNameBySlug } from "@/data/names/catalog";
 import { SettingsDialog } from "@/features/settings/SettingsDialog";
-import { useAutoPlayFocus, useImmersive, usePreferences, usePreferencesHydrated } from "@/stores/StoreProvider";
-import { preferenceSelectors } from "@/stores/preferences";
+import { useAutoPlayFocus, useImmersive, usePreferences, usePreferencesHydrated, useMotionPreference } from "@/stores/StoreProvider";
 import popup from "@/features/settings/Popup.module.css";
 import styles from "./SiteHeader.module.css";
 
@@ -28,6 +28,7 @@ function subscribeToWidth(update: () => void) {
 export function SiteHeader() {
   const compact = useSyncExternalStore(subscribeToWidth, () => window.matchMedia(compactHeader).matches, () => false);
   const menu = useRef<HTMLElement>(null);
+  const links = useRef<HTMLDivElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const settingsButton = useRef<HTMLButtonElement>(null);
   const segments = useSelectedLayoutSegments();
@@ -39,9 +40,27 @@ export function SiteHeader() {
   }, [reader, setImmersive]);
   const autoPlayFocused = useAutoPlayFocus();
   const hidden = reader && (autoPlayFocused || immersive);
-  const animation = usePreferences(preferenceSelectors.animation);
+  const animation = useMotionPreference();
   const updatePreferences = usePreferences((state) => state.updatePreferences);
   const preferencesReady = usePreferencesHydrated();
+
+  useLayoutEffect(() => {
+    const row = links.current;
+    if (!row || compact) return;
+    const active = row.querySelector<HTMLElement>("[aria-current]");
+    if (!active) return;
+    function align() {
+      if (!row || !active) return;
+      row.style.setProperty("--active-x", `${active.offsetLeft}px`);
+      row.style.setProperty("--active-width", `${active.offsetWidth}px`);
+    }
+    align();
+    // The other labels can move the active link when the font loads.
+    const observer = new ResizeObserver(align);
+    observer.observe(row);
+    for (const link of row.children) observer.observe(link);
+    return () => observer.disconnect();
+  }, [activeSegment, compact]);
 
   function closeMenu() {
     if (menu.current?.matches(":popover-open")) menu.current.hidePopover();
@@ -51,10 +70,10 @@ export function SiteHeader() {
     <>
       <a href="#main-content" inert={hidden} className={styles.skipLink}>Skip to main content</a>
       <header className={styles.header} inert={hidden} data-animation={animation}>
-        <Link href="/" className={styles.brand} prefetch={false} data-home-entrance="brand">
+        <PageLink href="/" className={styles.brand} aria-current={!segments.length ? "page" : undefined} data-home-entrance="brand">
           <span className={styles.seal} aria-hidden="true" />
           Asma ul Husna
-        </Link>
+        </PageLink>
         <button
           ref={menuButton}
           type="button"
@@ -74,19 +93,18 @@ export function SiteHeader() {
           data-animation={compact ? animation : undefined}
           aria-label="Main navigation"
         >
-          <div className={styles.links} data-home-entrance-row={compact ? undefined : "links"}>
+          <div ref={links} className={styles.links} data-home-entrance-row={compact ? undefined : "links"}>
             {destinations.map(({ segment, label, Icon }) => (
-              <Link
+              <PageLink
                 key={segment}
                 href={`/${segment}`}
                 className={styles.item}
-                aria-current={activeSegment === segment ? "location" : undefined}
-                prefetch={false}
+                aria-current={activeSegment === segment ? (segments.length === 1 ? "page" : "location") : undefined}
                 onNavigate={closeMenu}
               >
                 <Icon size={18} strokeWidth={1.6} aria-hidden="true" />
                 {label}
-              </Link>
+              </PageLink>
             ))}
           </div>
           <div className={styles.utilities} data-home-entrance-row={compact ? undefined : "utilities"}>
@@ -96,7 +114,6 @@ export function SiteHeader() {
               className={`${styles.item} ${styles.settings}`}
               aria-haspopup="dialog"
               popoverTarget="settings-dialog"
-              onClick={closeMenu}
             >
               <SlidersHorizontal size={16} aria-hidden="true" />
               Settings
@@ -123,9 +140,12 @@ export function SiteHeader() {
               title="Toggle light or dark theme"
               disabled={!preferencesReady}
               onClick={(event) => {
-                const dark = getComputedStyle(event.currentTarget).colorScheme === "dark";
-                updatePreferences({ colorMode: dark ? "light" : "dark" });
-                closeMenu();
+                const button = event.currentTarget;
+                changeTheme(animation, () => {
+                  const dark = getComputedStyle(button).colorScheme === "dark";
+                  updatePreferences({ colorMode: dark ? "light" : "dark" });
+                  closeMenu();
+                });
               }}
             >
               <Sun className={styles.sun} size={18} aria-hidden="true" />
@@ -134,7 +154,7 @@ export function SiteHeader() {
             </button>
           </div>
         </nav>
-        <SettingsDialog trigger={compact ? menuButton : settingsButton} />
+        <SettingsDialog trigger={compact ? menuButton : settingsButton} menu={compact ? menu : undefined} />
       </header>
     </>
   );

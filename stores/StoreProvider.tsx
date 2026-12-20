@@ -4,7 +4,8 @@ import { createContext, useContext, useEffect, useState, useSyncExternalStore, t
 import { useStore } from "zustand";
 import { createStore, type StoreApi } from "zustand/vanilla";
 import type { ReadingTiming } from "@/features/names/useAutoPlay";
-import { createPreferencesStore, preferenceStorage } from "./preferences";
+import type { AnimationPreference } from "@/features/appearance/motion";
+import { createPreferencesStore, preferenceSelectors, preferenceStorage } from "./preferences";
 import { createProgressStore, progressStorage } from "./progress";
 
 type Stores = {
@@ -17,6 +18,25 @@ type Stores = {
 };
 
 const StoreContext = createContext<Stores | null>(null);
+const MotionContext = createContext<AnimationPreference>("system");
+const reduceMotion = "(prefers-reduced-motion: reduce)";
+
+function subscribeToMotion(change: () => void) {
+  const device = window.matchMedia(reduceMotion);
+  device.addEventListener("change", change);
+  return () => device.removeEventListener("change", change);
+}
+
+// Keep the saved choice separate so following the device never overwrites it.
+function MotionProvider({ children }: { children: ReactNode }) {
+  const preference = usePreferences(preferenceSelectors.animation);
+  const reduced = useSyncExternalStore(subscribeToMotion, () => window.matchMedia(reduceMotion).matches, () => false);
+  return <MotionContext.Provider value={reduced ? "reduced" : preference}>{children}</MotionContext.Provider>;
+}
+
+export function useMotionPreference() {
+  return useContext(MotionContext);
+}
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [stores] = useState<Stores>(() => ({
@@ -48,7 +68,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("storage", syncStorage);
   }, [stores]);
 
-  return <StoreContext.Provider value={stores}>{children}</StoreContext.Provider>;
+  return (
+    <StoreContext.Provider value={stores}>
+      <MotionProvider>{children}</MotionProvider>
+    </StoreContext.Provider>
+  );
 }
 
 function useStores() {

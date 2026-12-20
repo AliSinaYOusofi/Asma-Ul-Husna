@@ -1,5 +1,23 @@
-/* One reversible clock shared by the sky, its illumination, and the foreground ink. */
+/* One reversible clock for the scenery and every themed surface. */
 @property --sky-phase {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --scene-mix {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --space-amount {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --full-moon {
   syntax: "<number>";
   inherits: true;
   initial-value: 0;
@@ -19,10 +37,16 @@
 
 .environment {
   --sky-phase: 0;
-  --scene-duration: 1050ms;
-  --theme-duration: 700ms;
+  --space-weight: calc(var(--space-amount) * 100%);
   --theme-ease: cubic-bezier(0.45, 0, 0.25, 1);
-  --theme-foreground-transition: 260ms ease-in-out 150ms;
+  --theme-surface: calc(var(--sky-phase) * 100%);
+  /* Cross the low-contrast middle of the palette more quickly than the paper. */
+  --theme-ink: clamp(0%, (var(--sky-phase) - .34) * 312.5%, 100%);
+  --theme-icon-turn: var(--sky-phase);
+  --theme-background: color-mix(in srgb, #f5f0e5, #14241f var(--theme-surface));
+  --theme-accent: color-mix(in srgb, #79511c, #f0cd8f var(--theme-ink));
+  --theme-selected: color-mix(in srgb, #f5ecd7, #303d2d var(--theme-surface));
+  --theme-panel: color-mix(in srgb, #fffaf0, #101e34 var(--theme-surface));
   position: relative;
   isolation: isolate;
   display: flex;
@@ -30,12 +54,17 @@
   flex-direction: column;
   min-block-size: 100svh;
   color-scheme: light;
+  background-color: var(--theme-background);
+}
+
+.environment[data-theme-changing],
+.environment[data-scene-to] {
+  --hover-color-time: 0ms;
 }
 
 .environment[data-color-mode="dark"],
 :global(html[data-initial-color-mode="dark"]) .environment[data-preferences-ready="false"] {
   --sky-phase: 1;
-  --theme-icon-turn: 1;
   color-scheme: dark;
 }
 
@@ -43,7 +72,6 @@
   .environment[data-preferences-ready="true"][data-color-mode="system"],
   :global(html:not([data-initial-color-mode])) .environment[data-color-mode="system"] {
     --sky-phase: 1;
-    --theme-icon-turn: 1;
     color-scheme: dark;
   }
 }
@@ -55,9 +83,16 @@
 }
 
 .environment[data-paper-layout="true"] {
-  color: light-dark(#203e36, #f5e9cf);
-  background: light-dark(#f5f0e5, #14241f);
+  --paper: color-mix(in srgb, #fffcf4, #1e322a var(--theme-surface));
+  --rule: color-mix(in srgb, #d9ceba, #4f5e4d var(--theme-surface));
+  --gold: color-mix(in srgb, #795820, #e4c184 var(--theme-ink));
+  --primary-fill: color-mix(in srgb, #23483a, #f0cb88 var(--theme-surface));
+  --primary-hover: color-mix(in srgb, #315545, #f6d79e var(--theme-surface));
+  --primary-ink: color-mix(in srgb, #fff4dc, #203126 var(--theme-ink));
+  color: color-mix(in srgb, #203e36, #f5e9cf var(--theme-ink));
 }
+
+.environment[data-paper-layout="true"] .backdrop { opacity: 0; }
 
 @media (forced-colors: active) {
   .backdrop {
@@ -72,13 +107,56 @@
   flex-direction: column;
 }
 
+/* The layout survives the streamed Name boundary. Keep the indicator here
+   so it can fade out even after React has removed the loading fallback. */
+@property --name-loading {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.environment[data-paper-layout="false"] .content:has([data-loading-name]) {
+  --name-loading: 1;
+}
+
+.environment[data-paper-layout="false"] .content::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 43svh 0 auto;
+  margin-inline: auto;
+  inline-size: 0.375rem;
+  block-size: 0.375rem;
+  border-radius: 50%;
+  background: currentColor;
+  forced-color-adjust: preserve-parent-color;
+  box-shadow: -0.875rem 0, 0.875rem 0;
+  opacity: var(--name-loading, 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .environment[data-animation="system"] .content,
+  :global(html:not([data-initial-animation="reduced"])) .environment[data-preferences-ready="false"] .content {
+    transition: --name-loading 240ms ease-out;
+
+    &:has([data-loading-name]) {
+      transition: --name-loading 160ms ease-out 180ms;
+      @starting-style { --name-loading: 0; }
+    }
+  }
+}
+
 /* Keep the changing ink palette out of the landscape and its SVG subtrees. */
 .environment[data-paper-layout="false"] .content {
-  color: light-dark(var(--environment-light-foreground), var(--environment-dark-foreground));
+  color: var(--sky-ink);
   /* The upper sky goes dark first. Keep each line legible against its own backdrop. */
-  --sky-top: clamp(0%, (var(--sky-phase) - 0.29) * 5000%, 100%);
-  --sky-middle: clamp(0%, (var(--sky-phase) - 0.415) * 5000%, 100%);
-  --sky-horizon: clamp(0%, (var(--sky-phase) - 0.53) * 5000%, 100%);
+  /* Space needs pale lettering in either theme. Keep the menu's own color
+     scheme independent, and cross the low contrast part of the fade quickly. */
+  --space-ink: clamp(0%, (var(--space-amount) - .32) * 312.5%, 100%);
+  --sky-top: clamp(var(--space-ink), (var(--sky-phase) - .22) * 625%, 100%);
+  --sky-middle: clamp(var(--space-ink), (var(--sky-phase) - .345) * 625%, 100%);
+  --sky-horizon: clamp(var(--space-ink), (var(--sky-phase) - .46) * 625%, 100%);
+  --theme-icon-turn: clamp(0, (var(--sky-phase) - .1) * 2.5, 1);
   --sky-header-ink: color-mix(in srgb, var(--environment-light-foreground),
     var(--environment-dark-foreground) var(--sky-top));
   --sky-header-gold: color-mix(in srgb, #79511c, #f0cd8f var(--sky-top));
@@ -88,26 +166,20 @@
     var(--environment-dark-foreground) var(--sky-horizon));
 }
 
-/* Both blue hour and midnight need pale ink. Leave the system color scheme
-   intact for the theme toggle, menus, and settings panel. */
-.environment[data-environment="milky-way"][data-paper-layout="false"] .content {
-  --sky-top: 100%;
-  --sky-middle: 100%;
-  --sky-horizon: 100%;
-}
-
 .credit {
   display: grid;
-  grid-template-rows: 1fr;
+  overflow: clip;
+  opacity: var(--space-amount);
+  max-block-size: calc(var(--space-amount) * (3rem + env(safe-area-inset-bottom)));
   align-self: center;
-  padding: 0 0.875rem max(0.625rem, env(safe-area-inset-bottom));
+  padding: 0 0.875rem calc(var(--space-amount) * max(0.625rem, env(safe-area-inset-bottom)));
   color: #d6d9e6;
   font-size: 0.6875rem;
   text-shadow: 0 1px 3px #030615;
 }
 
 .credit > span { overflow: hidden; }
-.credit[inert] { grid-template-rows: 0fr; padding-bottom: 0; opacity: 0; }
+.credit[inert] { display: none; }
 
 .credit a {
   text-decoration: underline;
@@ -119,20 +191,16 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .environment[data-animation="system"]:not([data-opening]) .backdrop {
+    transition: opacity 360ms cubic-bezier(.32, .06, .2, 1);
+    @starting-style { opacity: 0; }
+  }
+
   .environment[data-preferences-ready="true"][data-animation="system"] {
-    .credit {
-      transition: grid-template-rows var(--scene-duration) var(--theme-ease),
-        padding-bottom var(--scene-duration) var(--theme-ease), opacity var(--scene-duration) var(--theme-ease);
-    }
-    transition: color var(--theme-foreground-transition),
-      background-color var(--theme-duration) var(--theme-ease);
+    transition: --sky-phase 640ms var(--theme-ease);
 
     &[data-paper-layout="false"] {
       transition: --sky-phase 1800ms linear;
-      .content {
-        transition: --environment-light-foreground var(--scene-duration) var(--theme-ease),
-          --environment-dark-foreground var(--scene-duration) var(--theme-ease);
-      }
     }
   }
 

@@ -1,0 +1,36 @@
+.region {
+  position: relative;
+}
+
+.placeholder {
+  pointer-events: none;
+}
+
+/* Let the real content own the layout as soon as it arrives. */
+.region[aria-busy="false"] .placeholder {
+  position: absolute;
+  inset: 0 0 auto;
+  display: none;
+  opacity: 0;
+}
+
+.region[aria-busy="true"] .content {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The saved motion preference is available before the stores hydrate. */
+  :global(html:not([data-initial-animation="reduced"]) [data-preferences-ready="false"]) .region[aria-busy="true"] .placeholder,
+  [data-animation="system"] .region[aria-busy="true"] .placeholder {
+    transition: opacity 160ms ease-out 120ms;
+    @starting-style { opacity: 0; }
+  }
+
+  [data-animation="system"] .region[aria-busy="false"] .placeholder {
+    transition: opacity 160ms ease-out, display 160ms allow-discrete;
+  }
+
+  [data-animation="system"] .content {
+    transition: opacity 260ms cubic-bezier(.22, .7, .25, 1);
+  }
+}

@@ -1,3 +1,5 @@
+import { limitedGraphics, nextDriftFrame } from "./renderBudget";
+
 // A single triangle covers just the water, never the full sky.
 const vertex = `#version 300 es
 out vec2 uv;
@@ -101,12 +103,15 @@ export function startWaves(canvas: HTMLCanvasElement) {
   let frame = 0;
   let elapsed = 0;
   let last = 0;
+  let nextDraw = 0;
+  const pixels = limitedGraphics(navigator) ? 180_000 : 360_000;
 
   // Limit the background to 30 fps. Cap elapsed time so returning to a
   // suspended tab never sends the crests jumping ahead by several seconds.
   const draw = (now: number) => {
     frame = requestAnimationFrame(draw);
-    if (now - last < 1000 / 30 - 1) return;
+    if (now < nextDraw - 1) return;
+    nextDraw = nextDriftFrame(now, nextDraw);
     elapsed += Math.min(64, now - last) / 1000;
     last = now;
     gl.uniform1f(time, elapsed);
@@ -117,7 +122,7 @@ export function startWaves(canvas: HTMLCanvasElement) {
 
   return {
     resize(width: number, height: number) {
-      const scale = Math.min(devicePixelRatio, 2, Math.sqrt(360000 / (width * height)));
+      const scale = Math.min(devicePixelRatio, 2, Math.sqrt(pixels / (width * height)));
       const w = Math.max(1, Math.round(width * scale));
       const h = Math.max(1, Math.round(height * scale));
       if (canvas.width !== w) canvas.width = w;

@@ -1,4 +1,6 @@
-import { useId, type CSSProperties } from "react";
+import { AnimatePresence, usePresence } from "motion/react";
+import { useId, useLayoutEffect, useRef, type CSSProperties } from "react";
+import type { ReadingTiming } from "@/features/names/useAutoPlay";
 import { useReadingTiming } from "@/stores/StoreProvider";
 import styles from "./GoldenArch.module.css";
 
@@ -72,15 +74,39 @@ const progressSide = "M17 622V454Q17 367.25 73.5 293";
 
 function ReadingProgress() {
   const timing = useReadingTiming();
-  if (!timing) return null;
+  return (
+    <AnimatePresence>
+      {timing && <ProgressStroke key={timing.readingId} timing={timing} />}
+    </AnimatePresence>
+  );
+}
+
+function ProgressStroke({ timing }: { timing: ReadingTiming }) {
+  const [present, remove] = usePresence();
+  const stroke = useRef<SVGSVGElement>(null);
+
+  // The dash animation is frozen on exit. Only wait for the opacity transition,
+  // which can be absent with reduced motion or an immediate stop.
+  useLayoutEffect(() => {
+    if (present || !stroke.current) return;
+    const fade = stroke.current.getAnimations().find(animation =>
+      "transitionProperty" in animation && animation.transitionProperty === "opacity"
+    );
+    let cancelled = false;
+    const finish = () => { if (!cancelled) remove(); };
+    void Promise.resolve(fade?.finished).then(finish, finish);
+    return () => { cancelled = true; };
+  }, [present, remove]);
+
   const style = {
     "--remaining": timing.remainingMs / timing.durationMs,
     "--reading-time": `${timing.remainingMs}ms`,
+    "--progress-in": `${Math.min(240, timing.durationMs / 4)}ms`,
   } as CSSProperties;
 
   return (
-    <svg className={styles.progress} viewBox="0 0 880 900" preserveAspectRatio="none" fill="none"
-      data-running={timing.running} style={style}>
+    <svg ref={stroke} className={styles.progress} viewBox="0 0 880 900" preserveAspectRatio="none" fill="none"
+      data-running={timing.running} data-leaving={!present || undefined} style={style}>
       <path className={styles.full} d={progressPath} pathLength="1" />
       <g className={styles.sides}>
         <path d={progressSide} pathLength="1" />

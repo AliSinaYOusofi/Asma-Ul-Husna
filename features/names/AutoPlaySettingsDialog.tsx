@@ -3,9 +3,10 @@
 import { SlidersHorizontal, X } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { SettingChoice } from "@/features/settings/SettingsForm";
+import { StatusMessage } from "@/features/navigation/StatusMessage";
 import popup from "@/features/settings/Popup.module.css";
 import styles from "@/features/settings/Settings.module.css";
-import { usePreferences, usePreferencesHydrated } from "@/stores/StoreProvider";
+import { usePreferences, usePreferencesHydrated, useMotionPreference } from "@/stores/StoreProvider";
 import { preferenceSelectors } from "@/stores/preferences";
 import {
   autoPlayDurationUnits, autoPlayPaceOptions, autoPlayTransitions, getCustomAutoPlayReadingMs, type CustomAutoPlayPace,
@@ -25,7 +26,7 @@ export function AutoPlaySettingsDialog() {
   const pace = usePreferences(preferenceSelectors.autoPlayPace);
   const customPace = usePreferences(preferenceSelectors.autoPlayCustomPace);
   const transition = usePreferences(preferenceSelectors.autoPlayTransition);
-  const animation = usePreferences(preferenceSelectors.animation);
+  const animation = useMotionPreference();
   const savePreferences = usePreferences((state) => state.updatePreferences);
   const hydrated = usePreferencesHydrated();
   const [saveFailed, setSaveFailed] = useState(false);
@@ -96,41 +97,39 @@ export function AutoPlaySettingsDialog() {
           </form>
         </header>
         <div className={`${styles.dialogContent} ${styles.settings}`}>
-          <SettingChoice id={`${id}-pace`} label="Time per Name" value={pace} options={autoPlayPaceOptions}
-            onChange={(autoPlayPace) => {
-              setDraft(null);
-              updatePreferences({ autoPlayPace });
-            }} />
-          {pace === "custom" && (
-            <>
-              <div className={styles.row}>
-                <label className={styles.label} htmlFor={`${id}-duration`}>Duration</label>
-                <input
-                  id={`${id}-duration`}
-                  className={styles.durationInput}
-                  type="number"
-                  inputMode="decimal"
-                  step="any"
-                  value={amount}
-                  aria-invalid={invalid || undefined}
-                  aria-describedby={invalid ? `${id}-duration-error` : undefined}
-                  onChange={(event) => updateCustomPace(event.currentTarget.value, unit)}
-                />
+          <div>
+            <SettingChoice id={`${id}-pace`} label="Time per Name" value={pace} options={autoPlayPaceOptions}
+              onChange={(autoPlayPace) => {
+                setDraft(null);
+                updatePreferences({ autoPlayPace });
+              }} />
+            <div className={styles.customPace} inert={pace !== "custom"}>
+              <div>
+                <div className={styles.row}>
+                  <label className={styles.label} htmlFor={`${id}-duration`}>Duration</label>
+                  <input
+                    id={`${id}-duration`}
+                    className={styles.durationInput}
+                    type="number"
+                    inputMode="decimal"
+                    step="any"
+                    value={amount}
+                    aria-invalid={invalid || undefined}
+                    aria-describedby={invalid ? `${id}-duration-error` : undefined}
+                    onChange={(event) => updateCustomPace(event.currentTarget.value, unit)}
+                  />
+                </div>
+                <SettingChoice id={`${id}-unit`} label="Unit" value={unit} options={autoPlayDurationUnits}
+                  onChange={(unit) => updateCustomPace(amount, unit)} />
+                <StatusMessage id={`${id}-duration-error`} className={styles.saveStatus}
+                  message={invalid ? "Enter a valid duration greater than zero. Auto Play will use your last valid duration." : null} />
               </div>
-              <SettingChoice id={`${id}-unit`} label="Unit" value={unit} options={autoPlayDurationUnits}
-                onChange={(unit) => updateCustomPace(amount, unit)} />
-              {invalid && (
-                <p id={`${id}-duration-error`} className={styles.saveStatus} role="status">
-                  Enter a valid duration greater than zero. Auto Play will use your last valid duration.
-                </p>
-              )}
-            </>
-          )}
+            </div>
+          </div>
           <SettingChoice id={`${id}-transition`} label="Transition" value={transition} options={autoPlayTransitions}
             onChange={(autoPlayTransition) => updatePreferences({ autoPlayTransition })} />
-          <p className={styles.saveStatus} role="status">
-            {saveFailed ? "Changes apply for this visit. This browser couldn't save them." : null}
-          </p>
+          <StatusMessage className={styles.saveStatus}
+            message={saveFailed ? "Changes apply for this visit. This browser couldn't save them." : null} />
         </div>
       </dialog>
     </>

@@ -1,7 +1,9 @@
 "use client";
 
 import { CloudRain, VolumeX, Waves, Wind } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { VolumeSlider } from "../settings/VolumeSlider";
+import { StatusMessage } from "@/features/navigation/StatusMessage";
 import { useSpeaking } from "@/stores/StoreProvider";
 import { createAmbience, type Sound } from "./ambience";
 import styles from "../settings/Settings.module.css";
@@ -72,7 +74,7 @@ export function AmbientControls() {
   return (
     <fieldset className={styles.group}>
       <legend>Ambient sound</legend>
-      <div className={styles.sounds}>
+      <div className={styles.sounds} style={{ "--sound-index": sounds.findIndex(sound => sound.id === selected) } as CSSProperties}>
         {sounds.map(({ id, label, Icon }) => (
           <button key={id} type="button" aria-pressed={selected === id}
             onClick={() => { if (selected !== id || failed) choose(id); }}>
@@ -81,17 +83,11 @@ export function AmbientControls() {
           </button>
         ))}
       </div>
-      {selected !== "off" && (
-        <label className={styles.row}>
-          <span className={styles.label}>Ambient volume</span>
-          <span className={styles.volume}>
-            <input type="range" min="0" max="100" value={volume} aria-valuetext={`${volume}%`}
-              onChange={(event) => setVolume(event.currentTarget.valueAsNumber)} />
-            <span aria-hidden="true">{volume}%</span>
-          </span>
-        </label>
-      )}
-      {failed && <p role="status">Ambient sound couldn’t start. Try selecting a sound again.</p>}
+      <div className={styles.expandable} inert={selected === "off"}>
+        <div><VolumeSlider label="Ambient volume" value={volume} onChange={setVolume} /></div>
+      </div>
+      <StatusMessage className={styles.saveStatus}
+        message={failed ? "Ambient sound couldn’t start. Try selecting a sound again." : null} />
     </fieldset>
   );
 }

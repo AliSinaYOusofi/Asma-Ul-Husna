@@ -17,10 +17,6 @@
   padding-block-end: max(1rem, env(safe-area-inset-bottom));
 }
 
-:global([data-environment="milky-way"]) .namePage {
-  --sky-phase: 1;
-}
-
 .nameFooter {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -31,11 +27,8 @@
   text-align: center;
 }
 
-.loadingName {
-  display: grid;
-  place-items: center;
-  min-block-size: clamp(12rem, 58svh, 30rem);
-  font-size: 0.875rem;
+.namePage[data-animation] {
+  opacity: calc(1 - var(--name-loading, 0));
 }
 
 .namePage[data-immersive] {
@@ -56,7 +49,7 @@
   left: 50%;
   translate: -50% 0;
   padding: 0.75rem;
-  background: light-dark(#fffaf0, #101e34);
+  background: var(--theme-panel);
   border-radius: 2rem;
 }
 
@@ -78,14 +71,14 @@
     transition: opacity var(--auto-play-chrome-duration) ease;
   }
 
-  .namePage[data-animation="system"][data-auto-play-arrival]:not([data-immersive]) :is(.nameFooter, .nameNavigation) {
-    animation: restore-chrome var(--auto-play-chrome-duration) ease var(--auto-play-restore-delay) backwards;
+  .namePage[data-animation="system"][data-auto-play-arrival]:not([data-immersive]) .nameNavigation {
+    transition-delay: var(--auto-play-restore-delay);
   }
-}
 
-@keyframes restore-chrome {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  .namePage[data-animation="system"][data-restore-start] .nameNavigation {
+    transition: none;
+    opacity: 0;
+  }
 }
 
 .swipeRegion {
@@ -111,6 +104,38 @@
   }
 }
 
+.swipeViewport {
+  grid-area: 2 / 1;
+  inline-size: 100%;
+  overflow-x: clip;
+}
+
+/* Feather the moving ink beneath the fixed arrows. */
+.swipeViewport:has(> [data-swiping]) {
+  --edge: min(var(--step-size), 13%);
+  mask-image: linear-gradient(to right, transparent, black var(--edge), black calc(100% - var(--edge)), transparent);
+}
+
+.swipeTrack,
+.swipePreview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  inline-size: 100%;
+}
+
+.swipeTrack { position: relative; }
+.swipeTrack[data-swiping] { will-change: translate; }
+
+.swipePreview {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  pointer-events: none;
+}
+
+.swipePreview[data-side="previous"] { left: -100%; }
+
 .nameIdentity {
   /* Reserve a clear band above the ridge for two lines of meaning on short laptops. */
   --name-art-height: clamp(9.375rem, min(32svh, 60svh - 13rem), 21.25rem);
@@ -118,7 +143,6 @@
   --name-art-width: min(68vw, 66svh);
   --name-fallback-size: min(20vw, calc(var(--name-art-height) * 0.46), 7.5rem);
   --name-meaning-size: clamp(1rem, min(2.7vw, 3svh), 1.3rem);
-  grid-area: 2 / 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto minmax(calc(3 * var(--name-meaning-size) + 0.7rem), auto);
@@ -132,20 +156,17 @@
     --auto-play-enter-duration: 480ms;
 
     .nameIdentity {
-      transition: translate 230ms cubic-bezier(.18, .82, .3, 1);
-    }
-
-    .nameIdentity[data-dragging] {
-      translate: clamp(-5vw, var(--swipe-x), 5vw) 0;
-      transition: none;
+      transition: opacity 200ms ease-out;
     }
 
     &[data-auto-play-phase="outgoing"] .nameIdentity {
-      animation: auto-play-exit var(--auto-play-exit-duration) ease-in both;
+      opacity: 0;
+      transition: opacity var(--auto-play-exit-duration) ease-in;
     }
 
     &[data-auto-play-phase="incoming"] .nameIdentity {
-      animation: auto-play-enter var(--auto-play-enter-duration) ease-out both;
+      transition: opacity var(--auto-play-enter-duration) ease-out;
+      @starting-style { opacity: 0; }
     }
   }
 
@@ -154,14 +175,19 @@
     --auto-play-enter-duration: 180ms;
   }
 
-  /* Fetch and fade together. A slow navigation leaves the current Name readable. */
-  .swipeRegion[data-animation="system"] .nameIdentity[data-leaving] {
-    animation: name-depart 680ms ease-in-out;
+  .swipeRegion[data-animation="system"][data-direction] {
+    --enter-x: min(5vw, 44px);
+    &[data-direction="previous"] { --enter-x: max(-5vw, -44px); }
+
+    .nameIdentity[data-ink] {
+      animation: name-arrive 400ms cubic-bezier(.18, .75, .22, 1) backwards;
+    }
   }
 }
 
-@keyframes name-depart {
-  24% { opacity: 0.38; }
+@keyframes name-arrive {
+  from { opacity: 0; translate: var(--enter-x) 0; }
+  55% { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
@@ -175,13 +201,24 @@
     --line-duration: 550ms;
     --meaning-delay: 945ms;
 
-    &:is([data-ink="step"], [data-direction] *) {
+    &[data-ink="step"] {
       --ink-duration: 720ms;
       --ink-delay: 0ms;
       --gold-duration: 720ms;
       --title-delay: 375ms;
       --line-duration: 440ms;
       --meaning-delay: 525ms;
+    }
+
+    /* Manual steps overlap the outgoing snapshot, so the text is readable
+       while the new ink is still settling. */
+    &:is(.swipeRegion[data-direction] *) {
+      --ink-duration: 540ms;
+      --ink-delay: -90ms;
+      --gold-duration: 620ms;
+      --title-delay: 125ms;
+      --line-duration: 330ms;
+      --meaning-delay: 195ms;
     }
 
     .title,
@@ -193,16 +230,6 @@
       animation-delay: var(--meaning-delay);
     }
   }
-}
-
-@keyframes auto-play-exit {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-
-@keyframes auto-play-enter {
-  from { opacity: 0; }
-  to { opacity: 1; }
 }
 
 @keyframes line-enter {
@@ -219,7 +246,7 @@
 }
 
 .stepLink {
-  --step-shade: clamp(0%, (var(--sky-phase) - 0.24) * 250%, 100%);
+  --step-shade: clamp(var(--space-weight), (var(--sky-phase) - 0.24) * 250%, 100%);
   /* Change the arrow with the Name ink while the glass tints more slowly. */
   --step-ink: color-mix(in srgb, #714718, #ffe0a5 var(--sky-middle));
   --step-glass: color-mix(in srgb, #fff9eab8, #102443b8 var(--step-shade));
@@ -232,10 +259,14 @@
   border-radius: 50%;
   color: var(--step-ink);
   background: linear-gradient(155deg, #fff9e72e, transparent 54%, #e9b06112), var(--step-glass);
-  backdrop-filter: blur(12px) saturate(120%);
+  backdrop-filter: blur(var(--step-blur, 12px)) saturate(120%);
   box-shadow: inset 0 2px 2px #fff9e938, 0 4px 14px #16203421, 0 1px 3px #35230614;
   pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 40rem), (pointer: coarse) {
+  .stepLink { --step-blur: 5px; }
 }
 
 .stepLink::before,
@@ -288,7 +319,7 @@ a.stepLink:active {
   .swipeRegion[data-animation="system"] a.stepLink {
     --arrow-offset: 2px;
     transition: transform 220ms cubic-bezier(.2, .75, .25, 1),
-      background-color 200ms ease, box-shadow 200ms ease;
+      background-color var(--hover-color-time, 200ms) ease, box-shadow 200ms ease;
   }
 
   .swipeRegion[data-animation="system"] a.stepLink[data-direction="previous"] {
@@ -385,7 +416,7 @@ a.position:hover .counter {
     --shift: 100%;
 
     &::before {
-      content: attr(data-before);
+      content: var(--previous-number, attr(data-before));
       animation: count-out 290ms ease-in both;
     }
 
@@ -394,7 +425,7 @@ a.position:hover .counter {
 
   .swipeRegion[data-animation="system"][data-direction="previous"] .number {
     --shift: -100%;
-    &::before { content: attr(data-after); }
+    &::before { content: var(--previous-number, attr(data-after)); }
   }
 }
 
@@ -557,7 +588,7 @@ a.position:hover .counter {
   padding: 0.65rem 0.85rem;
   border: 1px solid color-mix(in srgb, currentColor 19%, transparent);
   border-radius: 0.75rem;
-  background: light-dark(rgb(255 252 245 / 75%), rgb(12 23 43 / 72%));
+  background: color-mix(in srgb, rgb(255 252 245 / 75%), rgb(12 23 43 / 72%) var(--theme-surface));
   overflow-wrap: anywhere;
 }
 
