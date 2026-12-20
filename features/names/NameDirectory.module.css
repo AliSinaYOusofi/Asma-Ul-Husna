@@ -1,7 +1,4 @@
 .directory {
-  --paper: light-dark(#fffcf4, #1e322a);
-  --rule: light-dark(#d9ceba, #4f5e4d);
-  --gold: light-dark(#795820, #e4c184);
   inline-size: min(76rem, calc(100% - 2 * clamp(1rem, 4vw, 3rem)));
   margin-inline: auto;
   padding-block: clamp(1rem, 3vw, 2.5rem) 5rem;
@@ -56,6 +53,11 @@
 .card {
   display: flex;
   flex-direction: column;
+  /* Keep every link searchable and focusable, but skip offscreen card layout
+     and paint. Reuse the actual height after a card has been measured. */
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 12rem;
+  overflow-clip-margin: 6px;
   min-inline-size: 0;
   border: 1px solid var(--rule);
   border-radius: 0.6rem;
@@ -84,6 +86,7 @@
   border-radius: 0.6rem 0.6rem 0 0;
   padding: 0.85rem 1rem 1rem;
   background: var(--paper);
+  -webkit-tap-highlight-color: transparent;
 }
 
 .entry:focus-visible {
@@ -124,13 +127,36 @@
   color: var(--gold);
 }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  [data-animation="system"] .card,
-  [data-animation="system"] .arrow {
-    transition: border-color 180ms ease, translate 180ms ease;
-  }
+.card:has(> .entry:active) { border-color: var(--gold); }
 
-  [data-animation="system"] .entry:hover .arrow {
-    translate: 0.2rem;
+@media (hover: hover) {
+  .card:has(> .entry:hover) {
+    border-color: color-mix(in srgb, var(--gold) 65%, var(--rule));
+    box-shadow: 0 7px 18px rgb(24 29 18 / 10%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-animation="system"] .card {
+    --lift: 270ms cubic-bezier(.2,.75,.22,1);
+    transition: translate var(--lift), scale var(--lift), box-shadow 220ms ease,
+      border-color var(--hover-color-time, 180ms) ease;
+
+    .arrow { transition: translate var(--lift); }
+    &:has(> .entry:focus-visible) { translate: 0 -2px; }
+    .entry:focus-visible .arrow { translate: .3rem 0; }
+
+    @media (hover: hover) {
+      &:has(> .entry:hover) { translate: 0 -3px; }
+      .entry:hover .arrow { translate: .3rem 0; }
+    }
+
+    &:has(> .entry:active) {
+      --lift: 95ms ease-out;
+      translate: 0;
+      scale: .982;
+      box-shadow: 0 2px 5px rgb(24 29 18 / 8%);
+    }
+
   }
 }

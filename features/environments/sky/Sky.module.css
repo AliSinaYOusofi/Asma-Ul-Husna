@@ -92,6 +92,42 @@
   .middle { opacity: 0.28; }
 }
 
+.sky[data-scene="earth"] {
+  isolation: isolate;
+  background: radial-gradient(circle var(--earth-radius, max(90vw, 50dvh)) at 50% var(--earth-center, calc(70% + max(90vw, 50dvh))),
+    #010715 52%, #061a37 80%, #174576 96%, #487ca6 99.3%,
+    #163461 100%, #071329 102%, #020611 110%, #01030a 140%);
+}
+
+.earthCanvas { width: 100%; height: 100%; display: block; opacity: 0; }
+.earthCanvas[data-ready] { opacity: 1; }
+
+.sky[data-scene="earth"]::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  height: calc(3.75rem + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #010816b8 65%);
+}
+
+.stage:has(.sky:is([data-scene="earth"], [data-scene="milky-way"]):only-child) :is(.stars, .moon) { display: none; }
+
+.sky[data-scene="earth"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 72% 95%, #efa46947, #487cc234 46%, transparent 90%);
+  opacity: calc(0.35 * (1 - var(--sky-phase)));
+}
+
+.sky[data-scene="earth"][data-fallback] {
+  --still-top: max(var(--still-min-top, 0px), clamp(63dvh, 56dvh + 13vw, 76dvh));
+  --still: center var(--still-top) / max(144vw, 80dvh) auto no-repeat;
+  background: #01030a url("/assets/environments/earth/still-day.webp") var(--still);
+  &::after { background: url("/assets/environments/earth/still-night.webp") var(--still); opacity: var(--sky-phase); }
+}
+
 .sky[data-scene="milky-way"] {
   isolation: isolate;
   overflow: hidden;
@@ -100,20 +136,22 @@
     linear-gradient(#020419, #08132c 54%, #163253 78%, #648496);
 }
 
-/* Keep the ESO photograph stationary until WebGL paints its first frame.
-   It also covers failed loads and context loss without a second animation. */
+/* Match the initial WebGL core position, dust lane angle and apparent scale. */
 .galaxy {
   --tilt: -21deg;
-  inset: 35% auto auto 15%;
-  width: max(218vw, 274svh);
+  inset: clamp(14.5%, 20vw - 4svh, 26.5%) auto auto 12%;
+  width: max(380vw, 370svh);
   aspect-ratio: 2;
-  background: url(/assets/environments/sky/milky-way.webp) center / cover;
   transform: translate(-50%, -50%) rotate(var(--tilt));
   mix-blend-mode: screen;
-  filter: contrast(1.12) saturate(1.65) brightness(1.25);
+  filter: contrast(1.12) saturate(1.25) brightness(1.12);
   mask-image: linear-gradient(transparent 4%, black 24% 72%, transparent 95%);
 }
 
+.galaxy img { object-fit: cover; opacity: 0; }
+/* Fade the outer sky where the flat preview diverges from the spherical projection. */
+.galaxy > img { mask-image: radial-gradient(ellipse 24% 42%, black 35%, transparent); }
+.galaxy img[data-ready] { opacity: 1; }
 .panorama { width: 100%; height: 100%; opacity: 0; }
 .panorama[data-ready] { opacity: 1; }
 .sky:has(> .panorama[data-ready]) > .galaxy { display: none; }
@@ -142,12 +180,19 @@
 }
 
 .ridge {
-  --depth: 0.85;
+  /* Crop the lower slopes on wide screens. Keep the sky clear above the peaks. */
+  --ridge-map: url(/assets/environments/sky/alpine-ridge.webp) 5% top / max(100%, 78svh) clamp(100%, 22vw, 34svh) no-repeat;
+  --shade: rgb(4 10 27 / calc(.56 + .2 * var(--sky-phase)));
   position: absolute;
   inset: auto -10px -5px;
-  height: 19%;
-  background: url(/assets/environments/sky/alpine-ridge.webp) 15% top / max(100%, 83svh) 100% no-repeat;
-  filter: grayscale(1) brightness(calc(.34 - .15 * var(--sky-phase))) sepia(.5) hue-rotate(184deg) saturate(2.5);
+  height: 26%;
+  mask: var(--ridge-map);
+  background:
+    linear-gradient(transparent 25%, #05091cd1),
+    radial-gradient(ellipse 55% 62% at 78% 78%, rgb(255 162 121 / calc(.54 - .54 * var(--sky-phase))), transparent),
+    linear-gradient(var(--shade), var(--shade)),
+    var(--ridge-map) #284571;
+  background-blend-mode: normal, normal, normal, luminosity;
 }
 
 .stars {
@@ -164,11 +209,14 @@
   mask-repeat: no-repeat;
   mask-composite: intersect, subtract;
   background: url(/assets/environments/sky/stars.svg) center top / max(100%, 152svh) max(100%, 50vw);
-  opacity: clamp(0, (var(--sky-phase) - 0.42) / 0.53, 1);
+  opacity: calc((1 - var(--space-amount)) * clamp(0, (var(--sky-phase) - 0.42) / 0.53, 1));
 }
 
-.stage[data-milky-way] > .stars { opacity: 0; --night-motion: paused; }
-.stage[data-milky-way] .moon { opacity: 0; }
+.moon { opacity: calc(1 - var(--space-amount)); }
+
+/* Keep the outgoing sky opaque until the incoming landscape covers it. */
+.sky + .sky { opacity: var(--scene-mix); }
+.sky + .sky .horizon { translate: 0 calc((1 - var(--scene-mix)) * 1.2svh); }
 
 .star {
   position: absolute;
@@ -177,6 +225,12 @@
   background: #fffbe6;
   box-shadow: 0 0 4px 1px #b4d9ff80;
   opacity: 0.45;
+}
+
+/* The background map already supplies the star field. Limit the number of
+   independently composited glints on a small screen. */
+@media (max-width: 40rem), (pointer: coarse) {
+  .star:nth-child(n + 17) { display: none; }
 }
 
 .meteor {
@@ -295,7 +349,7 @@
   background: radial-gradient(circle at 43% 56%, #fff4cf43, #fff3c91f 8%, #c6dfff0d 17%, transparent 32%);
 }
 
-.stage[data-full-moon] .moonGlow::after { opacity: 0; }
+.moonGlow::after { opacity: calc(1 - var(--full-moon)); }
 
 /* Only the photograph needs to blend with the scenery. The larger halo
    uses ordinary transparency and moves independently behind it. */
@@ -320,10 +374,8 @@
   background-image: url(/assets/environments/sky/moon-full.webp);
   background-size: 102%;
   filter: sepia(.14) brightness(1.1);
-  opacity: 0;
+  opacity: var(--full-moon);
 }
-
-.stage[data-full-moon] .lunarDisc::after { opacity: 1; }
 
 .ocean {
   position: absolute;
@@ -510,20 +562,16 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .stage[data-animation="system"] {
-    .panorama[data-ready] { transition: opacity 480ms ease-out; }
+    /* Match the distant opening view until the camera measures the text. */
+    .sky[data-scene="earth"] {
+      --earth-radius: clamp(39dvh, 70vw, 175dvh);
+      --earth-center: calc(clamp(76%, 70% + 9.5vw, 87%) + var(--earth-radius));
+    }
+
+    .galaxy img[data-ready], .panorama[data-ready], .earthCanvas[data-ready] {
+      transition: opacity 480ms ease-out;
+    }
     .sky:has(> .panorama[data-ready]) > .galaxy { transition: display 480ms allow-discrete; }
-
-    .moon, .moonGlow::after, .lunarDisc::after {
-      transition: opacity var(--scene-duration) var(--theme-ease);
-    }
-
-    .sky + .sky {
-      animation: dissolve var(--scene-duration) var(--theme-ease) both;
-    }
-
-    .sky + .sky .horizon {
-      animation: rise var(--scene-duration) cubic-bezier(.22, .68, .32, 1) both;
-    }
 
     .ocean canvas {
       display: block;
@@ -532,13 +580,10 @@
 
     .ocean::after { transition: opacity 480ms ease-out; }
 
-    :is(.stars, .mountains, .clouds, .ocean),
-    .panorama[data-ready] ~ .horizon .ridge {
+    :is(.stars, .mountains, .clouds, .ocean) {
       transition: translate 950ms ease-out;
       translate: calc(var(--pan-x, 0px) * var(--depth)) calc(var(--pan-y, 0px) * var(--depth));
     }
-
-    > .stars { transition: translate 950ms ease-out, opacity var(--scene-duration) var(--theme-ease); }
 
     :is(.sun, .moonGlow, .lunarDisc, .sunlight) {
       transition: translate 950ms ease-out;
@@ -577,9 +622,6 @@
   }
 }
 
-@keyframes dissolve { from { opacity: 0; } to { opacity: 1; } }
-@keyframes rise { from { translate: 0 1.2svh; } to { translate: 0 0; } }
-
 @keyframes drift {
   from { transform: translateX(calc(-1 * var(--travel))); }
   to { transform: translateX(var(--travel)); }
@@ -610,19 +652,26 @@
   to { opacity: 1; transform: rotate(4deg) scaleX(1.08); }
 }
 
-@media (max-aspect-ratio: 4/5), (max-width: 600px), (max-height: 600px) and (pointer: coarse) {
-  .galaxy { background-image: url(/assets/environments/sky/milky-way-small.webp); }
+@media (max-aspect-ratio: 13/10) {
+  .galaxy { --tilt: -25deg; }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .galaxy { --tilt: -30deg; left: 11.5%; }
+}
+
+@media (max-aspect-ratio: 2/3) {
+  .galaxy { --tilt: -31deg; top: 16.5%; width: 355svh; }
+}
+
+@media (max-height: 540px) and (min-aspect-ratio: 3/2) {
+  .galaxy { --tilt: -18deg; inset: 20.5% auto auto 13.5%; width: 346vw; }
 }
 
 @media (max-aspect-ratio: 4/5) {
-  .galaxy {
-    --tilt: -28deg;
-    inset: 20% auto auto 19%;
-    width: 214svh;
-  }
   /* Lift the glow above the compact player on portrait screens. */
   .airglow::before { --glow-y: 91%; }
-  .ridge { height: 16%; }
+  .ridge { height: clamp(23%, 9.5rem, 28%); }
   .sky { --sun-y: 70%; --bank-height: 42svh; }
   .stage { --moon-y: 15dvh; }
   .mountains { height: 32%; background-size: 96svh 100%; }
@@ -645,6 +694,7 @@
 
 @media (max-height: 31rem), (max-height: 36rem) and (min-aspect-ratio: 1/1) {
   .sky { --sun-x: 87%; --bank-height: 38svh; }
+  .ridge { height: 29%; }
   .ocean { height: 18%; }
   .mountains { height: 30%; }
   .stage {

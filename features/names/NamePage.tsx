@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { PageLink, PageMain } from "@/features/navigation/PageTransition";
 import { useParams, useRouter } from "next/navigation";
 import { Pause, Play, X } from "lucide-react";
 import { useCallback, useLayoutEffect, useRef, useState, useTransition, type ReactNode } from "react";
@@ -8,10 +8,10 @@ import { getNameById, getNameBySlug, getNameTranslation, names, type NameRecord 
 import { PronunciationPlayer } from "@/features/audio/PronunciationPlayer";
 import { BookmarkButton } from "@/features/bookmarks/BookmarkButton";
 import { MemorizedButton } from "@/features/memorization/MemorizedButton";
-import { useImmersive, usePreferences, usePreferencesHydrated, useProgress, useProgressHydrated, useSetAutoPlayFocus, useSetReadingTiming } from "@/stores/StoreProvider";
+import { useImmersive, usePreferences, usePreferencesHydrated, useProgress, useProgressHydrated, useSetAutoPlayFocus, useSetReadingTiming, useMotionPreference } from "@/stores/StoreProvider";
 import { progressSelectors } from "@/stores/progress";
 import { preferenceSelectors } from "@/stores/preferences";
-import { NameNavigation } from "./NameNavigation";
+import { NameNavigation, usePendingNameKeys } from "./NameNavigation";
 import { PreferredNameArt } from "./PreferredNameArt";
 import { useAutoPlay } from "./useAutoPlay";
 import { AutoPlaySettingsDialog } from "./AutoPlaySettingsDialog";
@@ -20,7 +20,7 @@ import styles from "./NamePages.module.css";
 import actions from "./NameActions.module.css";
 
 // The canonical Name route can remount the explorer after playback ends.
-let focusArrival: { slug: string; restoredAt: number; restart: AutoPlaySettings | null } | null = null;
+let focusArrival: { slug: string; restoredAt: number; paused: boolean; restart: AutoPlaySettings | null } | null = null;
 
 function focusControl(button: HTMLButtonElement | null) {
   if (!button) return;
@@ -49,8 +49,25 @@ export function NamePage({ name, linkToName = false }: { name: NameRecord; linkT
 // Name there without consuming focus or the queued restart meant for the page.
 export function PendingAutoPlayExit({ children }: { children: ReactNode }) {
   const { slug } = useParams<{ slug: string }>();
+  usePendingNameKeys(slug);
   const [name] = useState(() => focusArrival?.slug === slug ? getNameBySlug(slug) : undefined);
   return name && name.slug === slug ? <NameExplorer initialName={name} linkToName={false} pending /> : children;
+}
+
+function NameContent({ name, preview = false, homeEntrance }: {
+  name: NameRecord;
+  preview?: boolean;
+  homeEntrance?: boolean;
+}) {
+  const meaning = getNameTranslation(name, "en")?.meaning;
+  return (
+    <>
+      <PreferredNameArt name={name} homeEntrance={homeEntrance} />
+      {preview ? <span className={styles.title}>{name.transliteration}</span>
+        : <h1 className={styles.title} tabIndex={-1}>{name.transliteration}</h1>}
+      {meaning && <p className={styles.meaning} data-name-meaning={preview ? undefined : ""}>{meaning.text}</p>}
+    </>
+  );
 }
 
 function NameExplorer({ initialName, linkToName, pending = false }: {
@@ -59,7 +76,7 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
   pending?: boolean;
 }) {
   const router = useRouter();
-  const animation = usePreferences(preferenceSelectors.animation);
+  const animation = useMotionPreference();
   const pace = usePreferences(preferenceSelectors.autoPlayPace);
   const customPace = usePreferences(preferenceSelectors.autoPlayCustomPace);
   const transition = usePreferences(preferenceSelectors.autoPlayTransition);
@@ -72,7 +89,7 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
   const [playing, setPlaying] = useState(false);
   // The replacement route mounts a fresh explorer. Capture the handoff before
   // layout effects consume it, so the first render already has the full Name.
-  const [settledSlug, setSettledSlug] = useState(() =>
+  const [settledSlug] = useState(() =>
     pending || (!linkToName && focusArrival?.slug === initialName.slug) ? initialName.slug : null
   );
   const [playbackSettings, setPlaybackSettings] = useState(defaultAutoPlaySettings);
@@ -85,8 +102,8 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
   const tap = useRef<{ x: number; y: number } | null>(null);
   const main = useRef<HTMLElement>(null);
   const autoPlayButton = useRef<HTMLButtonElement>(null);
-  const pauseButton = useRef<HTMLButtonElement>(null);
   const restoreFocus = useRef(false);
+  const pendingArrival = useRef<typeof focusArrival>(null);
   const name = names[index];
   const { id, slug, arabic, transliteration, pronunciation } = name;
   const meaning = getNameTranslation(name, "en")?.meaning;
@@ -97,18 +114,33 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
     if (progressHydrated && !pending) savePosition(id);
   }, [id, pending, progressHydrated, savePosition]);
 
-  const stop = useCallback(() => {
+  const stop = useCallback((wasPaused = false) => {
     restoreFocus.current = true;
-    // Finish any in-flight reveal immediately, including while the URL catches up.
-    setSettledSlug(slug);
     setPlaying(false);
     setPhase("reading");
     setReadySlug(null);
-    if (slug !== initialName.slug) {
-      focusArrival = { slug, restoredAt: performance.now(), restart: null };
+    pendingArrival.current = slug === initialName.slug ? null
+      : { slug, restoredAt: performance.now(), paused: wasPaused, restart: null };
+  }, [initialName.slug, slug]);
+
+  // Exit restores the controls immediately. If a Name is still appearing,
+  // keep that same artwork alive until the canonical route can replace it.
+  useLayoutEffect(() => {
+    const request = pendingArrival.current;
+    if (playing || !request || request.slug !== slug) return;
+    const identity = main.current?.querySelector("[data-current-name]");
+    const reveal = identity?.getAnimations({ subtree: true }) ?? [];
+    let cancelled = false;
+    function replace() {
+      if (cancelled || pendingArrival.current !== request) return;
+      pendingArrival.current = null;
+      focusArrival = request;
       startRouteTransition(() => router.replace(`/names/${slug}`, { scroll: false }));
     }
-  }, [initialName.slug, router, slug, startRouteTransition]);
+    if (reveal.length) void Promise.allSettled(reveal.map(item => item.finished)).then(replace);
+    else replace();
+    return () => { cancelled = true; };
+  }, [playing, router, slug, startRouteTransition]);
 
   const finishReading = useCallback(() => {
     if (next) setPhase("outgoing");
@@ -126,9 +158,13 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
   }, []);
 
   const reading = playing && phase === "reading" && readySlug === slug ? slug : null;
-  const { paused, setManualPause } = useAutoPlay(reading, getAutoPlayReadingMs(playbackSettings), finishReading, setReadingTiming);
+  const { paused, setManualPause } = useAutoPlay(
+    reading, getAutoPlayReadingMs(playbackSettings), finishReading, setReadingTiming, animation === "system",
+  );
+  const playLabel = !playing ? "Auto Play" : paused ? "Resume" : "Pause";
 
   const beginPlayback = useCallback((settings: AutoPlaySettings) => {
+    pendingArrival.current = null;
     main.current?.removeAttribute("data-auto-play-arrival");
     setRestartRequested(false);
     setManualPause(false);
@@ -152,8 +188,16 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
     if (request?.slug !== initialName.slug) return;
     const elapsed = performance.now() - request.restoredAt;
     if (elapsed > 30_000) return;
-    main.current?.style.setProperty("--auto-play-restore-delay", `${-elapsed}ms`);
-    main.current?.setAttribute("data-auto-play-arrival", "");
+    const page = main.current;
+    if (page && elapsed < 440) {
+      // Child layout effects may have already measured the new route. Establish
+      // the folded state before resuming the live, reversible CSS transitions.
+      page.style.setProperty("--auto-play-restore-delay", `${-elapsed}ms`);
+      page.dataset.autoPlayArrival = request.paused ? "paused" : "playing";
+      page.dataset.restoreStart = "";
+      void page.offsetWidth;
+      delete page.dataset.restoreStart;
+    }
     if (pending) return;
     const restart = request.restart;
     if (restart) {
@@ -167,7 +211,7 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
   useLayoutEffect(() => {
     if (playing) {
       setAutoPlayFocus(true);
-      focusControl(pauseButton.current);
+      focusControl(autoPlayButton.current);
       return () => setAutoPlayFocus(false);
     }
 
@@ -183,7 +227,7 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
       if (immersive) {
         event.preventDefault();
         setImmersive(false);
-        if (playing) focusControl(pauseButton.current);
+        if (playing) focusControl(autoPlayButton.current);
         return;
       }
       if (!playing) {
@@ -191,10 +235,10 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
         return;
       }
       event.preventDefault();
-      stop();
+      stop(paused);
     }
     function onPageShow(event: PageTransitionEvent) {
-      if (playing && event.persisted) stop();
+      if (playing && event.persisted) stop(paused);
     }
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("pageshow", onPageShow);
@@ -202,7 +246,7 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("pageshow", onPageShow);
     };
-  }, [immersive, playing, setImmersive, stop]);
+  }, [immersive, paused, playing, setImmersive, stop]);
 
   const position = `Name ${index + 1} of ${names.length}`;
   const counter = (
@@ -216,16 +260,15 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
   );
 
   return (
-    <main
+    <PageMain
       ref={main}
-      id="main-content"
-      tabIndex={-1}
       className={styles.namePage}
       aria-busy={pending || undefined}
       data-animation={animation}
       data-immersive={immersive || undefined}
       onPointerDownCapture={(event) => {
         const blocked = !event.isPrimary || event.button !== 0 || document.querySelector(":popover-open, dialog[open]")
+          || event.currentTarget.querySelector("[data-swiping]")
           || (event.target instanceof Element && event.target.closest("a, button, details, [role=group]"));
         tap.current = blocked ? null : { x: event.clientX, y: event.clientY };
       }}
@@ -256,18 +299,17 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
         playbackTransition={playbackSettings.transition}
         onNameReady={markReady}
         onExitComplete={showNext}
-        previous={previous && { id: previous.id, slug: previous.slug, transliteration: previous.transliteration }}
-        next={next && { id: next.id, slug: next.slug, transliteration: next.transliteration }}
+        previous={previous && { ...previous, preview: <NameContent name={previous} preview /> }}
+        next={next && { ...next, preview: <NameContent name={next} preview /> }}
         position={linkToName && !playing && slug === initialName.slug ? (
-          <Link
+          <PageLink
             inert={immersive}
             className={styles.position}
             href={`/names/${slug}`}
             aria-label={`${position}: Open ${transliteration}`}
-            prefetch={false}
           >
             {counter}
-          </Link>
+          </PageLink>
         ) : (
           <p className={styles.position}>
             <span className="sr-only">{position}</span>
@@ -275,9 +317,7 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
           </p>
         )}
       >
-        <PreferredNameArt name={{ id, arabic }} homeEntrance={linkToName && slug === initialName.slug} />
-        <h1 className={styles.title} tabIndex={-1}>{transliteration}</h1>
-        {meaning && <p className={styles.meaning}>{meaning.text}</p>}
+        <NameContent name={name} homeEntrance={linkToName && slug === initialName.slug} />
       </NameNavigation>
       <p className="sr-only" role="status">
         {playing && readySlug === slug && <>{position}. <span lang="ar">{arabic}</span> {transliteration}. {meaning?.text}</>}
@@ -295,40 +335,34 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
           onClick={() => setTipsDismissed(true)}
           onFocus={() => setTipsDismissed(false)}
         >
-          <div className={actions.bar} role="group" aria-label="Name controls" inert={playing}>
-            <AutoPlaySettingsDialog />
-            {pronunciation ? (
-              <PronunciationPlayer key={slug} recording={pronunciation} name={transliteration} suspended={playing} iconOnly />
-            ) : <span />}
+          <div className={actions.bar} role="group" aria-label={playing ? "Auto Play controls" : "Name controls"}>
+            <div className={actions.side} inert={playing}>
+              <AutoPlaySettingsDialog />
+              {pronunciation ? (
+                <PronunciationPlayer key={slug} recording={pronunciation} name={transliteration} suspended={playing} iconOnly />
+              ) : <span />}
+            </div>
             <button
               ref={autoPlayButton}
               className={`${actions.control} ${actions.primary}`}
               type="button"
-              aria-label="Auto Play"
-              data-tooltip="Auto Play"
+              aria-label={playLabel}
+              data-tooltip={playLabel}
               aria-busy={(pending || routing) && restartRequested || undefined}
               disabled={!preferencesHydrated}
-              onClick={start}
+              onClick={playing ? () => setManualPause(!paused) : start}
             >
-              <Play aria-hidden="true" fill="currentColor" />
+              <Play aria-hidden="true" fill="currentColor" data-hidden={playing && !paused} />
+              <Pause aria-hidden="true" fill="currentColor" data-hidden={!playing || paused} />
             </button>
-            <BookmarkButton id={id} name={transliteration} iconOnly />
-            <MemorizedButton id={id} name={transliteration} iconOnly />
-          </div>
-          <div className={actions.transport} inert={!playing} role="group" aria-label="Auto Play controls">
-            <button
-              ref={pauseButton}
-              className={`${actions.control} ${actions.primary}`}
-              type="button"
-              aria-label={paused ? "Resume" : "Pause"}
-              data-tooltip={paused ? "Resume" : "Pause"}
-              onClick={() => setManualPause(!paused)}
-            >
-              {paused ? <Play aria-hidden="true" fill="currentColor" /> : <Pause aria-hidden="true" fill="currentColor" />}
-            </button>
-            <button className={actions.control} type="button" onClick={stop} aria-label="Exit" aria-keyshortcuts="Escape" data-tooltip="Exit Auto Play">
+            <button className={`${actions.control} ${actions.exit}`} inert={!playing} type="button"
+              onClick={() => stop(paused)} aria-label="Exit" aria-keyshortcuts="Escape" data-tooltip="Exit Auto Play">
               <X aria-hidden="true" /> Exit
             </button>
+            <div className={actions.side} inert={playing}>
+              <BookmarkButton id={id} name={transliteration} iconOnly />
+              <MemorizedButton id={id} name={transliteration} iconOnly />
+            </div>
           </div>
         </div>
         {/* <details key={slug} inert={playing} className={actions.attribution} data-home-entrance="credits">
@@ -352,6 +386,6 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
           </p>
         </details> */}
       </footer>
-    </main>
+    </PageMain>
   );
 }

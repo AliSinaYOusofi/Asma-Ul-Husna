@@ -1,11 +1,12 @@
 "use client";
 
-import { type CSSProperties, memo, useEffect, useLayoutEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { type CSSProperties, memo, useEffect, useRef, useState } from "react";
 import type { EnvironmentId } from "../options";
 import type { EnvironmentBackgroundProps } from "../registry";
+import { Earth } from "./Earth";
 import { Landscape } from "./Landscape";
 import { GoldenArch } from "./GoldenArch";
-import { scenePlaybackRate } from "./sceneTransition";
 import styles from "./Sky.module.css";
 
 // Seed the scatter so the server and client render the same sky.
@@ -89,27 +90,50 @@ function Ocean() {
   );
 }
 
-function MilkyWay() {
+function MilkyWay({ incoming }: { incoming: boolean }) {
   const surface = useRef<HTMLCanvasElement>(null);
   const ridge = useRef<HTMLDivElement>(null);
+  const [fallback, setFallback] = useState(false);
   useEffect(() => {
     const canvas = surface.current;
-    if (!canvas) return;
+    // Keep shader compilation and texture uploads out of the scene dissolve.
+    if (!canvas || incoming) return;
+    // A context loss can also request the photograph after the initial render.
+    const observer = new MutationObserver(() => {
+      if (canvas.dataset.fallback) setFallback(true);
+    });
+    observer.observe(canvas, { attributeFilter: ["data-fallback"] });
     let disposed = false;
     let sky: ReturnType<typeof import("./milkyWay").createMilkyWayRenderer>;
     void import("./milkyWay").then(({ createMilkyWayRenderer }) => {
       if (disposed) return;
       sky = createMilkyWayRenderer(canvas, ridge.current);
-      sky?.resume();
-    }).catch(() => console.warn("Milky Way unavailable, keeping the photographic sky."));
+      if (sky) sky.resume();
+      else canvas.dataset.fallback = "true";
+    }).catch(() => {
+      if (!disposed) canvas.dataset.fallback = "true";
+      console.warn("Milky Way unavailable, keeping the photographic sky.");
+    });
     return () => {
       disposed = true;
+      observer.disconnect();
       sky?.dispose();
     };
-  }, []);
+  }, [incoming]);
   return (
     <div className={styles.sky} data-scene="milky-way">
-      <div className={styles.galaxy} />
+      <div className={styles.galaxy}>
+        <Image src="/assets/environments/sky/milky-way-preview.webp" alt="" fill unoptimized loading="eager"
+          onLoad={event => { event.currentTarget.dataset.ready = ""; }} />
+        {fallback && (
+          <picture>
+            <source media="(max-aspect-ratio: 4/5), (max-width: 600px), (max-height: 600px) and (pointer: coarse)"
+              srcSet="/assets/environments/sky/milky-way-small.webp" />
+            <Image src="/assets/environments/sky/milky-way.webp" alt="" fill unoptimized loading="eager"
+              onLoad={event => { event.currentTarget.dataset.ready = ""; }} />
+          </picture>
+        )}
+      </div>
       <canvas ref={surface} className={styles.panorama} />
       <div className={styles.airglow} />
       <div className={styles.horizon}><div ref={ridge} className={styles.ridge} /></div>
@@ -117,8 +141,9 @@ function MilkyWay() {
   );
 }
 
-const Scene = memo(function Scene({ scene }: { scene: EnvironmentId }) {
-  if (scene === "milky-way") return <MilkyWay />;
+const Scene = memo(function Scene({ scene, incoming = false }: { scene: EnvironmentId; incoming?: boolean }) {
+  if (scene === "earth") return <Earth />;
+  if (scene === "milky-way") return <MilkyWay incoming={incoming} />;
 
   const alpine = scene === "sky" || scene === "valley";
   return (
@@ -141,54 +166,12 @@ const Scene = memo(function Scene({ scene }: { scene: EnvironmentId }) {
   );
 });
 
-type ScenePair = { base: EnvironmentId; incoming: EnvironmentId | null; animate: boolean };
-
-function Scenery({ environment, animate }: { environment: EnvironmentId; animate: boolean }) {
-  const stack = useRef<HTMLDivElement>(null);
-  const [pair, setPair] = useState<ScenePair>({ base: environment, incoming: null, animate });
-  const { base, incoming } = pair;
-  // Hydration and motion changes should never create a second landscape.
-  if (pair.animate !== animate || (!animate && base !== environment)) {
-    setPair({ base: environment, incoming: null, animate });
-  } else if (!incoming && base !== environment) {
-    setPair({ base, incoming: environment, animate });
-  }
-
-  useLayoutEffect(() => {
-    const layer = stack.current?.lastElementChild;
-    if (!incoming || !layer) return;
-    // Only the two finite animations participate. Keep the opaque base until
-    // the fade completes, even if the user changes direction more than once.
-    const animations = layer.getAnimations();
-    const [fade] = animations;
-    const horizon = layer.querySelector(`.${styles.horizon}`);
-    if (horizon) animations.push(...horizon.getAnimations());
-    const progress = fade?.effect?.getComputedTiming().progress ?? 1;
-    const rate = scenePlaybackRate(base, incoming, environment, progress);
-    for (const animation of animations) animation.updatePlaybackRate(rate);
-
-    let cancelled = false;
-    void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
-      if (cancelled) return;
-      const settled = rate < 0 ? base : incoming;
-      setPair({ base: fade ? settled : environment, incoming: null, animate });
-    });
-    return () => { cancelled = true; };
-  }, [animate, base, incoming, environment]);
-
-  return (
-    <div ref={stack}>
-      <Scene key={base} scene={base} />
-      {incoming && <Scene key={incoming} scene={incoming} />}
-    </div>
-  );
-}
-
-export default function Sky({ environment, colorMode, animation }: EnvironmentBackgroundProps) {
+export default function Sky({ environment, incoming, colorMode, animation }: EnvironmentBackgroundProps) {
   const sky = useRef<HTMLDivElement>(null);
+  const earthOnly = environment === "earth" && !incoming;
 
   useEffect(() => {
-    if (!sky.current || animation !== "system") return;
+    if (!sky.current || animation !== "system" || earthOnly) return;
     const { style } = sky.current;
     const mouse = window.matchMedia("(any-pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)");
     let frame: number | undefined;
@@ -237,13 +220,15 @@ export default function Sky({ environment, colorMode, animation }: EnvironmentBa
       mouse.removeEventListener("change", sync);
       detach();
     };
-  }, [animation]);
+  }, [animation, earthOnly]);
 
   return (
     <div ref={sky} aria-hidden="true" data-color-mode={colorMode} data-animation={animation}
-      data-full-moon={environment === "ocean" ? "" : undefined}
-      data-milky-way={environment === "milky-way" ? "" : undefined} className={styles.stage}>
-      <Scenery environment={environment} animate={animation === "system"} />
+      className={styles.stage}>
+      <div>
+        <Scene key={environment} scene={environment} />
+        {incoming && <Scene key={incoming} scene={incoming} incoming />}
+      </div>
       {starField}
       <div className={styles.moon}>
         <div className={styles.moonGlow} />

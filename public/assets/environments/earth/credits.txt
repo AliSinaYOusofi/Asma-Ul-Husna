@@ -1,0 +1,14 @@
+Earth textures by Solar System Scope
+https://www.solarsystemscope.com/textures/
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+The Three.js authors resized and combined the original maps for the Earth demo.
+https://github.com/mrdoob/three.js/blob/r187/examples/webgpu_tsl_earth.html
+https://github.com/mrdoob/three.js/tree/r187/examples/textures/planets
+
+The 4096 × 2048 JPEGs are unchanged from Three.js r187.
+The 2048 × 1024 JPEGs were downsampled and re-encoded for this app.
+Day and night maps use sRGB. The combined map stores bump in red,
+roughness in green and cloud coverage in blue. Load it as non-color data.
+The static day and night views were rendered from these maps for this app.

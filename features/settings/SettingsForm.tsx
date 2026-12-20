@@ -3,12 +3,15 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { AmbientControls } from "@/features/audio/AmbientControls";
+import { StatusMessage } from "@/features/navigation/StatusMessage";
 import { colorModes } from "@/features/appearance/color-modes";
+import { changeTheme } from "@/features/appearance/changeTheme";
 import { animationOptions } from "@/features/appearance/motion";
 import { environmentOptions } from "@/features/environments/options";
 import { nameDisplayStyles } from "@/features/names/display-styles";
-import { usePreferences, usePreferencesHydrated } from "@/stores/StoreProvider";
+import { useMotionPreference, usePreferences, usePreferencesHydrated } from "@/stores/StoreProvider";
 import { preferenceSelectors } from "@/stores/preferences";
+import { VolumeSlider } from "./VolumeSlider";
 import styles from "./Settings.module.css";
 
 const languageOptions = { en: { label: "English" } } as const;
@@ -49,6 +52,11 @@ export function SettingChoice<Value extends string>({
             >
               {keys.map((key) => <option key={key} value={key}>{options[key].label}</option>)}
             </select>
+            <span className={styles.selection} aria-hidden="true">
+              {keys.map(key => (
+                <span key={key} data-selected={key === value}>{options[key].label}</span>
+              ))}
+            </span>
             <ChevronDown size={15} aria-hidden="true" />
           </div>
         </>
@@ -63,6 +71,7 @@ export function SettingsForm() {
   const displayStyle = usePreferences(preferenceSelectors.displayStyle);
   const language = usePreferences(preferenceSelectors.language);
   const animation = usePreferences(preferenceSelectors.animation);
+  const motion = useMotionPreference();
   const audioMuted = usePreferences(preferenceSelectors.audioMuted);
   const audioVolume = usePreferences(preferenceSelectors.audioVolume);
   const savePreferences = usePreferences((state) => state.updatePreferences);
@@ -77,15 +86,14 @@ export function SettingsForm() {
 
   return (
     <div className={styles.settings}>
-      <p className={styles.saveStatus} role="status">
-        {saveFailed ? "Changes apply for this visit. This browser couldn't save them." : null}
-      </p>
+      <StatusMessage className={styles.saveStatus}
+        message={saveFailed ? "Changes apply for this visit. This browser couldn't save them." : null} />
       <fieldset className={styles.group} disabled={!hydrated}>
         <legend>Appearance</legend>
         <SettingChoice id="environment" label="Environment" value={environment} options={environmentOptions}
           onChange={(environment) => updatePreferences({ environment })} />
         <SettingChoice id="color-mode" label="Color mode" value={colorMode} options={colorModes}
-          onChange={(colorMode) => updatePreferences({ colorMode })} />
+          onChange={(colorMode) => changeTheme(motion, () => updatePreferences({ colorMode }))} />
         <SettingChoice id="display-style" label="Calligraphy" value={displayStyle} options={nameDisplayStyles}
           onChange={(displayStyle) => updatePreferences({ displayStyle })} />
         <SettingChoice id="motion" label="Motion" value={animation} options={animationOptions}
@@ -107,15 +115,8 @@ export function SettingsForm() {
           <input type="checkbox" checked={audioMuted}
             onChange={(event) => updatePreferences({ audioMuted: event.currentTarget.checked })} />
         </label>
-        <div className={styles.row}>
-          <label className={styles.label} htmlFor="audio-volume">Volume</label>
-          <div className={styles.volume}>
-            <input id="audio-volume" type="range" min="0" max="100" value={volumePercent}
-              aria-valuetext={`${volumePercent}%`}
-              onChange={(event) => updatePreferences({ audioVolume: event.currentTarget.valueAsNumber / 100 })} />
-            <span aria-hidden="true">{volumePercent}%</span>
-          </div>
-        </div>
+        <VolumeSlider id="audio-volume" label="Volume" value={volumePercent}
+          onChange={percent => updatePreferences({ audioVolume: percent / 100 })} />
       </fieldset>
     </div>
   );

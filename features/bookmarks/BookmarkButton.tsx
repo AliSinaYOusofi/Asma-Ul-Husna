@@ -3,6 +3,7 @@
 import { Bookmark } from "lucide-react";
 import type { NameId } from "@/data/names/catalog";
 import { useProgress, useProgressHydrated } from "@/stores/StoreProvider";
+import { removeSavedName } from "@/features/names/removeSavedName";
 import styles from "../names/NameActions.module.css";
 
 export function BookmarkButton({ id, name, onToggle, iconOnly = false }: {
@@ -12,6 +13,11 @@ export function BookmarkButton({ id, name, onToggle, iconOnly = false }: {
   const setBookmarked = useProgress((state) => state.setBookmarked);
   const hydrated = useProgressHydrated();
 
+  function toggle() {
+    onToggle?.();
+    setBookmarked(id, !bookmarked);
+  }
+
   return (
     <button
       type="button"
@@ -20,12 +26,12 @@ export function BookmarkButton({ id, name, onToggle, iconOnly = false }: {
       aria-pressed={bookmarked}
       aria-label={`Bookmark ${name}`}
       disabled={!hydrated}
-      onClick={() => {
-        onToggle?.();
-        setBookmarked(id, !bookmarked);
+      onClick={event => {
+        if (bookmarked && onToggle) removeSavedName(event.currentTarget, toggle);
+        else toggle();
       }}
     >
-      <Bookmark size={17} fill={bookmarked ? "currentColor" : "none"} aria-hidden="true" />
+      <Bookmark size={17} fill={bookmarked ? "currentColor" : "transparent"} aria-hidden="true" />
       {!iconOnly && "Bookmark"}
     </button>
   );

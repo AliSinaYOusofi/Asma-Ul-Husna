@@ -17,12 +17,12 @@
     --popup-fade-curve: cubic-bezier(.42, 0, .65, 1);
     opacity: 0;
     /* Offset the scale by its height loss so even the bottom edge moves down. */
-    transform: translateY(calc(1.125rem + 2.5%)) scale(.975);
+    transform: var(--popup-exit-to, translateY(calc(1.125rem + 2.5%)) scale(.975));
     transition:
       opacity var(--popup-fade) var(--popup-fade-curve),
       transform var(--popup-time) var(--popup-curve),
-      display var(--popup-time), overlay var(--popup-time),
-      background-color var(--theme-duration) var(--theme-ease), color var(--theme-foreground-transition);
+      clip-path var(--unfold-time, 0ms) cubic-bezier(.2,.75,.2,1),
+      display var(--popup-time), overlay var(--popup-time);
     transition-behavior: allow-discrete;
   }
 

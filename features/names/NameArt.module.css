@@ -45,7 +45,7 @@
 }
 
 @supports (filter: url("#color")) {
-  .content[data-loaded="true"] .artwork {
+  .artwork[data-active] {
     opacity: 1;
   }
 
@@ -70,11 +70,33 @@
 }
 
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  /* Keep the live Arabic visible until the first SVG has decoded. */
+  [data-animation="system"] .content:not([data-crossfade]) :is(.text, .artwork) {
+    transition: opacity 180ms ease-out;
+  }
+
+  /* Blend only the two ink layers so overlapping strokes keep their weight. */
+  [data-animation="system"] .content[data-crossfade] {
+    isolation: isolate;
+  }
+
+  [data-animation="system"] .content[data-crossfade] .artwork {
+    mix-blend-mode: plus-lighter;
+    transition: opacity 360ms cubic-bezier(.4, 0, .2, 1);
+  }
+
+  /* A cached replacement may be ready on its very first paint. */
+  @starting-style {
+    [data-animation="system"] .content[data-crossfade] .artwork[data-active] {
+      opacity: 0;
+    }
+  }
+
   [data-ink] .root {
-    --glint: light-dark(#b87925, #e1a949);
+    --glint: color-mix(in srgb, #b87925, #e1a949 var(--theme-ink));
     --shine: linear-gradient(108deg,
       transparent 42%, color-mix(in srgb, var(--glint) 32%, transparent) 46%,
-      var(--glint) 49%, light-dark(#f2cc77, #ffedae) 50.3%,
+      var(--glint) 49%, color-mix(in srgb, #f2cc77, #ffedae var(--theme-ink)) 50.3%,
       var(--glint) 51.2%, transparent 57%);
     animation: ink-flow var(--ink-duration) cubic-bezier(.28, .38, .63, .94) var(--ink-delay) backwards;
   }
@@ -90,10 +112,6 @@
   }
 
   @supports (filter: url("#color")) and (mask-image: linear-gradient(black, black)) {
-    [data-ink] .content :is(.artwork, .text) {
-      transition: opacity 160ms ease-out;
-    }
-
     [data-ink] .content[data-loaded="true"]::after {
       opacity: 0.84;
     }

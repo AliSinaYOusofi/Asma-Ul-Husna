@@ -25,3 +25,124 @@ body {
   color: var(--foreground);
   font-family: var(--type-ui);
 }
+
+/* The reader and header render before the saved setting reaches React. */
+html[data-initial-animation="reduced"] [data-preferences-ready="false"] {
+  & *, & *::before, & *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Only the page changes. The navigation and scenery stay live underneath. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(.page) {
+  animation: none;
+}
+
+::view-transition-old(.page),
+::view-transition-new(.page) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Keep the chosen card visible just beyond the directory's page fade.
+     Focus also moves to a card after a removal, which has its own snapshot. */
+  html:not(:active-view-transition-type(remove-name)):not(:active-view-transition-type(palette)) [data-animation="system"] [data-name-card]:has(> a:focus) {
+    view-transition-name: opening-card;
+  }
+
+  ::view-transition-old(opening-card) {
+    animation: open-card 230ms cubic-bezier(.32, 0, .55, 1) both;
+  }
+
+  html:has([data-preferences-ready][data-animation="system"])::view-transition-old(.page) {
+    animation: page-out 160ms ease-in both;
+  }
+
+  html:has([data-preferences-ready][data-animation="system"])::view-transition-new(.page) {
+    animation: page-in 300ms cubic-bezier(.18, .75, .25, 1) 80ms both;
+  }
+}
+
+@keyframes open-card {
+  to { opacity: 0; scale: 1.045; translate: 0 -7px; }
+}
+
+html:active-view-transition-type(remove-name) [data-saved-names] > li {
+  view-transition-name: match-element;
+  view-transition-class: saved-name;
+}
+
+::view-transition-group(.saved-name) {
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(.22,.75,.25,1);
+}
+
+::view-transition-old(.saved-name):only-child {
+  animation: remove-name 170ms ease-out both;
+}
+
+@keyframes remove-name {
+  to { opacity: 0; scale: .95; }
+}
+
+@keyframes page-out {
+  to { opacity: 0; translate: 0 -5px; }
+}
+
+@keyframes page-in {
+  from { opacity: 0; translate: 0 10px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Snapshot only the departing Name. The new ink draws on the live page. */
+  @supports selector(:active-view-transition-type(name-next)) {
+    [data-animation="system"] [data-leaving-name] {
+      view-transition-name: departing-name;
+    }
+  }
+
+  ::view-transition-old(departing-name) {
+    --exit-x: max(-4vw, -36px);
+    animation: name-out 200ms cubic-bezier(.4, 0, .7, 1) both;
+  }
+
+  html:active-view-transition-type(name-previous)::view-transition-old(departing-name) {
+    --exit-x: min(4vw, 36px);
+  }
+}
+
+@keyframes name-out {
+  to { opacity: 0; translate: var(--exit-x) 0; }
+}
+
+html:active-view-transition-type(palette) [data-paper-layout] {
+  transition: none !important;
+  --hover-color-time: 0ms;
+}
+
+html:active-view-transition-type(palette)::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html:active-view-transition-type(palette)::view-transition-new(root) {
+  animation: palette-in 560ms ease-in-out both;
+  mix-blend-mode: normal;
+}
+
+@keyframes palette-in {
+  from { opacity: 0; }
+}
+
+/* Also suppress the browser's default crossfade and snapshot resizing. */
+html:has([data-preferences-ready="true"][data-animation="reduced"])::view-transition-group(*),
+html:has([data-preferences-ready="true"][data-animation="reduced"])::view-transition-image-pair(*),
+html:has([data-preferences-ready="true"][data-animation="reduced"])::view-transition-old(*),
+html:has([data-preferences-ready="true"][data-animation="reduced"])::view-transition-new(*) {
+  animation: none !important;
+}

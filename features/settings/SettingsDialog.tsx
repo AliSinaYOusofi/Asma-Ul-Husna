@@ -2,8 +2,7 @@
 
 import { X } from "lucide-react";
 import { useLayoutEffect, useRef, type RefObject } from "react";
-import { usePreferences, usePreferencesHydrated } from "@/stores/StoreProvider";
-import { preferenceSelectors } from "@/stores/preferences";
+import { useMotionPreference, usePreferencesHydrated } from "@/stores/StoreProvider";
 import { SettingsForm } from "./SettingsForm";
 import popup from "./Popup.module.css";
 import styles from "./Settings.module.css";
@@ -19,10 +18,13 @@ function positionPanel(panel: HTMLDivElement, button: HTMLButtonElement | null) 
   panel.style.setProperty("--settings-right", `${Math.max(12, viewportWidth - right)}px`);
 }
 
-export function SettingsDialog({ trigger }: { trigger: RefObject<HTMLButtonElement | null> }) {
+export function SettingsDialog({ trigger, menu }: {
+  trigger: RefObject<HTMLButtonElement | null>;
+  menu?: RefObject<HTMLElement | null>;
+}) {
   const dialog = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
-  const animation = usePreferences(preferenceSelectors.animation);
+  const animation = useMotionPreference();
   const ready = usePreferencesHydrated();
 
   useLayoutEffect(() => {
@@ -63,13 +65,27 @@ export function SettingsDialog({ trigger }: { trigger: RefObject<HTMLButtonEleme
       data-animation={animation}
       aria-labelledby="settings-title"
       onBeforeToggle={(event) => {
-        if (event.newState === "open") positionPanel(event.currentTarget, trigger.current);
+        if (event.newState !== "open") return;
+        const panel = event.currentTarget;
+        positionPanel(panel, trigger.current);
+        const nav = menu?.current;
+        const fromMenu = nav?.matches(":popover-open") ?? false;
+        panel.toggleAttribute("data-from-menu", fromMenu && animation === "system");
+        if (fromMenu && nav) {
+          // Capture the visible bounds before native dismissal removes the menu.
+          const rect = nav.getBoundingClientRect();
+          panel.style.setProperty("--menu-width", `${rect.width}px`);
+          panel.style.setProperty("--menu-height", `${rect.height}px`);
+          nav.hidePopover();
+        }
       }}
       onToggle={(event) => {
         if (event.newState === "open") {
           closeButton.current?.focus({ preventScroll: true });
         } else {
-          if (document.activeElement === document.body) trigger.current?.focus({ preventScroll: true });
+          if (document.activeElement === document.body || menu?.current?.contains(document.activeElement)) {
+            trigger.current?.focus({ preventScroll: true });
+          }
           if (window.location.hash === "#settings") {
             window.history.replaceState(null, "", window.location.pathname + window.location.search);
           }

@@ -43,6 +43,8 @@ export function createAmbience() {
   const output = context.createGain();
   output.gain.value = 0;
   output.connect(context.destination);
+  // Reuse each loop while the player is on so switching back doesn't block the animation.
+  const loops = new Map<Sound, AudioBuffer>();
   let track: { source: AudioBufferSourceNode; gain: GainNode; swell: OscillatorNode } | undefined;
 
   function fadeOut() {
@@ -56,9 +58,13 @@ export function createAmbience() {
 
   function play(sound: Sound) {
     const rate = 24000;
-    const buffer = context.createBuffer(2, rate * 11, rate);
-    for (let channel = 0; channel < 2; channel++) {
-      fillAmbience(buffer.getChannelData(channel), rate, sound);
+    let buffer = loops.get(sound);
+    if (!buffer) {
+      buffer = context.createBuffer(2, rate * 11, rate);
+      for (let channel = 0; channel < 2; channel++) {
+        fillAmbience(buffer.getChannelData(channel), rate, sound);
+      }
+      loops.set(sound, buffer);
     }
     const source = context.createBufferSource();
     source.buffer = buffer;

@@ -4,6 +4,7 @@ export const environmentOptions = {
   ocean: { id: "ocean", label: "Moonlit ocean" },
   valley: { id: "valley", label: "Misty valley" },
   "milky-way": { id: "milky-way", label: "Milky Way" },
+  earth: { id: "earth", label: "Earth" },
 } as const;
 
 export type EnvironmentId = keyof typeof environmentOptions;

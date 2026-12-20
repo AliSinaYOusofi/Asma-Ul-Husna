@@ -5,7 +5,11 @@ type Clock = {
   schedule: (callback: () => void, delay: number) => () => void;
 };
 
-export type ReadingTiming = Readonly<{ durationMs: number; remainingMs: number; running: boolean }>;
+type ClockTiming = Readonly<{ durationMs: number; remainingMs: number; running: boolean }>;
+export type ReadingTiming = ClockTiming & { readonly readingId: number };
+
+// Each reading owns a stroke, including an immediate restart on the same Name.
+let nextReadingId = 0;
 
 // Browsers use a signed 32-bit timeout delay. Longer reading times use multiple timers.
 const maxTimerDelay = 2_147_483_647;
@@ -52,7 +56,7 @@ export function createReadingClock(
     }, Math.min(remaining, maxTimerDelay));
   }
 
-  function timing(): ReadingTiming {
+  function timing(): ClockTiming {
     return {
       durationMs: readingMs,
       remainingMs: cancelTimer ? Math.max(0, deadline - clock.now()) : remaining,
@@ -68,23 +72,30 @@ export function useAutoPlay(
   readingMs: number,
   onElapsed: () => void,
   setTiming: (timing: ReadingTiming | null) => void,
+  showProgress: boolean,
 ) {
   const [paused, setPaused] = useState(false);
   const manualPause = useRef(false);
   const syncClock = useRef<(() => void) | null>(null);
   const elapsed = useEffectEvent(onElapsed);
 
+  // Rejoin the current reading when motion returns, without restarting its timer.
+  useLayoutEffect(() => {
+    if (showProgress) syncClock.current?.();
+  }, [showProgress]);
+
   useLayoutEffect(() => {
     if (readyName === null) return;
 
     const canRun = () => !document.hidden && !manualPause.current;
     const clock = createReadingClock(readingMs, () => elapsed(), browserClock, canRun);
+    const readingId = ++nextReadingId;
 
     function sync() {
       if (canRun()) clock.resume();
       else clock.pause();
       // Resynchronize only at clock boundaries, never render React on each frame.
-      setTiming(clock.timing());
+      setTiming({ ...clock.timing(), readingId });
     }
 
     syncClock.current = sync;
