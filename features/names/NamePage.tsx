@@ -108,7 +108,6 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
   const [restartRequested, setRestartRequested] = useState(false);
   const [tipsDismissed, setTipsDismissed] = useState(false);
   const [immersive, setImmersive] = useImmersive();
-  const tap = useRef<{ x: number; y: number } | null>(null);
   const main = useRef<HTMLElement>(null);
   const autoPlayButton = useRef<HTMLButtonElement>(null);
   const restoreFocus = useRef(false);
@@ -275,26 +274,9 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
       aria-busy={pending || undefined}
       data-animation={animation}
       data-immersive={immersive || undefined}
-      onPointerDownCapture={(event) => {
-        const blocked = !event.isPrimary || event.button !== 0 || document.querySelector(":popover-open, dialog[open]")
-          || event.currentTarget.querySelector("[data-swiping]")
-          || (event.target instanceof Element && event.target.closest("a, button, details, [role=group]"));
-        tap.current = blocked ? null : { x: event.clientX, y: event.clientY };
-      }}
-      onPointerMoveCapture={(event) => {
-        const start = tap.current;
-        if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) tap.current = null;
-      }}
-      onPointerCancelCapture={() => { tap.current = null; }}
-      onClick={(event) => {
-        const start = tap.current;
-        tap.current = null;
-        if (!start || !event.detail || !window.getSelection()?.isCollapsed) return;
-        if (Math.hypot(event.clientX - start.x, event.clientY - start.y) <= 10) setImmersive(!immersive);
-      }}
     >
       {immersive && (
-        <button type="button" className={styles.restore} aria-keyshortcuts="Escape"
+        <button type="button" autoFocus className={styles.restore} aria-keyshortcuts="Escape"
           onClick={() => setImmersive(false)}>Show controls</button>
       )}
       <NameNavigation

@@ -31,14 +31,20 @@ export function SiteHeader() {
   const links = useRef<HTMLDivElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const settingsButton = useRef<HTMLButtonElement>(null);
+  const immersiveButton = useRef<HTMLButtonElement>(null);
   const saveFailed = useProgressSaveFailed();
   const segments = useSelectedLayoutSegments();
   const activeSegment = segments[0];
   const reader = !segments.length || (activeSegment === "names" && segments.length === 2 && !!getNameBySlug(segments[1]));
   const [immersive, setImmersive] = useImmersive();
+  const wasImmersive = useRef(false);
   useLayoutEffect(() => {
     if (!reader) setImmersive(false);
-  }, [reader, setImmersive]);
+    else if (wasImmersive.current && !immersive) {
+      (compact ? menuButton : immersiveButton).current?.focus({ preventScroll: true });
+    }
+    wasImmersive.current = immersive;
+  }, [reader, immersive, compact, setImmersive]);
   const autoPlayFocused = useAutoPlayFocus();
   const hidden = reader && (autoPlayFocused || immersive);
   const animation = useMotionPreference();
@@ -121,10 +127,11 @@ export function SiteHeader() {
             </button>
             {reader && (
               <button
+                ref={immersiveButton}
                 type="button"
                 className={`${styles.item} ${styles.immersive}`}
                 aria-label="Immersive mode"
-                title="Immersive mode · Tap the page or press Escape to return"
+                title="Immersive mode · Use Show controls or press Escape to return"
                 onClick={() => {
                   closeMenu();
                   setImmersive(true);
