@@ -7,7 +7,7 @@ import { changeTheme } from "@/features/appearance/changeTheme";
 import { useSelectedLayoutSegments } from "next/navigation";
 import { getNameBySlug } from "@/data/names/catalog";
 import { SettingsDialog } from "@/features/settings/SettingsDialog";
-import { useAutoPlayFocus, useImmersive, usePreferences, usePreferencesHydrated, useMotionPreference } from "@/stores/StoreProvider";
+import { useAutoPlayFocus, useImmersive, usePreferences, usePreferencesHydrated, useMotionPreference, useProgressSaveFailed } from "@/stores/StoreProvider";
 import popup from "@/features/settings/Popup.module.css";
 import styles from "./SiteHeader.module.css";
 
@@ -31,6 +31,7 @@ export function SiteHeader() {
   const links = useRef<HTMLDivElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const settingsButton = useRef<HTMLButtonElement>(null);
+  const saveFailed = useProgressSaveFailed();
   const segments = useSelectedLayoutSegments();
   const activeSegment = segments[0];
   const reader = !segments.length || (activeSegment === "names" && segments.length === 2 && !!getNameBySlug(segments[1]));
@@ -156,6 +157,7 @@ export function SiteHeader() {
         </nav>
         <SettingsDialog trigger={compact ? menuButton : settingsButton} menu={compact ? menu : undefined} />
       </header>
+      {saveFailed && <p role="status" className="text-center text-sm">This browser couldn’t save your progress. Changes will last only for this visit.</p>}
     </>
   );
 }

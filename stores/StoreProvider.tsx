@@ -127,3 +127,7 @@ export function useProgressHydrated(): boolean {
   const { persist } = useStores().progress;
   return useSyncExternalStore(persist.onFinishHydration, persist.hasHydrated, () => false);
 }
+
+export function useProgressSaveFailed() {
+  return useStore(useStores().progress.saveFailed);
+}
