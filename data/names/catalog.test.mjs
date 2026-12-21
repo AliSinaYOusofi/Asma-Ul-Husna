@@ -42,28 +42,28 @@ test("Arabic text matches the preserved artwork with the sourced At-Tawwab corre
   }
 });
 
-test("transliterations match the supplied list in reading order", () => {
+test("transliterations follow the catalog spelling conventions in reading order", () => {
   const expected = [
     "Ar-Raḥmān", "Ar-Raḥīm", "Al-Malik", "Al-Quddūs", "As-Salām",
-    "Al-Mu’min", "Al-Muhaymin", "Al-‘Azīz", "Al-Jabbār", "Al-Mutakabbir",
+    "Al-Muʾmin", "Al-Muhaymin", "Al-ʿAzīz", "Al-Jabbār", "Al-Mutakabbir",
     "Al-Khāliq", "Al-Bāriʾ", "Al-Muṣawwir", "Al-Ghaffār", "Al-Qahhār",
     "Al-Wahhāb", "Ar-Razzāq", "Al-Fattāḥ", "Al-ʿAlīm", "Al-Qābiḍ",
-    "Al-Bāsiṭ", "Al-Khāfiḍ", "Ar-Rāfiʿ", "Al-Muʿizz", "Al-Mudhil",
-    "As-Samīʿ", "Al-Baṣīr", "Al-Ḥakam", "Al-‘Adl", "Al-Laṭīf",
+    "Al-Bāsiṭ", "Al-Khāfiḍ", "Ar-Rāfiʿ", "Al-Muʿizz", "Al-Mudhill",
+    "As-Samīʿ", "Al-Baṣīr", "Al-Ḥakam", "Al-ʿAdl", "Al-Laṭīf",
     "Al-Khabīr", "Al-Ḥalīm", "Al-ʿAẓīm", "Al-Ghafūr", "Ash-Shakūr",
     "Al-ʿAliyy", "Al-Kabīr", "Al-Ḥafīẓ", "Al-Muqīt", "Al-Ḥasīb",
     "Al-Jalīl", "Al-Karīm", "Ar-Raqīb", "Al-Mujīb", "Al-Wāsiʿ",
-    "Al-Ḥakīm", "Al-Wadūd", "Al-Majīd", "Al-Bāʿith", "As-Shahīd",
+    "Al-Ḥakīm", "Al-Wadūd", "Al-Majīd", "Al-Bāʿith", "Ash-Shahīd",
     "Al-Ḥaqq", "Al-Wakīl", "Al-Qawiyy", "Al-Matīn", "Al-Waliyy",
     "Al-Ḥamīd", "Al-Muḥṣī", "Al-Mubdiʾ", "Al-Muʿīd", "Al-Muḥyī",
     "Al-Mumīt", "Al-Ḥayy", "Al-Qayyūm", "Al-Wājid", "Al-Mājid",
     "Al-Wāḥid", "Al-Aḥad", "Aṣ-Ṣamad", "Al-Qādir", "Al-Muqtadir",
     "Al-Muqaddim", "Al-Muʾakhkhir", "Al-Awwal", "Al-Ākhir", "Aẓ-Ẓāhir",
     "Al-Bāṭin", "Al-Wālī", "Al-Mutaʿālī", "Al-Barr", "At-Tawwāb",
-    "Al-Muntaqim", "Al-ʿAfūw", "Ar-Raʾūf", "Mālik al-Mulk", "Dhū al-Jalāli wa’l-Ikrām",
+    "Al-Muntaqim", "Al-ʿAfuww", "Ar-Raʾūf", "Mālik al-Mulk", "Dhū al-Jalāl wa-l-Ikrām",
     "Al-Muqsiṭ", "Al-Jāmiʿ", "Al-Ghaniyy", "Al-Mughnī", "Al-Māniʿ",
     "Aḍ-Ḍārr", "An-Nāfiʿ", "An-Nūr", "Al-Hādī", "Al-Badīʿ",
-    "Al-Bāqī", "Al-Wāriṯ", "Ar-Rashīd", "Aṣ-Ṣabūr",
+    "Al-Bāqī", "Al-Wārith", "Ar-Rashīd", "Aṣ-Ṣabūr",
   ];
   assert.deepEqual(names.map(({ transliteration }) => transliteration), expected);
 });
