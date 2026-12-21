@@ -2,7 +2,7 @@
 
 import { PageLink, PageMain } from "@/features/navigation/PageTransition";
 import { useParams, useRouter } from "next/navigation";
-import { Pause, Play, X } from "lucide-react";
+import { GalleryHorizontal, Pause, Play, X } from "lucide-react";
 import { useCallback, useLayoutEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { getNameById, getNameBySlug, getNameTranslation, names, type NameRecord } from "@/data/names/catalog";
 import { PronunciationPlayer } from "@/features/audio/PronunciationPlayer";
@@ -329,23 +329,27 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
           <div className={actions.bar} role="group" aria-label={playing ? "Auto Play controls" : "Name controls"}>
             <div className={actions.side} inert={playing}>
               <AutoPlaySettingsDialog />
-              {pronunciation ? (
-                <PronunciationPlayer key={slug} recording={pronunciation} name={transliteration} suspended={playing} iconOnly />
-              ) : <span />}
             </div>
             <button
               ref={autoPlayButton}
-              className={`${actions.control} ${actions.primary}`}
+              className={`${actions.control} ${actions.autoPlay}`}
               type="button"
               aria-label={playLabel}
+              data-label={playLabel}
               data-tooltip={playLabel}
               aria-busy={(pending || routing) && restartRequested || undefined}
               disabled={!preferencesHydrated}
               onClick={playing ? () => setManualPause(!paused) : start}
             >
-              <Play aria-hidden="true" fill="currentColor" data-hidden={playing && !paused} />
+              {playing ? <Play aria-hidden="true" fill="currentColor" data-hidden={!paused} />
+                : <GalleryHorizontal aria-hidden="true" data-hidden={false} />}
               <Pause aria-hidden="true" fill="currentColor" data-hidden={!playing || paused} />
             </button>
+            <div className={actions.side} inert={playing}>
+              {pronunciation && (
+                <PronunciationPlayer key={slug} recording={pronunciation} name={transliteration} suspended={playing} iconOnly />
+              )}
+            </div>
             <button className={`${actions.control} ${actions.exit}`} inert={!playing} type="button"
               onClick={() => stop(paused)} aria-label="Exit" aria-keyshortcuts="Escape" data-tooltip="Exit Auto Play">
               <X aria-hidden="true" /> Exit
