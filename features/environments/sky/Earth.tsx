@@ -25,12 +25,12 @@ function frameStill(canvas: HTMLCanvasElement) {
   return () => { navigation.disconnect(); resize.disconnect(); };
 }
 
-export function Earth() {
+export function Earth({ incoming }: { incoming: boolean }) {
   const surface = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = surface.current;
-    if (!canvas) return;
+    if (!canvas || incoming) return;
     const controller = new AbortController();
     let stopFraming: (() => void) | undefined;
     const fallback = () => {
@@ -52,7 +52,7 @@ export function Earth() {
     observer.observe(canvas);
     document.addEventListener("visibilitychange", start, { signal: controller.signal });
     return () => { observer.disconnect(); controller.abort(); stopFraming?.(); };
-  }, []);
+  }, [incoming]);
 
   return (
     <div className={styles.sky} data-scene="earth">
