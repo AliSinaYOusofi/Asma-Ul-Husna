@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 const siteName = "Asma ul Husna";
-export const siteDescription = "Explore the 99 Names of Allah with Arabic calligraphy, pronunciation, and sourced meanings.";
+export const siteDescription = "Explore the 99 Names of Allah with Arabic calligraphy, pronunciation, and English meanings.";
 
 function getSiteOrigin(): string | undefined {
   const configuredUrl = process.env.SITE_URL;

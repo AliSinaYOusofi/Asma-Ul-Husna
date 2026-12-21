@@ -470,6 +470,15 @@ a.position:hover .counter {
   text-shadow: 0 1px 4px color-mix(in srgb, #fff5deaa, #071935aa var(--sky-horizon));
 }
 
+.meaning a {
+  display: block;
+  inline-size: fit-content;
+  margin: 0.25rem auto 0;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 @media (min-width: 40rem) and (max-aspect-ratio: 4/5) {
   .nameIdentity { --name-art-width: 60vw; }
 }

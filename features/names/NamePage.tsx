@@ -65,7 +65,16 @@ function NameContent({ name, preview = false, homeEntrance }: {
       <PreferredNameArt name={name} homeEntrance={homeEntrance} />
       {preview ? <span className={styles.title}>{name.transliteration}</span>
         : <h1 className={styles.title} tabIndex={-1}>{name.transliteration}</h1>}
-      {meaning && <p className={styles.meaning} data-name-meaning={preview ? undefined : ""}>{meaning.text}</p>}
+      {meaning && (
+        <p className={styles.meaning} data-name-meaning={preview ? undefined : ""}>
+          {meaning.text}
+          {name.quranReferences.map(({ surah, ayah, wording, sourceUrl }) => (
+            <a key={sourceUrl} href={sourceUrl}>
+              Qur’an {surah}:{ayah}{wording === "related-form" && " (related form)"}
+            </a>
+          ))}
+        </p>
+      )}
     </>
   );
 }
@@ -106,7 +115,7 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
   const pendingArrival = useRef<typeof focusArrival>(null);
   const name = names[index];
   const { id, slug, arabic, transliteration, pronunciation } = name;
-  const meaning = getNameTranslation(name, "en")?.meaning;
+  const { meaning, explanation } = getNameTranslation(name, "en") ?? {};
   const previous = names[index - 1];
   const next = names[index + 1];
 
@@ -365,8 +374,15 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
             </div>
           </div>
         </div>
-        {/* <details key={slug} inert={playing} className={actions.attribution} data-home-entrance="credits">
-          <summary>Media credits</summary>
+        <details key={slug} inert={playing} className={actions.attribution} data-home-entrance="credits">
+          <summary>Sources and media credits</summary>
+          {explanation && <p>{explanation.text}</p>}
+          <p>
+            <a href="https://sunnah.com/bukhari:7392">Sahih al-Bukhari 7392</a> mentions 99 Names without listing them.
+            Darussalam grades the report listing Names in <a href="https://sunnah.com/tirmidhi:3507">Jamiʿ at-Tirmidhi 3507</a> as weak.
+            Lists vary, and Allah’s Names are <a href="https://islamqa.info/en/answers/41003">not limited to 99</a>.
+            The English meanings are brief study aids.
+          </p>
           {pronunciation && (
             <p>
               Recording <a href={pronunciation.sourceUrl}>credited to {pronunciation.credit}</a>
@@ -384,7 +400,12 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
             {" by Matúš Motlo · "}<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
             {" · Resized, cropped and color adjusted"}
           </p>
-        </details> */}
+          <p>
+            Star data adapted from <a href="https://github.com/astronexus/HYG-Database/tree/main/hyg/CURRENT">HYG v4.1</a>
+            {" by David Nash (Astronexus) · "}<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+            {" · "}<a href="/assets/environments/milky-way/stars.txt">Changes</a>
+          </p>
+        </details>
       </footer>
     </PageMain>
   );

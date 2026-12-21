@@ -446,6 +446,7 @@
 
 .attribution {
   margin-block-start: 0.55rem;
+  color: color-mix(in srgb, #28394c, #fff5de var(--theme-ink));
   font-size: 0.75rem;
   line-height: 1.5;
   text-align: center;
