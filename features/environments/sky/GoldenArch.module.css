@@ -102,11 +102,9 @@
   :global(html:not([data-initial-animation="reduced"]) [data-opening]:is([data-preferences-ready="false"], [data-animation="system"])) .arch {
     .outer, .inner {
       stroke-dasharray: 1;
-      animation: trace 1450ms cubic-bezier(.2,.52,.36,1) backwards;
+      animation: trace 700ms cubic-bezier(.2,.52,.36,1) backwards;
     }
-    .inner { animation-delay: 110ms; }
-    .inlay { animation: illuminate 830ms ease-out 470ms backwards; }
-    .chain, .pendant { animation: illuminate 800ms ease-out 190ms backwards; }
+    .inlay, .chain, .pendant { animation: illuminate 300ms ease-out; }
   }
 }
 

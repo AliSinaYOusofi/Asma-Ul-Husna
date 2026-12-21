@@ -132,7 +132,6 @@
 @media (hover: hover) {
   .card:has(> .entry:hover) {
     border-color: color-mix(in srgb, var(--gold) 65%, var(--rule));
-    box-shadow: 0 7px 18px rgb(24 29 18 / 10%);
   }
 }
 
@@ -146,15 +145,10 @@
     &:has(> .entry:focus-visible) { translate: 0 -2px; }
     .entry:focus-visible .arrow { translate: .3rem 0; }
 
-    @media (hover: hover) {
-      &:has(> .entry:hover) { translate: 0 -3px; }
-      .entry:hover .arrow { translate: .3rem 0; }
-    }
-
     &:has(> .entry:active) {
       --lift: 95ms ease-out;
       translate: 0;
-      scale: .982;
+      scale: .97;
       box-shadow: 0 2px 5px rgb(24 29 18 / 8%);
     }
 

@@ -184,31 +184,19 @@
   /* Keep the timing on the identity so the artwork and both lines share a clock. */
   :is(:global(html:not([data-initial-animation="reduced"])), :global([data-preferences-ready="true"]))
     .namePage[data-animation="system"] .nameIdentity[data-ink] {
-    --ink-duration: 1150ms;
-    --ink-delay: 80ms;
-    --gold-duration: 980ms;
-    --title-delay: 760ms;
-    --line-duration: 550ms;
-    --meaning-delay: 945ms;
+    --ink-duration: 300ms;
+    --ink-delay: 0ms;
+    --gold-duration: 0ms;
+    --title-delay: 0ms;
+    --line-duration: 300ms;
+    --meaning-delay: 0ms;
 
     &[data-ink="step"] {
       --ink-duration: 720ms;
-      --ink-delay: 0ms;
       --gold-duration: 720ms;
       --title-delay: 375ms;
       --line-duration: 440ms;
       --meaning-delay: 525ms;
-    }
-
-    /* Manual steps overlap the outgoing snapshot, so the text is readable
-       while the new ink is still settling. */
-    &:is(.swipeRegion[data-direction] *) {
-      --ink-duration: 540ms;
-      --ink-delay: -90ms;
-      --gold-duration: 620ms;
-      --title-delay: 125ms;
-      --line-duration: 330ms;
-      --meaning-delay: 195ms;
     }
 
     .title,
@@ -296,7 +284,6 @@ a.stepLink:focus-visible {
 @media (hover: hover) {
   a.stepLink:hover {
     background-color: color-mix(in srgb, #fff7dd, #293f60 var(--step-shade));
-    box-shadow: inset 0 2px 3px #fff9e947, 0 6px 18px #17203930, 0 0 16px #ffd17529;
   }
 }
 
@@ -329,10 +316,6 @@ a.stepLink:active {
   }
 
   @media (hover: hover) {
-    .swipeRegion[data-animation="system"] a.stepLink:hover {
-      transform: translateY(-2px);
-    }
-
     .swipeRegion[data-animation="system"] a.stepLink:hover::before {
       rotate: 45deg;
     }
@@ -343,7 +326,7 @@ a.stepLink:active {
   }
 
   .swipeRegion[data-animation="system"] a.stepLink:active {
-    transform: scale(0.94);
+    transform: scale(0.97);
     transition-duration: 90ms;
   }
 }

@@ -63,10 +63,7 @@
   [data-animation="system"] .nameActions.subtle .action {
     transition: background-color var(--hover-color-time, 180ms) ease, border-color var(--hover-color-time, 180ms) ease,
       transform 200ms cubic-bezier(.2,.8,.25,1);
-    @media (hover: hover) {
-      &:hover:enabled { transform: translateY(-1px); }
-    }
-    &:active:enabled { transform: scale(.95); transition-duration: 85ms; }
+    &:active:enabled { transform: scale(.97); transition-duration: 85ms; }
     svg {
       transition: color var(--hover-color-time, 180ms) ease, fill var(--hover-color-time, 180ms) ease,
         scale 250ms cubic-bezier(.2,.8,.25,1.6);
@@ -396,10 +393,7 @@
     /* Stagger visibility without a delay that could stall a reversal. */
     .exit, &[data-playing="false"] .side .control { --fold-fade: cubic-bezier(.53,0,.32,1); }
     .side .control, &[data-playing="false"] .exit { --fold-fade: cubic-bezier(.1,.85,.16,1); }
-    @media (hover: hover) {
-      .control:hover:enabled { transform: translateY(-2px); }
-    }
-    .control:active:enabled { transform: scale(0.93); --press-time: 80ms; }
+    .control:active:enabled { transform: scale(0.97); --press-time: 80ms; }
     [data-playback="playing"] .waveform i {
       animation-name: sound;
       animation-duration: 510ms;
