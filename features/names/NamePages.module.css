@@ -534,7 +534,7 @@ a.position:hover .counter {
 
 @media (max-height: 27rem) and (min-aspect-ratio: 1/1) {
   .hero {
-    --mobile-art-height: clamp(3.5rem, 55svh - 8rem, 6.25rem);
+    --mobile-art-height: clamp(3.5rem, 55svh - 8rem - env(safe-area-inset-bottom), 6.25rem);
     padding-block-start: 0;
   }
 
@@ -546,9 +546,7 @@ a.position:hover .counter {
     min-block-size: 1.5rem;
     margin-block-end: 0;
   }
-}
 
-@media (max-height: 22rem) and (min-aspect-ratio: 1/1) {
   .nameIdentity { grid-template-rows: auto auto minmax(3.0625rem, auto); }
   .nameFooter { padding-block-start: 0.25rem; }
   .nameFooter > details { margin-block-start: 0.25rem; }

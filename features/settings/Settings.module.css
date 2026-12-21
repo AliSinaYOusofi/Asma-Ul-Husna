@@ -256,6 +256,10 @@
   background: var(--field-background);
 }
 
+@media (pointer: coarse) {
+  .select select, .durationInput { font-size: 1rem; }
+}
+
 .selection {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

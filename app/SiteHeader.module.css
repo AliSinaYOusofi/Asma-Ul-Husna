@@ -273,13 +273,13 @@
     --popup-close: 225ms;
     --gold: color-mix(in srgb, #88581c, #f0cd8f var(--theme-ink));
     position: fixed;
-    inset: 3.5rem max(0.875rem, 4vw) auto auto;
+    inset: calc(3.5rem + env(safe-area-inset-top)) max(0.875rem, 4vw, env(safe-area-inset-right)) auto auto;
     display: none;
     grid-template-columns: minmax(0, 1fr);
     margin: 0;
     padding: 0.5rem;
     inline-size: min(15rem, 92vw);
-    max-block-size: calc(100dvh - 4.5rem);
+    max-block-size: calc(100dvh - 4.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     overflow-y: auto;
     overscroll-behavior: contain;
     color: color-mix(in srgb, #0b3045, #fff4de var(--theme-ink));
