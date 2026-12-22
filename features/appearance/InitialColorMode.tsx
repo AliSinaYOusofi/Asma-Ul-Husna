@@ -1,5 +1,8 @@
 import { progressStorage } from "@/stores/progress";
 import { preferenceStorage } from "@/stores/preferences";
+import { defaultEnvironment, environmentOptions } from "@/features/environments/options";
+
+const savedScenes = Object.keys(environmentOptions).filter((id) => id !== defaultEnvironment);
 
 // Only explicit saved choices need pre-paint overrides. CSS handles System.
 const initialize = `
@@ -16,6 +19,11 @@ try {
   if (Number.isSafeInteger(version) && version >= 0 && version <= ${preferenceStorage.version}) {
     if (mode === "light" || mode === "dark") {
       document.documentElement.dataset.initialColorMode = mode;
+    }
+    // The server always renders the default scene. Hold back a different
+    // saved scene until the store is ready instead of flashing the wrong one.
+    if (${JSON.stringify(savedScenes)}.includes(saved?.state?.environment)) {
+      document.documentElement.dataset.initialEnvironment = saved.state.environment;
     }
     if (saved?.state?.animation === "reduced") {
       document.documentElement.dataset.initialAnimation = "reduced";

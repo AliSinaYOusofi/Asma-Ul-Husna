@@ -3,7 +3,7 @@
 import { PageLink } from "@/features/navigation/PageTransition";
 import { LoadingReveal } from "@/features/navigation/LoadingReveal";
 import { ResultSwitch } from "@/features/navigation/ResultSwitch";
-import { ArrowRight, Bookmark } from "lucide-react";
+import { Bookmark } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 import { NameCard, nameCards } from "@/features/names/NameCard";
 import { progressSelectors } from "@/stores/progress";
@@ -48,7 +48,7 @@ export function BookmarkList() {
             <h2 id="bookmarks-empty">No bookmarks yet</h2>
             <p>Bookmark a name to keep it here for later.</p>
             <PageLink ref={browse} className={styles.browse} href="/names">
-              Browse the 99 Names <ArrowRight size={16} aria-hidden="true" />
+              Browse the 99 Names
             </PageLink>
           </section>
         }>

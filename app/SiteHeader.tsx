@@ -1,7 +1,7 @@
 "use client";
 
 import { BookOpen, Bookmark, LayoutGrid, Maximize, Menu, Moon, SlidersHorizontal, Sun, X } from "lucide-react";
-import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { PageLink } from "@/features/navigation/PageTransition";
 import { changeTheme } from "@/features/appearance/changeTheme";
 import { useSelectedLayoutSegments } from "next/navigation";
@@ -45,6 +45,16 @@ export function SiteHeader() {
     }
     wasImmersive.current = immersive;
   }, [reader, immersive, compact, setImmersive]);
+  // Immersive mode also fills the screen; leaving fullscreen (Escape) leaves it too.
+  useEffect(() => {
+    if (!immersive) {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      return;
+    }
+    const leave = () => { if (!document.fullscreenElement) setImmersive(false); };
+    document.addEventListener("fullscreenchange", leave);
+    return () => document.removeEventListener("fullscreenchange", leave);
+  }, [immersive, setImmersive]);
   const autoPlayFocused = useAutoPlayFocus();
   const hidden = reader && (autoPlayFocused || immersive);
   const animation = useMotionPreference();
@@ -135,6 +145,7 @@ export function SiteHeader() {
                 onClick={() => {
                   closeMenu();
                   setImmersive(true);
+                  document.documentElement.requestFullscreen?.().catch(() => {});
                 }}
               >
                 <Maximize size={17} aria-hidden="true" />
