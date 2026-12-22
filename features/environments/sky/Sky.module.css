@@ -102,6 +102,17 @@
 .earthCanvas { width: 100%; height: 100%; display: block; opacity: 0; }
 .earthCanvas[data-ready] { opacity: 1; }
 
+/* Keep the same quiet sky over the live globe and the still fallback. */
+.earthSky {
+  height: clamp(65dvh, 54dvh + 18vw, 84dvh);
+  background:
+    radial-gradient(ellipse 42% 50% at 50% 48%, #061027e6, transparent),
+    radial-gradient(ellipse 68% 28% at 50% 94%, #357bc05c, transparent),
+    linear-gradient(#07132d88, #10284a99),
+    url(/assets/environments/sky/stars.svg) center top / max(100%, 130svh) auto no-repeat;
+  mask-image: linear-gradient(black 72%, transparent);
+}
+
 .sky[data-scene="earth"]::before {
   content: "";
   position: absolute;

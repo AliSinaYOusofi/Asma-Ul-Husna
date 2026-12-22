@@ -1,7 +1,6 @@
 "use client";
 
-import Image from "next/image";
-import { type CSSProperties, memo, useEffect, useRef, useState } from "react";
+import { type CSSProperties, memo, useEffect, useRef } from "react";
 import type { EnvironmentId } from "../options";
 import type { EnvironmentBackgroundProps } from "../registry";
 import { Earth } from "./Earth";
@@ -90,6 +89,10 @@ function Ocean() {
   );
 }
 
+/* Milky Way is paused for performance. Keep its images and WebGL import out of the client bundle.
+import Image from "next/image";
+import { useState } from "react";
+
 function MilkyWay({ incoming }: { incoming: boolean }) {
   const surface = useRef<HTMLCanvasElement>(null);
   const ridge = useRef<HTMLDivElement>(null);
@@ -137,9 +140,11 @@ function MilkyWay({ incoming }: { incoming: boolean }) {
   );
 }
 
+*/
+
 const Scene = memo(function Scene({ scene, incoming = false }: { scene: EnvironmentId; incoming?: boolean }) {
   if (scene === "earth") return <Earth incoming={incoming} />;
-  if (scene === "milky-way") return <MilkyWay incoming={incoming} />;
+  // if (scene === "milky-way") return <MilkyWay incoming={incoming} />;
 
   const alpine = scene === "sky" || scene === "valley";
   return (

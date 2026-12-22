@@ -3,7 +3,8 @@ export const environmentOptions = {
   desert: { id: "desert", label: "Sunset dunes" },
   ocean: { id: "ocean", label: "Moonlit ocean" },
   valley: { id: "valley", label: "Misty valley" },
-  "milky-way": { id: "milky-way", label: "Milky Way" },
+  // Temporarily disabled for performance. Saved selections fall back to Sky.
+  // "milky-way": { id: "milky-way", label: "Milky Way" },
   earth: { id: "earth", label: "Earth" },
 } as const;
 

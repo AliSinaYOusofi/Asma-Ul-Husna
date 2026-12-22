@@ -57,6 +57,7 @@ export function Earth({ incoming }: { incoming: boolean }) {
   return (
     <div className={styles.sky} data-scene="earth">
       <canvas ref={surface} className={styles.earthCanvas} />
+      <div className={styles.earthSky} />
     </div>
   );
 }

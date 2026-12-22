@@ -180,7 +180,6 @@
 }
 
 .credit > span { overflow: hidden; }
-.credit[inert] { display: none; }
 
 .credit a {
   text-decoration: underline;

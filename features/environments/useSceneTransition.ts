@@ -15,13 +15,14 @@ function subscribeMotion(change: () => void) {
 export function scenePalette(id: EnvironmentId) {
   const { appearances } = environments[id];
   return {
-    "--space-amount": id === "milky-way" || id === "earth" ? "1" : "0",
+    "--space-amount": id === "earth" ? "1" : "0",
     "--full-moon": id === "ocean" ? "1" : "0",
     "--environment-light-foreground": appearances.light.foreground,
     "--environment-dark-foreground": appearances.dark.foreground,
   };
 }
 
+/* Milky Way preview loading is disabled with the renderer.
 // Wait briefly for the preview and ridge, independently of the large GPU texture.
 function prepareMilkyWay(root: HTMLElement) {
   const preview = root.querySelector<HTMLImageElement>('[data-scene="milky-way"] img');
@@ -32,6 +33,7 @@ function prepareMilkyWay(root: HTMLElement) {
     new Promise(resolve => setTimeout(resolve, 350)),
   ]);
 }
+*/
 
 type ScenePair = { base: EnvironmentId; incoming: EnvironmentId | null; animate: boolean };
 
@@ -59,7 +61,10 @@ export function useSceneTransition(root: RefObject<HTMLDivElement | null>, selec
       { ...scenePalette(incoming), "--scene-mix": "1" },
     ], { duration, easing: "cubic-bezier(.45, 0, .25, 1)", fill: "both" });
     fade.pause();
-    transition.current = { fade, ready: incoming === "milky-way" ? prepareMilkyWay(node) : undefined };
+    transition.current = {
+      fade,
+      // ready: incoming === "milky-way" ? prepareMilkyWay(node) : undefined,
+    };
     return () => {
       fade.cancel();
       transition.current = null;

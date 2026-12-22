@@ -115,7 +115,7 @@ export function EnvironmentLayout({ children }: { children: ReactNode }) {
 
   const { base, incoming } = useSceneTransition(container, environment, hydrated && animation === "system" && !usesPaperLayout);
   const { Background } = environments[base];
-  const credit = [incoming, base].find(scene => scene === "earth" || scene === "milky-way");
+  const showEarthCredit = incoming === "earth" || base === "earth";
 
   return (
     <div
@@ -140,14 +140,12 @@ export function EnvironmentLayout({ children }: { children: ReactNode }) {
       )}
       <div className={styles.content}>
         {children}
-        {!usesPaperLayout && (
-          <small className={styles.credit} inert={!credit}>
+        {!usesPaperLayout && showEarthCredit && (
+          <small className={styles.credit}>
             <span>
-              {credit === "earth"
-                ? <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>
-                : <a href="https://www.eso.org/public/images/eso0932a/">ESO/S. Brunier</a>}
+              <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>
               {" · "}<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
-              {" · "}{credit === "earth" ? <a href="/assets/environments/earth/credits.txt">Adapted</a> : "Cropped and tinted"}
+              {" · "}<a href="/assets/environments/earth/credits.txt">Adapted</a>
             </span>
           </small>
         )}
