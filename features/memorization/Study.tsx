@@ -13,7 +13,7 @@ import { useProgress, useProgressHydrated } from "@/stores/StoreProvider";
 import { DailyGoal } from "./DailyGoal";
 import { Flashcard, type StudyName } from "./Flashcard";
 import { MemorizedButton } from "./MemorizedButton";
-import { buildReviewSchedule, countReviewedToday, readyToReview, type RecallMode } from "./review-schedule";
+import { buildReviewSchedule, countReviewedToday, localMidnight, readyToReview, type RecallMode } from "./review-schedule";
 import styles from "./Study.module.css";
 
 const dateTime = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
@@ -48,6 +48,7 @@ export function Study({ names }: { names: readonly StudyName[] }) {
 
 function StudyWorkspace({ names }: { names: readonly StudyName[] }) {
   const history = useProgress(progressSelectors.reviewHistory);
+  const dailyGoal = useProgress(progressSelectors.dailyGoal);
   const recordReview = useProgress((state) => state.recordReview);
   const [now, setNow] = useState(Date.now);
   const [mode, setMode] = useState<RecallMode>("meaning");
@@ -59,8 +60,10 @@ function StudyWorkspace({ names }: { names: readonly StudyName[] }) {
   const namesById = useMemo(() => new Map(names.map((name) => [name.id, name])), [names]);
   const nameIds = useMemo(() => names.filter(({ meaning }) => meaning).map(({ id }) => id), [names]);
   const schedule = useMemo(() => buildReviewSchedule(history, mode), [history, mode]);
-  const ready = readyToReview(nameIds, schedule, now);
-  const nextDue = Math.min(...nameIds.map((id) => schedule.get(id)?.dueAt ?? Infinity));
+  const ready = readyToReview(nameIds, schedule, now, dailyGoal);
+  const dueCount = ready.filter(id => schedule.has(id)).length;
+  const tomorrow = localMidnight(now, 1);
+  const nextDue = Math.min(...nameIds.map((id) => schedule.get(id)?.dueAt ?? tomorrow));
   const card = session && !session.ended ? namesById.get(session.ids[session.index]) : undefined;
   const skipped = session ? session.index - session.reviewed : 0;
   const skippedMessage = skipped > 0
@@ -115,7 +118,7 @@ function StudyWorkspace({ names }: { names: readonly StudyName[] }) {
 
   function startSession() {
     const startedAt = Date.now();
-    const ids = readyToReview(nameIds, schedule, startedAt);
+    const ids = readyToReview(nameIds, schedule, startedAt, dailyGoal);
     setNow(startedAt);
     if (ids.length) {
       returnToReview.current = true;
@@ -170,10 +173,11 @@ function StudyWorkspace({ names }: { names: readonly StudyName[] }) {
         </fieldset>
         <p id="practice-mode-help" className={styles.modeHelp}>Each mode has its own review schedule.</p>
         <ResultSwitch empty={!ready.length} fallback={
-          <p role="status">{nameIds.length ? "You’re caught up in this mode." : "No names with meanings are available to review."}{" "}
+          <p role="status">{!nameIds.length ? "No names with meanings are available to review."
+            : nextDue < tomorrow ? "You’re caught up for now." : "Done for today in this mode."}{" "}
             {Number.isFinite(nextDue) && <>Next review <time dateTime={new Date(nextDue).toISOString()}>{dateTime.format(nextDue)}</time>.</>}</p>
         }>
-          <p className={styles.ready}><strong>{ready.length}</strong> {ready.length === 1 ? "name" : "names"} ready to review</p>
+          <p className={styles.ready}><strong>{dueCount}</strong> due <strong>{ready.length - dueCount}</strong> new</p>
           <button type="button" className={styles.primary} onClick={startSession}>
             Start review <ArrowRight size={16} aria-hidden="true" />
           </button>

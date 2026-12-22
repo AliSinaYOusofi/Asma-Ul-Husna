@@ -2,7 +2,7 @@
 
 import { PageLink, PageMain } from "@/features/navigation/PageTransition";
 import { useParams, useRouter } from "next/navigation";
-import { Pause, Play, X } from "lucide-react";
+import { GalleryHorizontal, Pause, Play, X } from "lucide-react";
 import { useCallback, useLayoutEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { getNameById, getNameBySlug, getNameTranslation, names, type NameRecord } from "@/data/names/catalog";
 import { PronunciationPlayer } from "@/features/audio/PronunciationPlayer";
@@ -65,7 +65,16 @@ function NameContent({ name, preview = false, homeEntrance }: {
       <PreferredNameArt name={name} homeEntrance={homeEntrance} />
       {preview ? <span className={styles.title}>{name.transliteration}</span>
         : <h1 className={styles.title} tabIndex={-1}>{name.transliteration}</h1>}
-      {meaning && <p className={styles.meaning} data-name-meaning={preview ? undefined : ""}>{meaning.text}</p>}
+      {meaning && (
+        <p className={styles.meaning} data-name-meaning={preview ? undefined : ""}>
+          {meaning.text}
+          {name.quranReferences.map(({ surah, ayah, wording, sourceUrl }) => (
+            <a key={sourceUrl} href={sourceUrl}>
+              Qur’an {surah}:{ayah}{wording === "related-form" && " (related form)"}
+            </a>
+          ))}
+        </p>
+      )}
     </>
   );
 }
@@ -99,14 +108,13 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
   const [restartRequested, setRestartRequested] = useState(false);
   const [tipsDismissed, setTipsDismissed] = useState(false);
   const [immersive, setImmersive] = useImmersive();
-  const tap = useRef<{ x: number; y: number } | null>(null);
   const main = useRef<HTMLElement>(null);
   const autoPlayButton = useRef<HTMLButtonElement>(null);
   const restoreFocus = useRef(false);
   const pendingArrival = useRef<typeof focusArrival>(null);
   const name = names[index];
   const { id, slug, arabic, transliteration, pronunciation } = name;
-  const meaning = getNameTranslation(name, "en")?.meaning;
+  const { meaning, explanation } = getNameTranslation(name, "en") ?? {};
   const previous = names[index - 1];
   const next = names[index + 1];
 
@@ -266,26 +274,9 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
       aria-busy={pending || undefined}
       data-animation={animation}
       data-immersive={immersive || undefined}
-      onPointerDownCapture={(event) => {
-        const blocked = !event.isPrimary || event.button !== 0 || document.querySelector(":popover-open, dialog[open]")
-          || event.currentTarget.querySelector("[data-swiping]")
-          || (event.target instanceof Element && event.target.closest("a, button, details, [role=group]"));
-        tap.current = blocked ? null : { x: event.clientX, y: event.clientY };
-      }}
-      onPointerMoveCapture={(event) => {
-        const start = tap.current;
-        if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) tap.current = null;
-      }}
-      onPointerCancelCapture={() => { tap.current = null; }}
-      onClick={(event) => {
-        const start = tap.current;
-        tap.current = null;
-        if (!start || !event.detail || !window.getSelection()?.isCollapsed) return;
-        if (Math.hypot(event.clientX - start.x, event.clientY - start.y) <= 10) setImmersive(!immersive);
-      }}
     >
       {immersive && (
-        <button type="button" className={styles.restore} aria-keyshortcuts="Escape"
+        <button type="button" autoFocus className={styles.restore} aria-keyshortcuts="Escape"
           onClick={() => setImmersive(false)}>Show controls</button>
       )}
       <NameNavigation
@@ -338,23 +329,27 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
           <div className={actions.bar} role="group" aria-label={playing ? "Auto Play controls" : "Name controls"}>
             <div className={actions.side} inert={playing}>
               <AutoPlaySettingsDialog />
-              {pronunciation ? (
-                <PronunciationPlayer key={slug} recording={pronunciation} name={transliteration} suspended={playing} iconOnly />
-              ) : <span />}
             </div>
             <button
               ref={autoPlayButton}
-              className={`${actions.control} ${actions.primary}`}
+              className={`${actions.control} ${actions.autoPlay}`}
               type="button"
               aria-label={playLabel}
+              data-label={playLabel}
               data-tooltip={playLabel}
               aria-busy={(pending || routing) && restartRequested || undefined}
               disabled={!preferencesHydrated}
               onClick={playing ? () => setManualPause(!paused) : start}
             >
-              <Play aria-hidden="true" fill="currentColor" data-hidden={playing && !paused} />
+              {playing ? <Play aria-hidden="true" fill="currentColor" data-hidden={!paused} />
+                : <GalleryHorizontal aria-hidden="true" data-hidden={false} />}
               <Pause aria-hidden="true" fill="currentColor" data-hidden={!playing || paused} />
             </button>
+            <div className={actions.side} inert={playing}>
+              {pronunciation && (
+                <PronunciationPlayer key={slug} recording={pronunciation} name={transliteration} suspended={playing} iconOnly />
+              )}
+            </div>
             <button className={`${actions.control} ${actions.exit}`} inert={!playing} type="button"
               onClick={() => stop(paused)} aria-label="Exit" aria-keyshortcuts="Escape" data-tooltip="Exit Auto Play">
               <X aria-hidden="true" /> Exit
@@ -365,8 +360,15 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
             </div>
           </div>
         </div>
-        {/* <details key={slug} inert={playing} className={actions.attribution} data-home-entrance="credits">
-          <summary>Media credits</summary>
+        <details key={slug} inert={playing} className={actions.attribution} data-home-entrance="credits">
+          <summary>Sources and media credits</summary>
+          {explanation && <p>{explanation.text}</p>}
+          <p>
+            <a href="https://sunnah.com/bukhari:7392">Sahih al-Bukhari 7392</a> mentions 99 Names without listing them.
+            Darussalam grades the report listing Names in <a href="https://sunnah.com/tirmidhi:3507">Jamiʿ at-Tirmidhi 3507</a> as weak.
+            Lists vary, and Allah’s Names are <a href="https://islamqa.info/en/answers/41003">not limited to 99</a>.
+            The English meanings are brief study aids.
+          </p>
           {pronunciation && (
             <p>
               Recording <a href={pronunciation.sourceUrl}>credited to {pronunciation.credit}</a>
@@ -384,7 +386,12 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
             {" by Matúš Motlo · "}<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
             {" · Resized, cropped and color adjusted"}
           </p>
-        </details> */}
+          <p>
+            Star data adapted from <a href="https://github.com/astronexus/HYG-Database/tree/main/hyg/CURRENT">HYG v4.1</a>
+            {" by David Nash (Astronexus) · "}<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+            {" · "}<a href="/assets/environments/milky-way/stars.txt">Changes</a>
+          </p>
+        </details>
       </footer>
     </PageMain>
   );

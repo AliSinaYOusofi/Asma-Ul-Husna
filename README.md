@@ -1,6 +1,6 @@
 # Asma ul Husna
 
-A free website for the 99 Names of Allah, with Arabic calligraphy, sourced meanings, pronunciation, bookmarks, and spaced review.
+A free website for the 99 Names of Allah, with Arabic calligraphy, English meanings, pronunciation, bookmarks, and spaced review.
 
 ## Run locally
 

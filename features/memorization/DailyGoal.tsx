@@ -3,7 +3,7 @@
 import { Check } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { StatusMessage } from "@/features/navigation/StatusMessage";
-import { useMotionPreference, useProgress } from "@/stores/StoreProvider";
+import { useMotionPreference, useProgress, useProgressSaveFailed } from "@/stores/StoreProvider";
 import { progressSelectors } from "@/stores/progress";
 import styles from "./Study.module.css";
 
@@ -80,6 +80,7 @@ function GoalProgress({ count, initialCount, goal }: {
 export function DailyGoal({ count, initialCount, total }: { count: number; initialCount: number; total: number }) {
   const goal = useProgress(progressSelectors.dailyGoal);
   const setDailyGoal = useProgress(state => state.setDailyGoal);
+  const saveFailed = useProgressSaveFailed();
   const heading = useRef<HTMLHeadingElement>(null);
   const [feedback, setFeedback] = useState<{ id: number; label: string } | null>(null);
   // The keyed input also resets when the saved goal changes in another tab.
@@ -110,7 +111,7 @@ export function DailyGoal({ count, initialCount, total }: { count: number; initi
       <div className={styles.goalHeader}>
         <h2 id="daily-goal-heading" ref={heading} tabIndex={-1}>Daily goal</h2>
         <span className={styles.goalFeedback} role="status">
-          {["Saved", "Cleared"].map(label => (
+          {!saveFailed && ["Saved", "Cleared"].map(label => (
             <span key={label} aria-hidden={feedback?.label !== label}>
               <Check size={15} aria-hidden="true" />
               <span key={feedback?.label === label ? feedback.id : 0}>{label}</span>
@@ -119,6 +120,7 @@ export function DailyGoal({ count, initialCount, total }: { count: number; initi
         </span>
       </div>
       <GoalProgress count={count} initialCount={initialCount} goal={goal} />
+      {!saveFailed && <small>Progress is saved on this device only.</small>}
       <form className={styles.goalForm} onSubmit={saveGoal}>
         <label htmlFor="study-goal">Names per day</label>
         <input key={goal ?? "unset"} id="study-goal" name="goal" type="number" inputMode="numeric" required

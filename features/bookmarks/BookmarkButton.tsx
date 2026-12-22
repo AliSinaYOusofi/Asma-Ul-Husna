@@ -22,6 +22,7 @@ export function BookmarkButton({ id, name, onToggle, iconOnly = false }: {
     <button
       type="button"
       className={iconOnly ? styles.control : styles.action}
+      data-label={iconOnly ? "Bookmark" : undefined}
       data-tooltip={iconOnly ? (bookmarked ? "Remove bookmark" : "Bookmark") : undefined}
       aria-pressed={bookmarked}
       aria-label={`Bookmark ${name}`}

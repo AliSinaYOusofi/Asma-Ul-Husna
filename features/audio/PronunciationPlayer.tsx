@@ -106,6 +106,7 @@ export function PronunciationPlayer({
       <button
         type="button"
         className={iconOnly ? styles.control : styles.action}
+        data-label={iconOnly ? (active ? "Pause" : "Listen") : undefined}
         data-tooltip={iconOnly ? label : undefined}
         data-playback={playback}
         aria-label={`${label}: ${name}`}

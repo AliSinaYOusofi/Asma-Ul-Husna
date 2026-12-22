@@ -16,6 +16,8 @@ The readable collections retain their SIL Open Font License files beside the pro
 
 Sky and Misty valley use transparent WebP panoramas generated with OpenAI ImageGen. The [ridge and cloud deck prompts](alpine-scenery-prompts.txt) include the production dimensions. The original arch, moon, sun, mountains, and three cloud SVGs remain as references.
 
+The moon images are resized, rotated and color adjusted from NASA Goddard Space Flight Center’s [Waning Crescent](https://commons.wikimedia.org/wiki/File:Waning_Crescent_(15797501110).jpg) and [Full Moon](https://commons.wikimedia.org/wiki/File:Full_Moon_(15984763045).jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). [The Sun in white light](https://commons.wikimedia.org/wiki/File:The_Sun_in_white_light.jpg) by Matúš Motlo was resized, cropped and color adjusted under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
 Moonlit ocean uses a [coastal panorama](sky/ocean-prompt.txt) behind its animated reflections. The same WebP supplies the still water when motion is reduced or WebGL 2 is unavailable.
 
 Milky Way uses [The Milky Way panorama](https://www.eso.org/public/images/eso0932a/) by ESO/S. Brunier, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [4,000 × 2,000 JPEG from Sky3D](https://github.com/TokisanGames/Sky3D/blob/main/addons/sky_3d/assets/thirdparty/textures/milkyway/Milkyway.jpg) was encoded as WebP at full size and at 2,280 × 1,140. CSS rotates, crops and color grades the photograph, layering it behind the existing alpine ridge. The full credit and license are linked on the scene.
@@ -36,7 +38,7 @@ For full-sky maps the renderer skips the northernmost 3/8 of the source during u
 
 These are upper limits. The renderer checks reported device memory and data saver when available, respects the GPU texture size limit and steps down on decode or upload failure. The static photograph covers startup and remains visible if no texture loads.
 
-Run `python scripts/prepare_stars.py <path-to-hygdata_v41.csv>` with the [HYG v4.1 CSV](https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v41.csv). Keep the [catalogue credit and license](../../public/assets/environments/milky-way/stars.txt) with `stars.bin`.
+Run `python scripts/prepare_stars.py <path-to-hygdata_v41.csv>` with the [HYG v4.1 CSV](https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v41.csv) by David Nash (Astronexus), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Keep the [catalogue credit and license](../../public/assets/environments/milky-way/stars.txt) with `stars.bin`.
 
 Each 10-byte record contains five little-endian signed 16-bit integers. Divide the first three by 32767 for the ESO direction (right, north, core), the fourth by 100 for apparent magnitude and the fifth by 1000 for B−V color index (`-32768` means unknown). The first 2,865 records reach magnitude 5.5 and all 8,920 reach 6.5.
 

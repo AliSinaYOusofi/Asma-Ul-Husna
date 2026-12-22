@@ -87,8 +87,10 @@ function setMembership(ids: readonly NameId[], id: NameId, included: boolean): r
 export function createProgressStore() {
   const { key, version } = progressStorage;
   const storage = versionedLocalStorage(version);
+  // Keep write status outside persist so reporting a failed write never retries it.
+  const saveFailed = createStore<boolean>(() => false);
 
-  return createStore<ProgressState>()(
+  const store = createStore<ProgressState>()(
     persist(
       (set, get) => {
         function updateProgress(update: (progress: Progress) => Progress) {
@@ -96,7 +98,7 @@ export function createProgressStore() {
           const stored = storage.readChangedState(key);
           const base = stored === undefined ? current : validateProgress(stored, current);
           const progress = update(base);
-          if (progress !== current) set({ progress });
+          if (progress !== current) saveFailed.setState(set({ progress }) === false);
         }
 
         return {
@@ -154,6 +156,7 @@ export function createProgressStore() {
       },
     ),
   );
+  return Object.assign(store, { saveFailed });
 }
 
 export const progressSelectors = {

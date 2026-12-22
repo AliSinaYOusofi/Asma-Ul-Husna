@@ -102,6 +102,7 @@
 
 .content {
   position: relative;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -209,43 +210,19 @@
     [data-animation="system"]
   ) {
     .backdrop {
-      animation: home-backdrop-in 900ms ease-out;
+      animation: home-backdrop-in 300ms ease-out;
     }
 
     :global([data-home-entrance]),
     :global([data-home-entrance-row] > :not(dialog, [popover])) {
-      animation: home-rise var(--entrance-duration, 480ms) cubic-bezier(0.2, 0.75, 0.25, 1)
-        var(--entrance-delay, 0ms) backwards;
+      animation: home-fade 300ms ease-out;
     }
   }
 
   .environment[data-home] {
-    --entrance-item-gap: 100ms;
-
-    :global([data-home-entrance="brand"]) { --entrance-offset: -0.4rem; }
-    :global([data-home-entrance-row="links"]) { --entrance-row-start: 100ms; --entrance-offset: -0.4rem; }
-    :global([data-home-entrance-row="utilities"]) { --entrance-row-start: 400ms; --entrance-offset: -0.4rem; }
-    :global([data-home-entrance-row="steps"]) { --entrance-row-start: 900ms; }
-    :global([data-home-entrance="controls"]) { --entrance-delay: 1100ms; }
-    :global([data-home-entrance="credits"]) { --entrance-delay: 1300ms; --entrance-duration: 360ms; }
-
-    :global([data-home-entrance-row] > :not(dialog, [popover])) {
-      --entrance-delay: calc(var(--entrance-row-start) + var(--entrance-item-offset, 0ms));
-      --entrance-duration: 360ms;
-    }
-
-    :global([data-home-entrance-row] > :nth-child(2 of :not(dialog, [popover]))) {
-      --entrance-item-offset: var(--entrance-item-gap);
-    }
-
-    :global([data-home-entrance-row] > :nth-child(3 of :not(dialog, [popover]))) {
-      --entrance-item-offset: calc(2 * var(--entrance-item-gap));
-    }
-
     :global([data-home-entrance]:focus-within),
     :global([data-home-entrance-row] > :not(dialog, [popover]):focus-within) {
       opacity: 1 !important;
-      translate: none !important;
     }
   }
 }
@@ -254,9 +231,6 @@
   from { opacity: 0.65; }
 }
 
-@keyframes home-rise {
-  from {
-    opacity: 0;
-    translate: 0 var(--entrance-offset, 0.625rem);
-  }
+@keyframes home-fade {
+  from { opacity: 0; }
 }

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { InitialColorMode } from "@/features/appearance/InitialColorMode";
 import { EnvironmentLayout } from "@/features/environments/EnvironmentLayout";
 import { SiteHeader } from "./SiteHeader";
@@ -12,6 +12,14 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "Asma ul Husna", template: "%s · Asma ul Husna" },
   description: siteDescription,
+};
+
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#adc9e1" },
+    { media: "(prefers-color-scheme: dark)", color: "#06102a" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

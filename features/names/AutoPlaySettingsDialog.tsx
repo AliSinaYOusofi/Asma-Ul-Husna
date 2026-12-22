@@ -1,6 +1,6 @@
 "use client";
 
-import { SlidersHorizontal, X } from "lucide-react";
+import { Timer, X } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { SettingChoice } from "@/features/settings/SettingsForm";
 import { StatusMessage } from "@/features/navigation/StatusMessage";
@@ -53,6 +53,7 @@ export function AutoPlaySettingsDialog() {
         className={actions.control}
         type="button"
         aria-label="Auto Play settings"
+        data-label="Pace"
         data-tooltip="Auto Play settings"
         aria-haspopup="dialog"
         aria-controls={id}
@@ -63,7 +64,7 @@ export function AutoPlaySettingsDialog() {
           dialog.current?.showModal();
         }}
       >
-        <SlidersHorizontal size={17} aria-hidden="true" />
+        <Timer size={17} aria-hidden="true" />
       </button>
       <dialog
         ref={dialog}

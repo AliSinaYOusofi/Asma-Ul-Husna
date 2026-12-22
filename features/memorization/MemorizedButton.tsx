@@ -16,6 +16,7 @@ export function MemorizedButton({ id, name, onUnmark, compact = false, iconOnly 
     <button
       type="button"
       className={iconOnly ? styles.control : styles.action}
+      data-label={iconOnly ? "Memorized" : undefined}
       data-tooltip={iconOnly ? (memorized ? "Unmark memorized" : "Mark memorized") : undefined}
       aria-pressed={memorized}
       aria-label={`Mark memorized: ${name}`}

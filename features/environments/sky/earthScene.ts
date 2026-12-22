@@ -11,7 +11,7 @@ import { meaningBottom } from "./earthFraming";
 
 async function loadEarthTextures(canvas: HTMLCanvasElement, images: HTMLImageElement[]) {
   const mobile = Math.min(canvas.clientWidth, canvas.clientHeight) <= 600 || matchMedia("(pointer: coarse)").matches;
-  const size = mobile || limitedGraphics(navigator) ? 2048 : 4096;
+  const size = mobile || canvas.clientWidth < 2048 || limitedGraphics(navigator) ? 2048 : 4096;
   const load = async (map: string) => {
     const image = new Image();
     images.push(image);

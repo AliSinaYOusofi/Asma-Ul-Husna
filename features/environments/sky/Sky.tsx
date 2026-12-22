@@ -126,12 +126,8 @@ function MilkyWay({ incoming }: { incoming: boolean }) {
         <Image src="/assets/environments/sky/milky-way-preview.webp" alt="" fill unoptimized loading="eager"
           onLoad={event => { event.currentTarget.dataset.ready = ""; }} />
         {fallback && (
-          <picture>
-            <source media="(max-aspect-ratio: 4/5), (max-width: 600px), (max-height: 600px) and (pointer: coarse)"
-              srcSet="/assets/environments/sky/milky-way-small.webp" />
-            <Image src="/assets/environments/sky/milky-way.webp" alt="" fill unoptimized loading="eager"
-              onLoad={event => { event.currentTarget.dataset.ready = ""; }} />
-          </picture>
+          <Image src="/assets/environments/sky/milky-way-small.webp" alt="" fill unoptimized loading="eager"
+            onLoad={event => { event.currentTarget.dataset.ready = ""; }} />
         )}
       </div>
       <canvas ref={surface} className={styles.panorama} />
@@ -142,7 +138,7 @@ function MilkyWay({ incoming }: { incoming: boolean }) {
 }
 
 const Scene = memo(function Scene({ scene, incoming = false }: { scene: EnvironmentId; incoming?: boolean }) {
-  if (scene === "earth") return <Earth />;
+  if (scene === "earth") return <Earth incoming={incoming} />;
   if (scene === "milky-way") return <MilkyWay incoming={incoming} />;
 
   const alpine = scene === "sky" || scene === "valley";

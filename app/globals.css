@@ -4,8 +4,10 @@
   --type-display: "Cormorant Garamond Variable", Georgia, "Times New Roman", serif;
   --type-ui: "Inter Variable", Arial, Helvetica, sans-serif;
   --font-amiri: Amiri;
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light dark;
+  --background: light-dark(#adc9e1, #06102a);
+  --foreground: light-dark(#171717, #ededed);
+  background: var(--background);
 }
 
 @theme inline {
@@ -13,11 +15,18 @@
   --color-foreground: var(--foreground);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root[data-initial-color-mode="light"]:has([data-preferences-ready="false"]),
+:root:has([data-preferences-ready="true"][data-color-mode="light"]) {
+  color-scheme: light;
+}
+
+:root[data-initial-color-mode="dark"]:has([data-preferences-ready="false"]),
+:root:has([data-preferences-ready="true"][data-color-mode="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has([data-paper-layout="false"]) {
+  overscroll-behavior-y: none;
 }
 
 body {
