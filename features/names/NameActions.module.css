@@ -182,9 +182,9 @@
   inline-size: calc(100% - max(0%, 100% - 10.5rem) * var(--dock-progress));
   border: 1px solid var(--rim);
   border-radius: 2.6rem;
-  background: linear-gradient(165deg, rgb(255 255 255 / 13%), transparent 58%), var(--glass);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 21%), 0 10px 30px rgb(11 19 35 / 18%);
-  backdrop-filter: blur(var(--glass-blur, 22px)) saturate(130%);
+  background: var(--glass);
+  box-shadow: 0 2px 4px rgb(11 19 35 / 6%), 0 10px 30px rgb(11 19 35 / 12%);
+  backdrop-filter: blur(var(--glass-blur, 22px));
 }
 
 .bar {
@@ -328,10 +328,9 @@
 .dock[data-playing="true"] .autoPlay {
   inline-size: var(--play-size);
   block-size: var(--play-size);
-  background: linear-gradient(145deg, #fff0be, #edc580 60%, #dcac60);
+  background: #edc580;
   color: #202e41;
-  box-shadow: inset 0 1px 1px #fff6d6, inset 0 -1px 1px #b68542,
-    0 3px 12px rgb(41 29 12 / 22%), 0 0 0 4px rgb(233 193 123 / 17%);
+  box-shadow: 0 1px 2px rgb(41 29 12 / 14%), 0 3px 10px rgb(41 29 12 / 14%);
 }
 
 .control:is(.autoPlay, [data-playback]) {
@@ -475,7 +474,11 @@
 }
 
 .attribution[open] {
+  max-inline-size: 36rem;
+  margin-inline: auto;
   border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  text-shadow: none;
   background: color-mix(in srgb, rgb(255 252 245 / 90%), rgb(12 23 43 / 90%) var(--theme-surface));
 }
 
@@ -483,7 +486,21 @@
   padding: 0 0.625rem 0.375rem;
 }
 
+/* Label each credit so sources and media read as a short table. */
+.attribution dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem 0.875rem;
+  padding: 0.5rem 1rem 0.875rem;
+  text-align: start;
+}
+
+.attribution dt {
+  font-weight: 600;
+}
+
 .attribution a {
+  white-space: nowrap;
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }

@@ -51,9 +51,6 @@
 
 .review {
   align-self: stretch;
-  border-color: #55694c;
-  background: radial-gradient(ellipse at top right, #315545, #17352b 80%);
-  color: #fff4dc;
 }
 
 .review.skeleton {
@@ -150,7 +147,8 @@
 }
 
 .ready strong {
-  color: #f0cb88;
+  color: var(--gold);
+  font-variant-numeric: lining-nums;
   font: 600 clamp(3rem, 7vw, 4.5rem) / 0.85 var(--type-display);
 }
 
@@ -179,12 +177,11 @@
 }
 
 .modePicker input {
-  accent-color: #f0cb88;
+  accent-color: var(--gold);
 }
 
 .review .modeHelp {
   margin-block: 0.125rem 0;
-  color: #e2dcc6;
   font-size: 0.8125rem;
 }
 
@@ -192,7 +189,7 @@
   max-inline-size: 60rem;
   margin-inline: auto;
   padding: 0;
-  box-shadow: 0 1rem 2.5rem rgb(20 36 31 / 12%);
+  box-shadow: 0 1rem 2.5rem rgb(6 16 42 / 12%);
 }
 
 /* Start resizing the heading while the old panel is still fading out. */
@@ -244,13 +241,9 @@
   min-inline-size: 0;
   min-block-size: clamp(12rem, 29vw, 21rem);
   padding: clamp(1rem, 3vw, 2rem);
-  border: 1px solid #55694c;
+  border: 1px solid var(--rule);
   border-radius: 0.55rem;
-  color: #f0cb88;
-  background:
-    repeating-linear-gradient(45deg, transparent 0 29px, rgb(240 203 136 / 7%) 30px 31px),
-    repeating-linear-gradient(-45deg, transparent 0 29px, rgb(240 203 136 / 7%) 30px 31px),
-    radial-gradient(ellipse at top, #315545, #17352b 80%);
+  color: var(--gold);
 }
 
 .artFace {
@@ -394,11 +387,6 @@
   background: var(--primary-fill);
 }
 
-.review .primary {
-  color: #203126;
-  background: #f0cb88;
-}
-
 .page :is(.button, .primary) {
   cursor: pointer;
 }
@@ -411,10 +399,6 @@
   .page .primary:hover {
     background-color: var(--primary-hover);
   }
-
-  .page .review .primary:hover {
-    background-color: #f6d79e;
-  }
 }
 
 .page .button:active {
@@ -422,11 +406,7 @@
 }
 
 .page .primary:active {
-  background-color: color-mix(in srgb, #17352b, #dfb673 var(--theme-surface));
-}
-
-.page .review .primary:active {
-  background-color: #dfb673;
+  background-color: color-mix(in srgb, var(--primary-fill) 85%, var(--paper));
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -733,9 +713,6 @@
   outline-offset: 3px;
 }
 
-.review :is(button, h2, input):focus-visible {
-  outline-color: #f0cb88;
-}
 
 @media (max-width: 42rem) {
   .workspace {

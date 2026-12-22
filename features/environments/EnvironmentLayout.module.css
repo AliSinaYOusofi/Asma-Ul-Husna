@@ -43,10 +43,10 @@
   /* Cross the low-contrast middle of the palette more quickly than the paper. */
   --theme-ink: clamp(0%, (var(--sky-phase) - .34) * 312.5%, 100%);
   --theme-icon-turn: var(--sky-phase);
-  --theme-background: color-mix(in srgb, #f5f0e5, #14241f var(--theme-surface));
+  --theme-background: color-mix(in srgb, #e4ecf4, #06102a var(--theme-surface));
   --theme-accent: color-mix(in srgb, #79511c, #f0cd8f var(--theme-ink));
-  --theme-selected: color-mix(in srgb, #f5ecd7, #303d2d var(--theme-surface));
-  --theme-panel: color-mix(in srgb, #fffaf0, #101e34 var(--theme-surface));
+  --theme-selected: color-mix(in srgb, #f3ead8, #1d2c48 var(--theme-surface));
+  --theme-panel: color-mix(in srgb, #f9fbfd, #101e34 var(--theme-surface));
   position: relative;
   isolation: isolate;
   display: flex;
@@ -83,16 +83,24 @@
 }
 
 .environment[data-paper-layout="true"] {
-  --paper: color-mix(in srgb, #fffcf4, #1e322a var(--theme-surface));
-  --rule: color-mix(in srgb, #d9ceba, #4f5e4d var(--theme-surface));
-  --gold: color-mix(in srgb, #795820, #e4c184 var(--theme-ink));
-  --primary-fill: color-mix(in srgb, #23483a, #f0cb88 var(--theme-surface));
-  --primary-hover: color-mix(in srgb, #315545, #f6d79e var(--theme-surface));
-  --primary-ink: color-mix(in srgb, #fff4dc, #203126 var(--theme-ink));
-  color: color-mix(in srgb, #203e36, #f5e9cf var(--theme-ink));
+  /* Translucent surfaces over the stilled sky, sharing the reader's gold. */
+  --paper: color-mix(in srgb, #ffffffc7, #0c1a33c7 var(--theme-surface));
+  --rule: color-mix(in srgb, #14233c24, #f5e9cf24 var(--theme-surface));
+  --gold: var(--theme-accent);
+  --primary-fill: color-mix(in srgb, #79511c, #f0cb88 var(--theme-surface));
+  --primary-hover: color-mix(in srgb, #8d5f24, #f6d79e var(--theme-surface));
+  --primary-ink: color-mix(in srgb, #fff8ea, #14203a var(--theme-ink));
+  color: color-mix(in srgb, #14233c, #f5e9cf var(--theme-ink));
 }
 
-.environment[data-paper-layout="true"] .backdrop { opacity: 0; }
+/* Other pages keep the chosen scene, dimmed and still, behind their content. */
+.environment[data-paper-layout="true"] .backdrop { opacity: 0.4; }
+
+/* A saved non-default scene stays unrendered, and its default-scene images
+   unrequested, until preferences load and the right scene can mount. */
+:global(html[data-initial-environment]) .environment[data-preferences-ready="false"] .backdrop {
+  display: none;
+}
 
 @media (forced-colors: active) {
   .backdrop {
@@ -224,6 +232,16 @@
       opacity: 1 !important;
     }
   }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-initial-environment]) .environment[data-preferences-ready="true"][data-animation="system"] .backdrop {
+    animation: saved-scene-in 360ms cubic-bezier(.22, .75, .25, 1);
+  }
+}
+
+@keyframes saved-scene-in {
+  from { opacity: 0; }
 }
 
 @keyframes home-backdrop-in {

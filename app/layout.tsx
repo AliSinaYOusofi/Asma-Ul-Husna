@@ -1,13 +1,17 @@
 import type { Metadata, Viewport } from "next";
+import { Amiri, Cormorant_Garamond, Inter } from "next/font/google";
 import { InitialColorMode } from "@/features/appearance/InitialColorMode";
 import { EnvironmentLayout } from "@/features/environments/EnvironmentLayout";
 import { SiteHeader } from "./SiteHeader";
 import { siteDescription } from "@/lib/site-metadata";
 import { StoreProvider } from "@/stores/StoreProvider";
-import "@fontsource-variable/cormorant-garamond/wght.css";
-import "@fontsource-variable/inter/wght.css";
-import "@fontsource/amiri/arabic-400.css";
 import "./globals.css";
+
+// Self-hosted at build time, preloaded, and paired with size-matched fallbacks
+// so the titles and transliterations don't shift when the fonts arrive.
+const display = Cormorant_Garamond({ subsets: ["latin", "latin-ext"], variable: "--font-display" });
+const ui = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-ui" });
+const amiri = Amiri({ weight: "400", subsets: ["arabic"], variable: "--font-amiri" });
 
 export const metadata: Metadata = {
   title: { default: "Asma ul Husna", template: "%s · Asma ul Husna" },
@@ -24,7 +28,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${display.variable} ${ui.variable} ${amiri.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
       <head><InitialColorMode /></head>
       <body className="min-h-full flex flex-col">
         <StoreProvider>

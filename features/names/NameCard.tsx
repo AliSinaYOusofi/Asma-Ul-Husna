@@ -1,7 +1,6 @@
 "use client";
 
 import { PageLink } from "@/features/navigation/PageTransition";
-import { ArrowRight } from "lucide-react";
 import { getNameTranslation, names, type NameRecord } from "@/data/names/catalog";
 import { PronunciationPlayer } from "@/features/audio/PronunciationPlayer";
 import { BookmarkButton } from "@/features/bookmarks/BookmarkButton";
@@ -40,7 +39,6 @@ export function NameCard({ name, onBookmarkToggle }: {
         <span className={styles.arabic} lang="ar" dir="rtl">{arabic}</span>
         <span className={styles.name}>{transliteration}</span>
         {meaning && <span className={styles.meaning}>{meaning}</span>}
-        <ArrowRight className={styles.arrow} size={17} aria-hidden="true" />
       </PageLink>
       <div className={`${actions.nameActions} ${actions.subtle} ${actions.compact} ${styles.controls}`}
         role="group" aria-label={`Actions for ${transliteration}`}>

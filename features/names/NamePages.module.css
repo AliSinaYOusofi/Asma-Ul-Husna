@@ -192,11 +192,11 @@
     --meaning-delay: 0ms;
 
     &[data-ink="step"] {
-      --ink-duration: 720ms;
-      --gold-duration: 720ms;
-      --title-delay: 375ms;
-      --line-duration: 440ms;
-      --meaning-delay: 525ms;
+      --ink-duration: 420ms;
+      --gold-duration: 0ms;
+      --title-delay: 120ms;
+      --line-duration: 300ms;
+      --meaning-delay: 180ms;
     }
 
     .title,
@@ -235,39 +235,17 @@
   inline-size: var(--step-size);
   aspect-ratio: 1;
   border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--step-rim) 55%, transparent);
   color: var(--step-ink);
-  background: linear-gradient(155deg, #fff9e72e, transparent 54%, #e9b06112), var(--step-glass);
-  backdrop-filter: blur(var(--step-blur, 12px)) saturate(120%);
-  box-shadow: inset 0 2px 2px #fff9e938, 0 4px 14px #16203421, 0 1px 3px #35230614;
+  background: var(--step-glass);
+  backdrop-filter: blur(var(--step-blur, 12px));
+  box-shadow: 0 1px 2px #16203414, 0 4px 12px #16203414;
   pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
 }
 
 @media (max-width: 40rem), (pointer: coarse) {
   .stepLink { --step-blur: 5px; }
-}
-
-.stepLink::before,
-.stepLink::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  border-radius: inherit;
-}
-
-/* A narrow metal rim keeps the center translucent over the arch. */
-.stepLink::before {
-  inset: 0;
-  padding: 1px;
-  background: conic-gradient(from 30deg, var(--step-rim), #ffe3a0 17%, var(--step-rim) 43%,
-    #e3b56e 61%, #fff0bc 76%, var(--step-rim));
-  mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
-  mask-composite: exclude;
-}
-
-.stepLink::after {
-  inset: 4px;
-  border: 1px solid color-mix(in srgb, var(--step-rim) 32%, transparent);
 }
 
 .stepLink svg {
@@ -289,7 +267,6 @@ a.stepLink:focus-visible {
 
 a.stepLink:active {
   background-color: color-mix(in srgb, #f8dfad, #1b304e var(--step-shade));
-  box-shadow: inset 0 2px 5px #40260829, 0 2px 6px #16203418;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -303,10 +280,6 @@ a.stepLink:active {
     --arrow-offset: -2px;
   }
 
-  .swipeRegion[data-animation="system"] a.stepLink::before {
-    transition: rotate 480ms cubic-bezier(.2, .75, .25, 1);
-  }
-
   .swipeRegion[data-animation="system"] a.stepLink svg {
     transition: translate 200ms cubic-bezier(0.2, 0.75, 0.25, 1);
   }
@@ -316,10 +289,6 @@ a.stepLink:active {
   }
 
   @media (hover: hover) {
-    .swipeRegion[data-animation="system"] a.stepLink:hover::before {
-      rotate: 45deg;
-    }
-
     .swipeRegion[data-animation="system"] a.stepLink:hover svg {
       translate: var(--arrow-offset) 0;
     }
@@ -338,7 +307,6 @@ a.stepLink:active {
 
 @media (forced-colors: active) {
   .stepLink { border: 1px solid currentColor; }
-  .stepLink::before, .stepLink::after { display: none; }
   .stepLink:disabled { opacity: 1; color: GrayText; }
   a.stepLink:focus-visible { outline-color: Highlight; }
 }
@@ -351,7 +319,7 @@ a.stepLink:active {
   min-block-size: 2rem;
   gap: 0.75rem;
   font: 600 1rem / 1 var(--type-display);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: 0.08em;
   margin-block-end: clamp(0.25rem, 1svh, 0.75rem);
 }
@@ -359,13 +327,6 @@ a.stepLink:active {
 a.position:hover .counter {
   text-decoration: underline;
   text-underline-offset: 0.2em;
-}
-
-.position::before,
-.position::after {
-  inline-size: clamp(1.25rem, 4vw, 2.5rem);
-  border-block-start: 1px solid var(--name-gold);
-  content: "";
 }
 
 .counter {

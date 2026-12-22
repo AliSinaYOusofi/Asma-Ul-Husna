@@ -4,7 +4,6 @@ import { PageLink } from "@/features/navigation/PageTransition";
 import { LoadingReveal } from "@/features/navigation/LoadingReveal";
 import { ResultSwitch } from "@/features/navigation/ResultSwitch";
 import { StatusMessage } from "@/features/navigation/StatusMessage";
-import { ArrowRight } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { NameId } from "@/data/names/catalog";
 import actions from "@/features/names/NameActions.module.css";
@@ -179,7 +178,7 @@ function StudyWorkspace({ names }: { names: readonly StudyName[] }) {
         }>
           <p className={styles.ready}><strong>{dueCount}</strong> due <strong>{ready.length - dueCount}</strong> new</p>
           <button type="button" className={styles.primary} onClick={startSession}>
-            Start review <ArrowRight size={16} aria-hidden="true" />
+            Start review
           </button>
         </ResultSwitch>
       </section>

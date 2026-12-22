@@ -169,7 +169,7 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
   const { paused, setManualPause } = useAutoPlay(
     reading, getAutoPlayReadingMs(playbackSettings), finishReading, setReadingTiming, animation === "system",
   );
-  const playLabel = !playing ? "Auto Play" : paused ? "Resume" : "Pause";
+  const playLabel = !playing ? "Slideshow" : paused ? "Resume" : "Pause";
 
   const beginPlayback = useCallback((settings: AutoPlaySettings) => {
     pendingArrival.current = null;
@@ -351,7 +351,7 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
               )}
             </div>
             <button className={`${actions.control} ${actions.exit}`} inert={!playing} type="button"
-              onClick={() => stop(paused)} aria-label="Exit" aria-keyshortcuts="Escape" data-tooltip="Exit Auto Play">
+              onClick={() => stop(paused)} aria-label="Exit" aria-keyshortcuts="Escape" data-tooltip="Exit slideshow">
               <X aria-hidden="true" /> Exit
             </button>
             <div className={actions.side} inert={playing}>
@@ -361,36 +361,23 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
           </div>
         </div>
         <details key={slug} inert={playing} className={actions.attribution} data-home-entrance="credits">
-          <summary>Sources and media credits</summary>
+          <summary>Sources and credits</summary>
           {explanation && <p>{explanation.text}</p>}
-          <p>
-            <a href="https://sunnah.com/bukhari:7392">Sahih al-Bukhari 7392</a> mentions 99 Names without listing them.
-            Darussalam grades the report listing Names in <a href="https://sunnah.com/tirmidhi:3507">Jamiʿ at-Tirmidhi 3507</a> as weak.
-            Lists vary, and Allah’s Names are <a href="https://islamqa.info/en/answers/41003">not limited to 99</a>.
-            The English meanings are brief study aids.
-          </p>
-          {pronunciation && (
-            <p>
-              Recording <a href={pronunciation.sourceUrl}>credited to {pronunciation.credit}</a>
-              {" · "}<a href={pronunciation.licenseUrl}>CC BY-SA 4.0</a>
-            </p>
-          )}
-          <p>
-            <a href="https://commons.wikimedia.org/wiki/File:Waning_Crescent_(15797501110).jpg">Waning Crescent</a>
-            {" and "}<a href="https://commons.wikimedia.org/wiki/File:Full_Moon_(15984763045).jpg">Full Moon</a>
-            {" by NASA Goddard Space Flight Center · "}<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>
-            {" · Resized, rotated and color adjusted"}
-          </p>
-          <p>
-            <a href="https://commons.wikimedia.org/wiki/File:The_Sun_in_white_light.jpg">The Sun in white light</a>
-            {" by Matúš Motlo · "}<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
-            {" · Resized, cropped and color adjusted"}
-          </p>
-          <p>
-            Star data adapted from <a href="https://github.com/astronexus/HYG-Database/tree/main/hyg/CURRENT">HYG v4.1</a>
-            {" by David Nash (Astronexus) · "}<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
-            {" · "}<a href="/assets/environments/milky-way/stars.txt">Changes</a>
-          </p>
+          <dl>
+            <dt>Sources</dt>
+            <dd>
+              <a href="https://sunnah.com/bukhari:7392">Bukhari 7392</a> mentions 99 Names without listing them.
+              Darussalam grades the list in <a href="https://sunnah.com/tirmidhi:3507">Tirmidhi 3507</a> as weak, and
+              Allah’s Names are <a href="https://islamqa.info/en/answers/41003">not limited to 99</a>. Meanings are brief study aids.
+            </dd>
+            {pronunciation && <><dt>Recording</dt><dd><a href={pronunciation.sourceUrl}>{pronunciation.credit}</a>, <a href={pronunciation.licenseUrl}>CC BY-SA 4.0</a></dd></>}
+            <dt>Moon</dt>
+            <dd><a href="https://commons.wikimedia.org/wiki/File:Waning_Crescent_(15797501110).jpg">Waning Crescent</a>, <a href="https://commons.wikimedia.org/wiki/File:Full_Moon_(15984763045).jpg">Full Moon</a> by NASA Goddard, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, edited</dd>
+            <dt>Sun</dt>
+            <dd><a href="https://commons.wikimedia.org/wiki/File:The_Sun_in_white_light.jpg">The Sun in white light</a> by Matúš Motlo, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, edited</dd>
+            <dt>Stars</dt>
+            <dd><a href="https://github.com/astronexus/HYG-Database/tree/main/hyg/CURRENT">HYG v4.1</a> by David Nash, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, <a href="/assets/environments/milky-way/stars.txt">changes</a></dd>
+          </dl>
         </details>
       </footer>
     </PageMain>
