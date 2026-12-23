@@ -1,7 +1,8 @@
 "use client";
 
 import { Timer, X } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import { useEffect, useId, useRef, useState } from "react";
 import { SettingChoice } from "@/features/settings/SettingsForm";
 import { StatusMessage } from "@/features/navigation/StatusMessage";
 import popup from "@/features/settings/Popup.module.css";
@@ -9,6 +10,7 @@ import styles from "@/features/settings/Settings.module.css";
 import { usePreferences, usePreferencesHydrated, useMotionPreference } from "@/stores/StoreProvider";
 import { preferenceSelectors } from "@/stores/preferences";
 import {
+  defaultAutoPlaySettings,
   autoPlayDurationUnits, autoPlayPaceOptions, autoPlayTransitions, getCustomAutoPlayReadingMs, type CustomAutoPlayPace,
 } from "./autoPlaySettings";
 import actions from "./NameActions.module.css";
@@ -19,9 +21,12 @@ function isOutside(dialog: HTMLDialogElement, x: number, y: number) {
 }
 
 export function AutoPlaySettingsDialog() {
+  const t = useTranslations("Common");
+  const autoPlay = useTranslations("AutoPlaySettings");
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const timing = useRef<HTMLDivElement>(null);
   const pressedOutside = useRef(false);
   const pace = usePreferences(preferenceSelectors.autoPlayPace);
   const customPace = usePreferences(preferenceSelectors.autoPlayCustomPace);
@@ -34,6 +39,21 @@ export function AutoPlaySettingsDialog() {
   const amount = draft?.amount ?? String(customPace.amount);
   const unit = draft?.unit ?? customPace.unit;
   const invalid = getCustomAutoPlayReadingMs({ amount: Number(amount), unit }) === null;
+
+  useEffect(() => {
+    const panel = dialog.current;
+    if (!panel || !timing.current) return;
+    // The timing rows can keep expanding after the dialog reaches its height limit.
+    const observer = new ResizeObserver(() => {
+      const active = document.activeElement;
+      if (panel.open && active && panel.contains(active)) {
+        active.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+      }
+    });
+    observer.observe(panel);
+    observer.observe(timing.current);
+    return () => observer.disconnect();
+  }, []);
 
   function updatePreferences(changes: Parameters<typeof savePreferences>[0]) {
     const saved = savePreferences(changes);
@@ -52,9 +72,9 @@ export function AutoPlaySettingsDialog() {
         ref={trigger}
         className={actions.control}
         type="button"
-        aria-label="Auto Play settings"
-        data-label="Pace"
-        data-tooltip="Auto Play settings"
+        aria-label={autoPlay("title")}
+        data-label={autoPlay("pace")}
+        data-tooltip={autoPlay("title")}
         aria-haspopup="dialog"
         aria-controls={id}
         disabled={!hydrated}
@@ -90,16 +110,20 @@ export function AutoPlaySettingsDialog() {
         }}
       >
         <header className={styles.dialogHeader}>
-          <h2 id={`${id}-title`}>Auto Play settings</h2>
+          <h2 id={`${id}-title`}>{autoPlay("title")}</h2>
           <form method="dialog">
-            <button className={styles.close} type="submit" aria-label="Close Auto Play settings">
+            <button className={styles.close} type="submit" aria-label={t("closeAutoPlaySettings")}>
               <X size={20} aria-hidden="true" />
             </button>
           </form>
         </header>
         <div className={`${styles.dialogContent} ${styles.settings}`}>
-          <div>
-            <SettingChoice id={`${id}-pace`} label="Time per Name" value={pace} options={autoPlayPaceOptions}
+          <div ref={timing}>
+            <SettingChoice id={`${id}-pace`} label={autoPlay("timePerName")} value={pace} options={autoPlayPaceOptions}
+              getOptionAttributes={() => ({ dir: "auto" })}
+              getOptionLabel={key => key === "custom" ? autoPlay("custom")
+                : autoPlay(key === defaultAutoPlaySettings.pace ? "defaultPreset" : "preset",
+                  { seconds: autoPlayPaceOptions[key].readingMs / 1000 })}
               onChange={(autoPlayPace) => {
                 setDraft(null);
                 updatePreferences({ autoPlayPace });
@@ -107,7 +131,7 @@ export function AutoPlaySettingsDialog() {
             <div className={styles.customPace} inert={pace !== "custom"}>
               <div>
                 <div className={styles.row}>
-                  <label className={styles.label} htmlFor={`${id}-duration`}>Duration</label>
+                  <label className={styles.label} htmlFor={`${id}-duration`}>{autoPlay("duration")}</label>
                   <input
                     id={`${id}-duration`}
                     className={styles.durationInput}
@@ -120,17 +144,19 @@ export function AutoPlaySettingsDialog() {
                     onChange={(event) => updateCustomPace(event.currentTarget.value, unit)}
                   />
                 </div>
-                <SettingChoice id={`${id}-unit`} label="Unit" value={unit} options={autoPlayDurationUnits}
+                <SettingChoice id={`${id}-unit`} label={autoPlay("unit")} value={unit} options={autoPlayDurationUnits}
+                  getOptionLabel={key => autoPlay(`units.${key}`)}
                   onChange={(unit) => updateCustomPace(amount, unit)} />
                 <StatusMessage id={`${id}-duration-error`} className={styles.saveStatus}
-                  message={invalid ? "Enter a valid duration greater than zero. Auto Play will use your last valid duration." : null} />
+                  message={invalid ? autoPlay("invalidDuration") : null} />
               </div>
             </div>
           </div>
-          <SettingChoice id={`${id}-transition`} label="Transition" value={transition} options={autoPlayTransitions}
+          <SettingChoice id={`${id}-transition`} label={autoPlay("transition")} value={transition} options={autoPlayTransitions}
+            getOptionLabel={key => autoPlay(`transitions.${key}`)}
             onChange={(autoPlayTransition) => updatePreferences({ autoPlayTransition })} />
           <StatusMessage className={styles.saveStatus}
-            message={saveFailed ? "Changes apply for this visit. This browser couldn't save them." : null} />
+            message={saveFailed ? t("settingsSaveFailed") : null} />
         </div>
       </dialog>
     </>

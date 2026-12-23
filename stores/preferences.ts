@@ -31,7 +31,6 @@ type Preferences = Readonly<{
   environment: EnvironmentId;
   colorMode: ColorMode;
   displayStyle: NameDisplayStyleId;
-  language: "en";
   animation: AnimationPreference;
   audioMuted: boolean;
   audioVolume: number;
@@ -45,12 +44,12 @@ type PreferencesState = {
   updatePreferences: (changes: Partial<Preferences>) => boolean | undefined;
 };
 
-export const preferenceStorage = { key: "asma-ul-husna.preferences", version: 1 } as const;
+// Version 2 drops the legacy language field. next-intl owns the locale and its cookie.
+export const preferenceStorage = { key: "asma-ul-husna.preferences", version: 2 } as const;
 const defaults: Preferences = {
   environment: defaultEnvironment,
   colorMode: defaultColorMode,
   displayStyle: defaultNameDisplayStyle,
-  language: "en",
   animation: defaultAnimation,
   audioMuted: false,
   audioVolume: 1,
@@ -76,14 +75,13 @@ function validatePreferences(value: unknown, fallback = defaults): Preferences {
   if (!isRecord(value)) return fallback;
 
   const {
-    environment, colorMode, displayStyle, language, animation, audioMuted, audioVolume,
+    environment, colorMode, displayStyle, animation, audioMuted, audioVolume,
     autoPlayPace, autoPlayCustomPace, autoPlayTransition,
   } = value;
   return {
     environment: hasKey(environmentOptions, environment) ? environment : fallback.environment,
     colorMode: hasKey(colorModes, colorMode) ? colorMode : fallback.colorMode,
     displayStyle: hasKey(nameDisplayStyles, displayStyle) ? displayStyle : fallback.displayStyle,
-    language: language === "en" ? language : fallback.language,
     animation: hasKey(animationOptions, animation) ? animation : fallback.animation,
     audioMuted: typeof audioMuted === "boolean" ? audioMuted : fallback.audioMuted,
     audioVolume:
@@ -137,7 +135,6 @@ export const preferenceSelectors = {
   environment: (state: PreferencesState) => state.preferences.environment,
   colorMode: (state: PreferencesState) => state.preferences.colorMode,
   displayStyle: (state: PreferencesState) => state.preferences.displayStyle,
-  language: (state: PreferencesState) => state.preferences.language,
   animation: (state: PreferencesState) => state.preferences.animation,
   audioMuted: (state: PreferencesState) => state.preferences.audioMuted,
   audioVolume: (state: PreferencesState) => state.preferences.audioVolume,

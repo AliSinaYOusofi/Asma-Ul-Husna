@@ -7,11 +7,14 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "check:i18n": "node --experimental-strip-types --test i18n/locales.test.mjs i18n/messages.test.mjs",
+    "check:routing": "node --experimental-strip-types --test i18n/routing.test.mjs",
     "check:names": "node --experimental-strip-types --test data/names/catalog.test.mjs features/names/display-styles.test.mjs",
     "check:study": "node --experimental-strip-types --test features/memorization/review-schedule.test.mjs",
     "check:stores": "node --experimental-strip-types --test stores/local-storage.test.mjs"
   },
   "dependencies": {
+    "@formatjs/icu-messageformat-parser": "^3.5.23",
     "@fontsource-variable/cormorant-garamond": "^5.3.1",
     "@fontsource-variable/inter": "^5.3.2",
     "@fontsource/amiri": "^5.3.1",
@@ -32,6 +35,7 @@
     "@types/three": "^0.187.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "jiti": "^2.7.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

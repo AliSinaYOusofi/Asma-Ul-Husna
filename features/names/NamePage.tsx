@@ -2,9 +2,11 @@
 
 import { PageLink, PageMain } from "@/features/navigation/PageTransition";
 import { useParams, useRouter } from "next/navigation";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { GalleryHorizontal, Pause, Play, X } from "lucide-react";
 import { useCallback, useLayoutEffect, useRef, useState, useTransition, type ReactNode } from "react";
-import { getNameById, getNameBySlug, getNameTranslation, names, type NameRecord } from "@/data/names/catalog";
+import { getNameById, getNameBySlug, names, parseNameSource, type NameRecord } from "@/data/names/catalog";
+import { getTextAttributes } from "@/i18n/locales";
 import { PronunciationPlayer } from "@/features/audio/PronunciationPlayer";
 import { BookmarkButton } from "@/features/bookmarks/BookmarkButton";
 import { MemorizedButton } from "@/features/memorization/MemorizedButton";
@@ -12,6 +14,7 @@ import { useImmersive, usePreferences, usePreferencesHydrated, useProgress, useP
 import { progressSelectors } from "@/stores/progress";
 import { preferenceSelectors } from "@/stores/preferences";
 import { NameNavigation, usePendingNameKeys } from "./NameNavigation";
+import { getNamePath, getNameReading, type NameRouteParams } from "./name-route";
 import { PreferredNameArt } from "./PreferredNameArt";
 import { useAutoPlay } from "./useAutoPlay";
 import { AutoPlaySettingsDialog } from "./AutoPlaySettingsDialog";
@@ -48,29 +51,41 @@ export function NamePage({ name, linkToName = false }: { name: NameRecord; linkT
 // A cold route can stream its loading boundary before the page. Keep the same
 // Name there without consuming focus or the queued restart meant for the page.
 export function PendingAutoPlayExit({ children }: { children: ReactNode }) {
-  const { slug } = useParams<{ slug: string }>();
+  const { slug } = useParams<NameRouteParams>();
   usePendingNameKeys(slug);
   const [name] = useState(() => focusArrival?.slug === slug ? getNameBySlug(slug) : undefined);
   return name && name.slug === slug ? <NameExplorer initialName={name} linkToName={false} pending /> : children;
 }
 
-function NameContent({ name, preview = false, homeEntrance }: {
+function readingSource(name: NameRecord, sourceUrl?: string) {
+  const url = parseNameSource(sourceUrl);
+  if (!url || name.quranReferences.some(ref => ref.sourceUrl === url.href)) return null;
+  return <a href={url.href}><bdi dir="ltr">{url.hostname}</bdi></a>;
+}
+
+function NamePreview({ name }: { name: NameRecord }) {
+  const { meaning } = getNameReading(name, useLocale());
+  return <NameContent name={name} meaning={meaning} preview />;
+}
+
+function NameContent({ name, meaning, preview = false, homeEntrance }: {
   name: NameRecord;
+  meaning: ReturnType<typeof getNameReading>["meaning"];
   preview?: boolean;
   homeEntrance?: boolean;
 }) {
-  const meaning = getNameTranslation(name, "en")?.meaning;
+  const t = useTranslations("Reader");
   return (
     <>
       <PreferredNameArt name={name} homeEntrance={homeEntrance} />
-      {preview ? <span className={styles.title}>{name.transliteration}</span>
-        : <h1 className={styles.title} tabIndex={-1}>{name.transliteration}</h1>}
-      {meaning && (
+      {preview ? <span className={styles.title} lang="ar-Latn" dir="ltr">{name.transliteration}</span>
+        : <h1 className={styles.title} lang="ar-Latn" dir="ltr" tabIndex={-1}>{name.transliteration}</h1>}
+      {(meaning || name.quranReferences.length > 0) && (
         <p className={styles.meaning} data-name-meaning={preview ? undefined : ""}>
-          {meaning.text}
+          {meaning && <bdi {...getTextAttributes(meaning.locale)}>{meaning.text}</bdi>}
           {name.quranReferences.map(({ surah, ayah, wording, sourceUrl }) => (
             <a key={sourceUrl} href={sourceUrl}>
-              Qur’an {surah}:{ayah}{wording === "related-form" && " (related form)"}
+              {t(wording === "related-form" ? "relatedVerse" : "verse", { surah, ayah })}
             </a>
           ))}
         </p>
@@ -85,6 +100,8 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
   pending?: boolean;
 }) {
   const router = useRouter();
+  const t = useTranslations("Reader");
+  const credits = useTranslations("Credits");
   const animation = useMotionPreference();
   const pace = usePreferences(preferenceSelectors.autoPlayPace);
   const customPace = usePreferences(preferenceSelectors.autoPlayCustomPace);
@@ -114,7 +131,9 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
   const pendingArrival = useRef<typeof focusArrival>(null);
   const name = names[index];
   const { id, slug, arabic, transliteration, pronunciation } = name;
-  const { meaning, explanation } = getNameTranslation(name, "en") ?? {};
+  const locale = useLocale();
+  const { meaning, explanation } = getNameReading(name, locale);
+  const meaningSource = readingSource(name, meaning?.sourceUrl);
   const previous = names[index - 1];
   const next = names[index + 1];
 
@@ -143,12 +162,12 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
       if (cancelled || pendingArrival.current !== request) return;
       pendingArrival.current = null;
       focusArrival = request;
-      startRouteTransition(() => router.replace(`/names/${slug}`, { scroll: false }));
+      startRouteTransition(() => router.replace(getNamePath(locale, slug), { scroll: false }));
     }
     if (reveal.length) void Promise.allSettled(reveal.map(item => item.finished)).then(replace);
     else replace();
     return () => { cancelled = true; };
-  }, [playing, router, slug, startRouteTransition]);
+  }, [locale, playing, router, slug, startRouteTransition]);
 
   const finishReading = useCallback(() => {
     if (next) setPhase("outgoing");
@@ -169,7 +188,7 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
   const { paused, setManualPause } = useAutoPlay(
     reading, getAutoPlayReadingMs(playbackSettings), finishReading, setReadingTiming, animation === "system",
   );
-  const playLabel = !playing ? "Auto Play" : paused ? "Resume" : "Pause";
+  const playLabel = t(!playing ? "autoPlay" : paused ? "resume" : "pause");
 
   const beginPlayback = useCallback((settings: AutoPlaySettings) => {
     pendingArrival.current = null;
@@ -256,14 +275,16 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
     };
   }, [immersive, paused, playing, setImmersive, stop]);
 
-  const position = `Name ${index + 1} of ${names.length}`;
+  const format = useFormatter();
+  const counterNumber = (value: number) => format.number(value, { minimumIntegerDigits: 2 });
+  const position = t("position", { current: index + 1, total: names.length });
   const counter = (
     <span aria-hidden="true" className={styles.counter}>
-      <span className={styles.number} data-before={String(index).padStart(2, "0")} data-after={String(index + 2).padStart(2, "0")}>
-        <span>{String(index + 1).padStart(2, "0")}</span>
+      <span className={styles.number} data-before={counterNumber(index)} data-after={counterNumber(index + 2)}>
+        <span>{counterNumber(index + 1)}</span>
       </span>
       <span>/</span>
-      <span>{names.length}</span>
+      <span>{format.number(names.length)}</span>
     </span>
   );
 
@@ -277,7 +298,7 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
     >
       {immersive && (
         <button type="button" autoFocus className={styles.restore} aria-keyshortcuts="Escape"
-          onClick={() => setImmersive(false)}>Show controls</button>
+          onClick={() => setImmersive(false)}>{t("showControls")}</button>
       )}
       <NameNavigation
         key={slug}
@@ -290,14 +311,14 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
         playbackTransition={playbackSettings.transition}
         onNameReady={markReady}
         onExitComplete={showNext}
-        previous={previous && { ...previous, preview: <NameContent name={previous} preview /> }}
-        next={next && { ...next, preview: <NameContent name={next} preview /> }}
+        previous={previous && { ...previous, preview: <NamePreview name={previous} /> }}
+        next={next && { ...next, preview: <NamePreview name={next} /> }}
         position={linkToName && !playing && slug === initialName.slug ? (
           <PageLink
             inert={immersive}
             className={styles.position}
             href={`/names/${slug}`}
-            aria-label={`${position}: Open ${transliteration}`}
+            aria-label={t("openName", { position, name: transliteration })}
           >
             {counter}
           </PageLink>
@@ -308,10 +329,11 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
           </p>
         )}
       >
-        <NameContent name={name} homeEntrance={linkToName && slug === initialName.slug} />
+        <NameContent name={name} meaning={meaning} homeEntrance={linkToName && slug === initialName.slug} />
       </NameNavigation>
       <p className="sr-only" role="status">
-        {playing && readySlug === slug && <>{position}. <span lang="ar">{arabic}</span> {transliteration}. {meaning?.text}</>}
+        {playing && readySlug === slug && <>{position}. <bdi lang="ar">{arabic}</bdi> <bdi lang="ar-Latn">{transliteration}</bdi>.
+          {meaning && <> <bdi {...getTextAttributes(meaning.locale)}>{meaning.text}</bdi></>}</>}
       </p>
       <footer inert={immersive} className={styles.nameFooter}>
         <div
@@ -326,7 +348,7 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
           onClick={() => setTipsDismissed(true)}
           onFocus={() => setTipsDismissed(false)}
         >
-          <div className={actions.bar} role="group" aria-label={playing ? "Auto Play controls" : "Name controls"}>
+          <div className={actions.bar} role="group" aria-label={t(playing ? "autoPlayControls" : "controls")}>
             <div className={actions.side} inert={playing}>
               <AutoPlaySettingsDialog />
             </div>
@@ -351,8 +373,8 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
               )}
             </div>
             <button className={`${actions.control} ${actions.exit}`} inert={!playing} type="button"
-              onClick={() => stop(paused)} aria-label="Exit" aria-keyshortcuts="Escape" data-tooltip="Exit Auto Play">
-              <X aria-hidden="true" /> Exit
+              onClick={() => stop(paused)} aria-label={t("exit")} aria-keyshortcuts="Escape" data-tooltip={t("exitAutoPlay")}>
+              <X aria-hidden="true" /> <span>{t("exit")}</span>
             </button>
             <div className={actions.side} inert={playing}>
               <BookmarkButton id={id} name={transliteration} iconOnly />
@@ -361,35 +383,51 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
           </div>
         </div>
         <details key={slug} inert={playing} className={actions.attribution} data-home-entrance="credits">
-          <summary>Sources and media credits</summary>
-          {explanation && <p>{explanation.text}</p>}
-          <p>
-            <a href="https://sunnah.com/bukhari:7392">Sahih al-Bukhari 7392</a> mentions 99 Names without listing them.
-            Darussalam grades the report listing Names in <a href="https://sunnah.com/tirmidhi:3507">Jamiʿ at-Tirmidhi 3507</a> as weak.
-            Lists vary, and Allah’s Names are <a href="https://islamqa.info/en/answers/41003">not limited to 99</a>.
-            The English meanings are brief study aids.
+          <summary>{credits("title")}</summary>
+          {meaning && meaningSource && <p {...getTextAttributes(meaning.locale)}>{meaning.text} {meaningSource}</p>}
+          {explanation && <p {...getTextAttributes(explanation.locale)}>
+            {explanation.text} {readingSource(name, explanation.sourceUrl)}
+          </p>}
+          <p dir="auto">
+            {credits.rich("sources", {
+              bukhari: text => <a href="https://sunnah.com/bukhari:7392">{text}</a>,
+              tirmidhi: text => <a href="https://sunnah.com/tirmidhi:3507">{text}</a>,
+              limits: text => <a href="https://islamqa.info/en/answers/41003">{text}</a>,
+            })}
           </p>
           {pronunciation && (
             <p>
-              Recording <a href={pronunciation.sourceUrl}>credited to {pronunciation.credit}</a>
+              {credits.rich("recording", {
+                source: text => <a href={pronunciation.sourceUrl}>{text}</a>,
+                author: pronunciation.credit,
+              })}
               {" · "}<a href={pronunciation.licenseUrl}>CC BY-SA 4.0</a>
             </p>
           )}
           <p>
-            <a href="https://commons.wikimedia.org/wiki/File:Waning_Crescent_(15797501110).jpg">Waning Crescent</a>
-            {" and "}<a href="https://commons.wikimedia.org/wiki/File:Full_Moon_(15984763045).jpg">Full Moon</a>
-            {" by NASA Goddard Space Flight Center · "}<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>
-            {" · Resized, rotated and color adjusted"}
+            {credits.rich("moon", {
+              crescent: () => <a href="https://commons.wikimedia.org/wiki/File:Waning_Crescent_(15797501110).jpg">Waning Crescent</a>,
+              full: () => <a href="https://commons.wikimedia.org/wiki/File:Full_Moon_(15984763045).jpg">Full Moon</a>,
+              author: "NASA Goddard Space Flight Center",
+            })}
+            {" · "}<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>
+            {" · "}{credits("moonChanges")}
           </p>
           <p>
-            <a href="https://commons.wikimedia.org/wiki/File:The_Sun_in_white_light.jpg">The Sun in white light</a>
-            {" by Matúš Motlo · "}<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
-            {" · Resized, cropped and color adjusted"}
+            {credits.rich("sun", {
+              sun: () => <a href="https://commons.wikimedia.org/wiki/File:The_Sun_in_white_light.jpg">The Sun in white light</a>,
+              author: "Matúš Motlo",
+            })}
+            {" · "}<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+            {" · "}{credits("sunChanges")}
           </p>
           <p>
-            Star data adapted from <a href="https://github.com/astronexus/HYG-Database/tree/main/hyg/CURRENT">HYG v4.1</a>
-            {" by David Nash (Astronexus) · "}<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
-            {" · "}<a href="/assets/environments/milky-way/stars.txt">Changes</a>
+            {credits.rich("stars", {
+              catalog: () => <a href="https://github.com/astronexus/HYG-Database/tree/main/hyg/CURRENT">HYG v4.1</a>,
+              author: "David Nash (Astronexus)",
+            })}
+            {" · "}<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+            {" · "}<a href="/assets/environments/milky-way/stars.txt">{credits("changes")}</a>
           </p>
         </details>
       </footer>

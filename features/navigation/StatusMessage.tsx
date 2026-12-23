@@ -28,7 +28,7 @@ export function StatusMessage({ message, className, id }: {
     <div ref={region} id={id} role="status" className={`${styles.status} ${className}`} data-visible={!!message}>
       {text && (
         <div className={styles.clip} aria-hidden={!message}>
-          <span key={text}>{text}</span>
+          <span key={text}><bdi>{text}</bdi></span>
         </div>
       )}
     </div>

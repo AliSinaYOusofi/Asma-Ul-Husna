@@ -1,0 +1,142 @@
+{
+  "Metadata": { "description": "", "imageAlt": "", "nameWithMeaning": "", "name": "" },
+  "Common": {
+    "progressSaveFailed": "",
+    "browseNames": "",
+    "closeSettings": "",
+    "closeAutoPlaySettings": "",
+    "settingsSaveFailed": ""
+  },
+  "Navigation": {
+    "skipToContent": "",
+    "mainMenu": "",
+    "mainNavigation": "",
+    "immersiveMode": "",
+    "immersiveHint": "",
+    "switchTheme": "",
+    "toggleTheme": "",
+    "names": "",
+    "study": "",
+    "bookmarks": "",
+    "settings": ""
+  },
+  "Settings": {
+    "ambient": {
+      "title": "",
+      "off": "",
+      "wind": "",
+      "rain": "",
+      "water": "",
+      "volume": "",
+      "startFailed": ""
+    },
+    "appearance": "", "environment": "", "colorMode": "", "calligraphy": "", "motion": "",
+    "environments": { "sky": "", "desert": "", "ocean": "", "valley": "", "earth": "" },
+    "colorModes": { "light": "", "dark": "", "system": "" }, "motionOptions": { "system": "", "reduced": "" },
+    "language": "", "textLanguage": "",
+    "pronunciationAudio": "", "mutePlayback": "", "volume": ""
+  },
+  "MemorizedNames": {
+    "title": "",
+    "progress": "",
+    "empty": ""
+  },
+  "ReviewHistory": {
+    "title": "",
+    "empty": "",
+    "nameRemembered": "",
+    "nameNeedsPractice": "",
+    "meaningRemembered": "",
+    "meaningNeedsPractice": "",
+    "showOlder": ""
+  },
+  "DailyGoal": {
+    "title": "", "progress": "", "saved": "", "cleared": "",
+    "reviewed": "", "target": "", "status": "",
+    "deviceOnly": "", "perDay": "", "save": "", "clear": "",
+    "invalid": ""
+  },
+  "Flashcard": {
+    "position": "", "progress": "", "endReview": "",
+    "namePrompt": "", "meaningPrompt": "",
+    "nameHint": "", "meaningHint": "",
+    "nameRating": "", "meaningRating": "",
+    "reveal": "", "needsPractice": "", "remembered": "", "viewName": ""
+  },
+  "Study": {
+    "ended": "",
+    "complete": "",
+    "skipped": "",
+    "noMeanings": "",
+    "caughtUp": "",
+    "doneToday": "",
+    "title": "", "loading": "", "review": "", "startReview": "",
+    "practiceMode": "", "recallMeaning": "", "recallName": "",
+    "modeHelp": "", "ready": ""
+  },
+  "Bookmarks": {
+    "loading": "",
+    "savedCount": "",
+    "emptyTitle": "",
+    "emptyDescription": ""
+  },
+  "NameDirectory": {
+    "title": "",
+    "actions": ""
+  },
+  "NameActions": {
+    "bookmark": "",
+    "removeBookmark": "",
+    "bookmarkName": "",
+    "memorized": "",
+    "markMemorized": "",
+    "unmarkMemorized": "",
+    "markMemorizedName": ""
+  },
+  "Pronunciation": {
+    "listen": "",
+    "loading": "",
+    "loadingShort": "",
+    "pause": "",
+    "pauseShort": "",
+    "namedAction": "",
+    "playbackFailed": ""
+  },
+  "Credits": {
+    "moon": "", "moonChanges": "", "sun": "", "sunChanges": "",
+    "stars": "", "changes": "", "adapted": "",
+    "title": "",
+    "sources": "",
+    "recording": ""
+  },
+  "Reader": {
+    "verse": "",
+    "relatedVerse": "",
+    "loading": "",
+    "position": "", "openName": "",
+    "navigation": "", "previous": "", "next": "",
+    "previousDisabled": "", "nextDisabled": "",
+    "controls": "", "autoPlayControls": "", "showControls": "",
+    "autoPlay": "", "pause": "", "resume": "", "exit": "", "exitAutoPlay": ""
+  },
+  "AutoPlaySettings": {
+    "title": "",
+    "pace": "",
+    "timePerName": "",
+    "preset": "",
+    "defaultPreset": "",
+    "custom": "", "duration": "", "unit": "",
+    "units": { "seconds": "", "minutes": "", "hours": "" },
+    "invalidDuration": "",
+    "transition": "",
+    "transitions": { "calligraphy": "", "fade": "" }
+  },
+  "PageError": {
+    "title": "",
+    "retry": ""
+  },
+  "NotFound": {
+    "name": "",
+    "title": ""
+  }
+}
