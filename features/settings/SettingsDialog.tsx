@@ -1,29 +1,44 @@
 "use client";
 
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useLayoutEffect, useRef, type RefObject } from "react";
 import { useMotionPreference, usePreferencesHydrated } from "@/stores/StoreProvider";
 import { SettingsForm } from "./SettingsForm";
 import popup from "./Popup.module.css";
 import styles from "./Settings.module.css";
 
-function positionPanel(panel: HTMLDivElement, button: HTMLButtonElement | null) {
-  if (!button) return;
-  const { bottom, right, width } = button.getBoundingClientRect();
-  // At a responsive breakpoint the old trigger can be hidden for one render.
-  if (!width) return;
-  const viewportWidth = document.documentElement.clientWidth;
-  panel.style.setProperty("--settings-anchor", `${width / 2}px`);
-  panel.style.setProperty("--settings-top", `${Math.max(12, bottom + 8)}px`);
-  panel.style.setProperty("--settings-right", `${Math.max(12, viewportWidth - right)}px`);
+// The destination locale mounts a different header. Hand off the open panel once.
+let pendingPanel: { path: string; scrollTop: number; dismissed: boolean } | null = null;
+
+function clearSettingsHash() {
+  if (window.location.hash === "#settings") {
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
 }
 
-export function SettingsDialog({ trigger, menu }: {
+function positionPanel(panel: HTMLDivElement, button: HTMLButtonElement | null) {
+  if (!button) return;
+  const { bottom, left, right, width } = button.getBoundingClientRect();
+  // At a responsive breakpoint the old trigger can be hidden for one render.
+  if (!width) return;
+  const end = getComputedStyle(button).direction === "rtl" ? left : document.documentElement.clientWidth - right;
+  panel.style.setProperty("--trigger-center", `${end + width / 2}px`);
+  panel.style.setProperty("--trigger-bottom", `${bottom}px`);
+  panel.style.setProperty("--trigger-end", `${end}px`);
+}
+
+export function SettingsDialog({ id, trigger, menu }: {
+  id: string;
   trigger: RefObject<HTMLButtonElement | null>;
   menu?: RefObject<HTMLElement | null>;
 }) {
+  const t = useTranslations("Common");
+  const navigation = useTranslations("Navigation");
   const dialog = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
+  const restoreAfterResize = useRef(false);
   const animation = useMotionPreference();
   const ready = usePreferencesHydrated();
 
@@ -32,8 +47,16 @@ export function SettingsDialog({ trigger, menu }: {
 
     function openFromLink() {
       const panel = dialog.current;
-      if (window.location.hash !== "#settings" || !panel || panel.matches(":popover-open")) return;
+      if (!panel || panel.matches(":popover-open")) return;
       if (!trigger.current?.getClientRects().length) return;
+      if (pendingPanel?.path !== window.location.pathname) pendingPanel = null;
+      if (pendingPanel?.dismissed) {
+        pendingPanel = null;
+        clearSettingsHash();
+        trigger.current.focus({ preventScroll: true });
+        return;
+      }
+      if (!pendingPanel && window.location.hash !== "#settings") return;
 
       trigger.current?.focus({ preventScroll: true });
       panel.showPopover();
@@ -43,14 +66,36 @@ export function SettingsDialog({ trigger, menu }: {
       if (dialog.current?.matches(":popover-open")) positionPanel(dialog.current, trigger.current);
     }
 
+    function onResize() {
+      reposition();
+      // Wrapping rows or rotating a phone can push the focused control below the panel.
+      const active = document.activeElement;
+      if (active && content.current?.contains(active) && dialog.current?.matches(":popover-open")) {
+        active.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+      }
+    }
+
+    if (restoreAfterResize.current) {
+      restoreAfterResize.current = false;
+      const active = document.activeElement;
+      if (active === document.body || dialog.current?.contains(active)) {
+        trigger.current?.focus({ preventScroll: true });
+      }
+    }
     openFromLink();
-    reposition();
+    onResize();
+    // Font loading and changes to neighboring controls can move the trigger.
+    const observer = new ResizeObserver(reposition);
+    const button = trigger.current;
+    if (button) observer.observe(button);
+    if (button?.parentElement) observer.observe(button.parentElement);
     window.addEventListener("hashchange", openFromLink);
-    window.addEventListener("resize", reposition);
+    window.addEventListener("resize", onResize);
     window.addEventListener("scroll", reposition, { passive: true });
     return () => {
+      observer.disconnect();
       window.removeEventListener("hashchange", openFromLink);
-      window.removeEventListener("resize", reposition);
+      window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", reposition);
     };
   }, [ready, trigger]);
@@ -58,12 +103,12 @@ export function SettingsDialog({ trigger, menu }: {
   return (
     <div
       ref={dialog}
-      id="settings-dialog"
+      id={id}
       role="dialog"
       popover="auto"
       className={`${styles.dialog} ${popup.popup}`}
       data-animation={animation}
-      aria-labelledby="settings-title"
+      aria-labelledby={`${id}-title`}
       onBeforeToggle={(event) => {
         if (event.newState !== "open") return;
         const panel = event.currentTarget;
@@ -81,32 +126,46 @@ export function SettingsDialog({ trigger, menu }: {
       }}
       onToggle={(event) => {
         if (event.newState === "open") {
-          closeButton.current?.focus({ preventScroll: true });
+          if (pendingPanel?.path === window.location.pathname && content.current) {
+            content.current.scrollTop = pendingPanel.scrollTop;
+            pendingPanel = null;
+            document.getElementById(`${id}-language`)?.focus();
+          } else {
+            if (pendingPanel) pendingPanel.dismissed = false;
+            closeButton.current?.focus({ preventScroll: true });
+          }
         } else {
-          if (document.activeElement === document.body || menu?.current?.contains(document.activeElement)) {
-            trigger.current?.focus({ preventScroll: true });
+          // A hidden route must not clear another locale's hash. During a resize
+          // the header can still be visible while its previous trigger is hidden.
+          if (!event.currentTarget.parentElement?.getClientRects().length) return;
+          const active = document.activeElement;
+          if (active === document.body || event.currentTarget.contains(active) || menu?.current?.contains(active)) {
+            if (trigger.current?.getClientRects().length) trigger.current.focus({ preventScroll: true });
+            else restoreAfterResize.current = true;
           }
-          if (window.location.hash === "#settings") {
-            window.history.replaceState(null, "", window.location.pathname + window.location.search);
-          }
+          // Replacing history mid-switch cancels the pending Next.js navigation.
+          if (pendingPanel) pendingPanel.dismissed = true;
+          else clearSettingsHash();
         }
       }}
     >
       <header className={styles.dialogHeader}>
-        <h2 id="settings-title">Settings</h2>
+        <h2 id={`${id}-title`}>{navigation("settings")}</h2>
         <button
           ref={closeButton}
           className={styles.close}
           type="button"
-          aria-label="Close settings"
-          popoverTarget="settings-dialog"
+          aria-label={t("closeSettings")}
+          popoverTarget={id}
           popoverTargetAction="hide"
         >
           <X size={20} aria-hidden="true" />
         </button>
       </header>
-      <div className={styles.dialogContent}>
-        <SettingsForm />
+      <div ref={content} className={styles.dialogContent}>
+        <SettingsForm id={id} onLanguageSwitch={(path) => {
+          pendingPanel = { path, scrollTop: content.current?.scrollTop ?? 0, dismissed: false };
+        }} />
       </div>
     </div>
   );

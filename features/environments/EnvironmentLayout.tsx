@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type TransitionEvent } from "react";
 import { useSelectedLayoutSegments } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { usePreferences, usePreferencesHydrated, useMotionPreference } from "@/stores/StoreProvider";
 import { preferenceSelectors } from "@/stores/preferences";
 import { environments } from "./registry";
@@ -26,6 +27,7 @@ function trackThemeTransition(event: TransitionEvent<HTMLDivElement>) {
 }
 
 export function EnvironmentLayout({ children }: { children: ReactNode }) {
+  const credits = useTranslations("Credits");
   const segments = useSelectedLayoutSegments();
   const usesPaperLayout = segments.length === 1 && (
     segments[0] === "names" || segments[0] === "study" || segments[0] === "bookmarks"
@@ -145,7 +147,7 @@ export function EnvironmentLayout({ children }: { children: ReactNode }) {
             <span>
               <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>
               {" · "}<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
-              {" · "}<a href="/assets/environments/earth/credits.txt">Adapted</a>
+              {" · "}<a href="/assets/environments/earth/credits.txt">{credits("adapted")}</a>
             </span>
           </small>
         )}

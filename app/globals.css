@@ -1,14 +1,41 @@
 @import "tailwindcss";
 
+/* Follow the nearest explicit layout direction, even inside mixed-language text.
+   Multiply only directional X offsets by --inline-sign. */
+:where(:root, [dir="ltr"]) {
+  --inline-sign: 1;
+  --safe-inline-start: env(safe-area-inset-left, 0px);
+  --safe-inline-end: env(safe-area-inset-right, 0px);
+}
+
+:where([dir="rtl"]) {
+  --inline-sign: -1;
+  --safe-inline-start: env(safe-area-inset-right, 0px);
+  --safe-inline-end: env(safe-area-inset-left, 0px);
+}
+
 :root {
-  --type-display: "Cormorant Garamond Variable", Georgia, "Times New Roman", serif;
-  --type-ui: "Inter Variable", Arial, Helvetica, sans-serif;
   --font-amiri: Amiri;
+  /* Keep Latin glyphs in their original faces, including transliterated Names. */
+  --type-display: "Cormorant Garamond Variable", var(--font-amiri), Georgia, "Times New Roman", serif;
+  --type-ui: "Inter Variable", var(--font-amiri), Arial, Helvetica, sans-serif;
   color-scheme: light dark;
   --background: light-dark(#adc9e1, #06102a);
   --foreground: light-dark(#171717, #ededed);
   background: var(--background);
 }
+
+/* Reset at language boundaries so fallback text and transliterations keep their own spacing. */
+:where([lang]) {
+  --arabic-line-height: initial;
+  --display-line-height: initial;
+}
+:where([lang="ar"]) {
+  --arabic-line-height: 1.5;
+  --display-line-height: var(--arabic-line-height);
+}
+/* Allow room for dotted capitals and accents on wrapped headings. */
+:where([lang="tr"]) { --display-line-height: 1.15; }
 
 @theme inline {
   --color-background: var(--background);
@@ -107,6 +134,12 @@ html:active-view-transition-type(remove-name) [data-saved-names] > li {
   from { opacity: 0; translate: 0 10px; }
 }
 
+/* Both the snapshot and live reader exits follow the document's reading direction. */
+:root {
+  --name-exit-previous: calc(var(--inline-sign) * min(4vw, 36px));
+  --name-exit-next: calc(-1 * var(--name-exit-previous));
+}
+
 @media (prefers-reduced-motion: no-preference) {
   /* Snapshot only the departing Name. The new ink draws on the live page. */
   @supports selector(:active-view-transition-type(name-next)) {
@@ -116,12 +149,12 @@ html:active-view-transition-type(remove-name) [data-saved-names] > li {
   }
 
   ::view-transition-old(departing-name) {
-    --exit-x: max(-4vw, -36px);
+    --exit-x: var(--name-exit-next);
     animation: name-out 200ms cubic-bezier(.4, 0, .7, 1) both;
   }
 
   html:active-view-transition-type(name-previous)::view-transition-old(departing-name) {
-    --exit-x: min(4vw, 36px);
+    --exit-x: var(--name-exit-previous);
   }
 }
 

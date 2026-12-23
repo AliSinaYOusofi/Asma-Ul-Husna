@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { createJiti } from "jiti";
 import { versionedLocalStorage } from "./local-storage.ts";
 
 function withStorage(context) {
@@ -19,6 +20,46 @@ function withStorage(context) {
   });
   return entries;
 }
+
+test("legacy languages are discarded while valid settings survive migration and reload", async (context) => {
+  const { createPreferencesStore, preferenceStorage } = await createJiti(import.meta.url).import("./preferences.ts");
+  const { key, version } = preferenceStorage;
+  const entries = withStorage(context);
+  for (const language of ["en", "tr", "ar", "xx", "__proto__", null, ["ar"], {}]) {
+    const state = { language, colorMode: "dark", audioVolume: 2, audioMuted: true };
+    entries.set(key, JSON.stringify({ version: 1, state }));
+    const store = createPreferencesStore();
+    const defaults = store.getState().preferences;
+    await store.persist.rehydrate();
+    const expected = { ...defaults, colorMode: "dark", audioMuted: true };
+    assert.equal("language" in store.getState().preferences, false);
+    assert.deepEqual(store.getState().preferences, expected);
+    assert.deepEqual(JSON.parse(entries.get(key)), { version, state: expected });
+    const reloaded = createPreferencesStore();
+    await reloaded.persist.rehydrate();
+    assert.deepEqual(reloaded.getState().preferences, expected);
+  }
+});
+
+test("stale language fields cannot return through another tab or a failed write", async (context) => {
+  const { createPreferencesStore, preferenceStorage } = await createJiti(import.meta.url).import("./preferences.ts");
+  const { key, version } = preferenceStorage;
+  const entries = withStorage(context);
+  const store = createPreferencesStore();
+  entries.set(key, JSON.stringify({ state: { language: "tr", audioMuted: true } }));
+  await store.persist.rehydrate();
+  assert.equal(store.getState().preferences.audioMuted, true);
+  assert.equal("language" in JSON.parse(entries.get(key)).state, false);
+
+  entries.set(key, JSON.stringify({ version, state: { language: "ar", colorMode: "dark" } }));
+  assert.equal(store.getState().updatePreferences({ audioVolume: 0.5 }), true);
+  assert.equal(store.getState().preferences.colorMode, "dark");
+  assert.equal("language" in JSON.parse(entries.get(key)).state, false);
+  context.mock.method(window.localStorage, "setItem", () => { throw new Error("Storage unavailable"); });
+  assert.equal(store.getState().updatePreferences({ audioMuted: true }), false);
+  assert.equal(store.getState().preferences.audioMuted, true);
+  assert.equal("language" in store.getState().preferences, false);
+});
 
 test("independent storage adapters detect edits and clearing exactly once", (context) => {
   withStorage(context);

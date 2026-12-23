@@ -10,10 +10,12 @@ type LoadingRevealProps = {
 
 export function LoadingReveal({ ready, label, placeholder, children }: LoadingRevealProps) {
   return (
-    <div className={styles.region} aria-busy={!ready}>
+    <>
       {!ready && <span className="sr-only" role="status">{label}</span>}
-      <div className={styles.placeholder} aria-hidden="true">{placeholder}</div>
-      <div className={styles.content}>{ready && children}</div>
-    </div>
+      <div className={styles.region} aria-busy={!ready}>
+        <div className={styles.placeholder} aria-hidden="true">{placeholder}</div>
+        <div className={styles.content}>{ready && children}</div>
+      </div>
+    </>
   );
 }

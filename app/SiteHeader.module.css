@@ -1,11 +1,12 @@
 .header {
+  --header-gutter: clamp(0.875rem, 4vw, 3rem);
   --gold: var(--sky-header-gold, var(--theme-accent));
   color: var(--sky-header-ink, inherit);
   display: grid;
-  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  grid-template-columns: minmax(max-content, 1fr) fit-content(45%) minmax(min-content, 1fr);
   align-items: center;
   column-gap: clamp(1rem, 3vw, 2.75rem);
-  inline-size: min(85rem, calc(100% - 2 * clamp(0.875rem, 4vw, 3rem)));
+  inline-size: min(85rem, calc(100% - 2 * var(--header-gutter)));
   margin-inline: auto;
   padding-block: 0.375rem;
 }
@@ -63,7 +64,8 @@
 .links {
   position: relative;
   display: flex;
-  align-items: center;
+  min-inline-size: 0;
+  align-items: stretch;
   justify-content: center;
   gap: clamp(1.125rem, 3vw, 2.5rem);
 }
@@ -75,11 +77,22 @@
   min-block-size: 2.75rem;
   font-size: 0.8125rem;
   font-weight: 500;
-  line-height: 1.2;
-  white-space: nowrap;
+  line-height: var(--arabic-line-height, 1.2);
+  overflow-wrap: anywhere;
+  text-align: start;
 }
 
 .brand, .item { position: relative; }
+
+.links .item, .settings {
+  min-inline-size: 0;
+  padding-block: 0.5rem;
+}
+
+.item bdi {
+  min-inline-size: 0;
+  text-align: match-parent;
+}
 
 .links::after, .links .item::after, .brand::after, .settings::after {
   content: "";
@@ -96,7 +109,7 @@
 .brand::after { inset-inline-start: 2.25rem; }
 .settings::after { inset-inline-start: 1.375rem; }
 .links::after {
-  inset-inline-end: auto;
+  right: auto; /* offsetLeft measures from the left in both directions. */
   inline-size: var(--active-width, 0px);
   translate: var(--active-x, 0px) 0;
 }
@@ -139,6 +152,7 @@
 }
 
 .utilities {
+  max-inline-size: 100%;
   display: flex;
   align-items: center;
   gap: 0.25rem;
@@ -150,6 +164,7 @@
 }
 
 .settings svg {
+  flex: none;
   color: var(--gold);
 }
 
@@ -160,7 +175,7 @@
 }
 
 .immersive svg { color: var(--gold); }
-.immersive, .themeToggle { border-radius: 50%; }
+.immersive, .themeToggle { flex: none; border-radius: 50%; }
 
 @media (hover: hover) {
   :is(.immersive, .themeToggle):hover { background-color: color-mix(in srgb, var(--gold) 12%, transparent); }
@@ -271,15 +286,20 @@
   .nav {
     --popup-open: 300ms;
     --popup-close: 225ms;
+    --menu-top: calc(3.5rem + env(safe-area-inset-top, 0px));
+    /* Mirror the animation around the center of the 2.75rem trigger. */
+    --popup-origin: calc(50% + var(--inline-sign) * (50% - 1.375rem)) top;
     --gold: color-mix(in srgb, #88581c, #f0cd8f var(--theme-ink));
     position: fixed;
-    inset: calc(3.5rem + env(safe-area-inset-top)) max(0.875rem, 4vw, env(safe-area-inset-right)) auto auto;
+    inset: auto;
+    inset-block-start: var(--menu-top);
+    inset-inline-end: calc(var(--safe-inline-end) + var(--header-gutter));
     display: none;
     grid-template-columns: minmax(0, 1fr);
     margin: 0;
     padding: 0.5rem;
-    inline-size: min(15rem, 92vw);
-    max-block-size: calc(100dvh - 4.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    inline-size: min(15rem, 100% - var(--safe-inline-start) - var(--safe-inline-end) - 2 * var(--header-gutter));
+    max-block-size: calc(100dvh - var(--menu-top) - 1rem - env(safe-area-inset-bottom, 0px));
     overflow-y: auto;
     overscroll-behavior: contain;
     color: color-mix(in srgb, #0b3045, #fff4de var(--theme-ink));
@@ -299,7 +319,8 @@
 
   .links::after, .settings::after { display: none; }
   .links .item::after {
-    inset: 25% auto 25% .25rem;
+    inset: 25% auto;
+    inset-inline-start: .25rem;
     inline-size: 3px;
     block-size: auto;
     scale: 1 0;
@@ -336,6 +357,7 @@
   }
 
   .immersive, .immersive:hover { justify-content: start; border-radius: 0.75rem; }
+  .item svg { flex: none; }
   .links svg, .themeLabel { display: block; }
   .links svg, .settings svg { color: var(--gold); inline-size: 1.125rem; }
   .themeToggle { grid-template-columns: 1.125rem auto; justify-items: start; }

@@ -4,17 +4,20 @@ import { PageLink } from "@/features/navigation/PageTransition";
 import { LoadingReveal } from "@/features/navigation/LoadingReveal";
 import { ResultSwitch } from "@/features/navigation/ResultSwitch";
 import { ArrowRight, Bookmark } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useLayoutEffect, useRef } from "react";
-import { NameCard, nameCards } from "@/features/names/NameCard";
+import { NameCard, useNameCards } from "@/features/names/NameCard";
 import { progressSelectors } from "@/stores/progress";
 import { useProgress, useProgressHydrated } from "@/stores/StoreProvider";
 import cards from "../names/NameDirectory.module.css";
 import styles from "./Bookmarks.module.css";
 
 export function BookmarkList() {
+  const common = useTranslations("Common");
+  const t = useTranslations("Bookmarks");
   const bookmarkedIds = useProgress(progressSelectors.bookmarkedNameIds);
   const hydrated = useProgressHydrated();
-  const bookmarkedNames = nameCards.filter(({ id }) => bookmarkedIds.includes(id));
+  const bookmarkedNames = useNameCards(bookmarkedIds);
   const list = useRef<HTMLUListElement>(null);
   const browse = useRef<HTMLAnchorElement>(null);
   const focusAfterRemoval = useRef<number | null>(null);
@@ -25,13 +28,13 @@ export function BookmarkList() {
     focusAfterRemoval.current = null;
 
     const links = list.current?.querySelectorAll<HTMLAnchorElement>("li > a");
-    const next = bookmarkedIds.length ? links?.[Math.min(index, links.length - 1)] : browse.current;
+    const next = bookmarkedNames.length ? links?.[Math.min(index, links.length - 1)] : browse.current;
     next?.focus();
-  }, [bookmarkedIds]);
+  }, [bookmarkedNames]);
 
   return (
     <div className={styles.collection}>
-      <LoadingReveal ready={hydrated} label="Loading bookmarks…" placeholder={
+      <LoadingReveal ready={hydrated} label={t("loading")} placeholder={
         <>
           <div className={styles.countSkeleton} />
           <div className={`${cards.list} ${styles.savedList} ${styles.skeleton}`}>
@@ -40,15 +43,15 @@ export function BookmarkList() {
         </>
       }>
         <p className={styles.count} role="status">
-          {bookmarkedNames.length} saved {bookmarkedNames.length === 1 ? "name" : "names"}
+          <bdi>{t("savedCount", { count: bookmarkedNames.length })}</bdi>
         </p>
         <ResultSwitch empty={!bookmarkedNames.length} fallback={
           <section className={styles.empty} aria-labelledby="bookmarks-empty">
             <Bookmark size={26} strokeWidth={1.4} aria-hidden="true" />
-            <h2 id="bookmarks-empty">No bookmarks yet</h2>
-            <p>Bookmark a name to keep it here for later.</p>
+            <h2 id="bookmarks-empty">{t("emptyTitle")}</h2>
+            <p><bdi>{t("emptyDescription")}</bdi></p>
             <PageLink ref={browse} className={styles.browse} href="/names">
-              Browse the 99 Names <ArrowRight size={16} aria-hidden="true" />
+              {common("browseNames")} <ArrowRight size={16} aria-hidden="true" />
             </PageLink>
           </section>
         }>

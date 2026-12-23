@@ -1,15 +1,12 @@
 "use client";
 
 import { Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { StatusMessage } from "@/features/navigation/StatusMessage";
 import { useMotionPreference, useProgress, useProgressSaveFailed } from "@/stores/StoreProvider";
 import { progressSelectors } from "@/stores/progress";
 import styles from "./Study.module.css";
-
-function reviewed(count: number) {
-  return `${count} ${count === 1 ? "Name" : "Names"} reviewed today`;
-}
 
 function fillOffset(count: number, goal: number | null) {
   return goal ? `${Math.min(1, count / goal) * 100 - 100}%` : "-100%";
@@ -20,6 +17,8 @@ function GoalProgress({ count, initialCount, goal }: {
   initialCount: number;
   goal: number | null;
 }) {
+  const translate = useTranslations("DailyGoal");
+  const reviewed = translate("reviewed", { count });
   const motion = useMotionPreference();
   const today = useRef<HTMLSpanElement>(null);
   const target = useRef<HTMLSpanElement>(null);
@@ -44,21 +43,23 @@ function GoalProgress({ count, initialCount, goal }: {
         count: Math.round(from.count + (count - from.count) * ease),
         goal: goal === null ? from.goal : Math.round(from.goal + (goal - from.goal) * ease),
       };
-      if (label.textContent !== reviewed(next.count)) label.textContent = reviewed(next.count);
-      if (number.textContent !== String(next.goal)) number.textContent = String(next.goal);
+      if (now === start || next.count !== shown.current.count) label.textContent = translate("reviewed", { count: next.count });
+      if (now === start || next.goal !== shown.current.goal) number.textContent = translate("target", { goal: next.goal });
       shown.current = next;
       if (t < 1) frame = requestAnimationFrame(draw);
     };
     draw(start);
     return () => cancelAnimationFrame(frame);
-  }, [count, goal, motion]);
+  }, [count, goal, motion, translate]);
 
   return (
     <>
-      <span className="sr-only" role="status">{reviewed(count)}{goal ? ` · Goal ${goal}` : ""}</span>
+      <span className="sr-only" role="status">
+        {goal ? translate("status", { reviewed, target: translate("target", { goal }) }) : reviewed}
+      </span>
       <p className={styles.goalStatus} aria-hidden="true">
-        <span ref={today} />
-        <span className={styles.goalTarget}>Goal <span ref={target} /></span>
+        <span dir="auto" ref={today} />
+        <span dir="auto" className={styles.goalTarget} ref={target} />
       </p>
       <div className={styles.goalMeter}>
         <div>
@@ -69,7 +70,7 @@ function GoalProgress({ count, initialCount, goal }: {
             } as CSSProperties} />
           </div>
           {goal && (
-            <progress className={styles.goalNative} aria-label="Daily review goal" max={goal} value={Math.min(count, goal)} />
+            <progress className={styles.goalNative} aria-label={translate("progress")} max={goal} value={Math.min(count, goal)} />
           )}
         </div>
       </div>
@@ -78,6 +79,7 @@ function GoalProgress({ count, initialCount, goal }: {
 }
 
 export function DailyGoal({ count, initialCount, total }: { count: number; initialCount: number; total: number }) {
+  const t = useTranslations("DailyGoal");
   const goal = useProgress(progressSelectors.dailyGoal);
   const setDailyGoal = useProgress(state => state.setDailyGoal);
   const saveFailed = useProgressSaveFailed();
@@ -109,20 +111,20 @@ export function DailyGoal({ count, initialCount, total }: { count: number; initi
   return (
     <section className={`${styles.card} ${styles.dailyGoal}`} data-active={goal !== null} aria-labelledby="daily-goal-heading">
       <div className={styles.goalHeader}>
-        <h2 id="daily-goal-heading" ref={heading} tabIndex={-1}>Daily goal</h2>
+        <h2 id="daily-goal-heading" ref={heading} tabIndex={-1}>{t("title")}</h2>
         <span className={styles.goalFeedback} role="status">
           {!saveFailed && ["Saved", "Cleared"].map(label => (
             <span key={label} aria-hidden={feedback?.label !== label}>
               <Check size={15} aria-hidden="true" />
-              <span key={feedback?.label === label ? feedback.id : 0}>{label}</span>
+              <span key={feedback?.label === label ? feedback.id : 0}>{t(label === "Saved" ? "saved" : "cleared")}</span>
             </span>
           ))}
         </span>
       </div>
       <GoalProgress count={count} initialCount={initialCount} goal={goal} />
-      {!saveFailed && <small>Progress is saved on this device only.</small>}
+      {!saveFailed && <small><bdi>{t("deviceOnly")}</bdi></small>}
       <form className={styles.goalForm} onSubmit={saveGoal}>
-        <label htmlFor="study-goal">Names per day</label>
+        <label htmlFor="study-goal">{t("perDay")}</label>
         <input key={goal ?? "unset"} id="study-goal" name="goal" type="number" inputMode="numeric" required
           min="1" max={total} defaultValue={goal ?? ""}
           aria-invalid={invalid || undefined} aria-describedby={invalid ? "study-goal-error" : undefined}
@@ -135,15 +137,15 @@ export function DailyGoal({ count, initialCount, total }: { count: number; initi
           onChange={event => {
             if (event.currentTarget.validity.valid) setInvalidFor(undefined);
           }} />
-        <button type="submit" className={styles.button}>Save goal</button>
+        <button type="submit" className={styles.button}>{t("save")}</button>
         <div className={styles.goalClear} inert={goal === null}>
           <div>
-            <button type="button" className={styles.button} onClick={() => updateGoal(null)}>Clear goal</button>
+            <button type="button" className={styles.button} onClick={() => updateGoal(null)}>{t("clear")}</button>
           </div>
         </div>
       </form>
       <StatusMessage id="study-goal-error" className={styles.goalError}
-        message={invalid ? `Enter a whole number from 1 to ${total}.` : null} />
+        message={invalid ? t("invalid", { min: 1, max: total }) : null} />
     </section>
   );
 }

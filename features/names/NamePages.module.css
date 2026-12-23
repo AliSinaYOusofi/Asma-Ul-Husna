@@ -120,11 +120,15 @@
 .swipePreview {
   position: absolute;
   top: 0;
-  left: 100%;
+  inset-inline-start: 100%;
   pointer-events: none;
 }
 
-.swipePreview[data-side="previous"] { left: -100%; }
+.swipePreview[data-side="previous"] { inset-inline-start: -100%; }
+
+/* Next points toward inline-end, even when the Name itself is in another script. */
+:is(.swipeRegion, .stepLink)[data-direction="next"] { --step-sign: var(--inline-sign); }
+:is(.swipeRegion, .stepLink)[data-direction="previous"] { --step-sign: calc(-1 * var(--inline-sign)); }
 
 .nameIdentity {
   /* Reserve a clear band above the ridge for two lines of meaning on short laptops. */
@@ -166,8 +170,7 @@
   }
 
   .swipeRegion[data-animation="system"][data-direction] {
-    --enter-x: min(5vw, 44px);
-    &[data-direction="previous"] { --enter-x: max(-5vw, -44px); }
+    --enter-x: calc(var(--step-sign) * min(5vw, 44px));
 
     .nameIdentity[data-ink] {
       animation: name-arrive 400ms cubic-bezier(.18, .75, .22, 1) backwards;
@@ -271,6 +274,7 @@
 }
 
 .stepLink svg {
+  scale: var(--step-sign) 1;
   inline-size: 52%;
   block-size: auto;
 }
@@ -294,13 +298,9 @@ a.stepLink:active {
 
 @media (prefers-reduced-motion: no-preference) {
   .swipeRegion[data-animation="system"] a.stepLink {
-    --arrow-offset: 2px;
+    --arrow-offset: calc(var(--step-sign) * 2px);
     transition: transform 220ms cubic-bezier(.2, .75, .25, 1),
       background-color var(--hover-color-time, 200ms) ease, box-shadow 200ms ease;
-  }
-
-  .swipeRegion[data-animation="system"] a.stepLink[data-direction="previous"] {
-    --arrow-offset: -2px;
   }
 
   .swipeRegion[data-animation="system"] a.stepLink::before {
@@ -369,6 +369,7 @@ a.position:hover .counter {
 }
 
 .counter {
+  direction: ltr;
   display: inline-flex;
   align-items: baseline;
   gap: 0.5rem;
@@ -415,7 +416,7 @@ a.position:hover .counter {
   font-family: var(--type-display);
   font-size: clamp(2.1rem, min(6vw, 8.8svh), 4.5rem);
   font-weight: 600;
-  line-height: 1.12;
+  line-height: var(--display-line-height, 1.12);
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
@@ -432,6 +433,7 @@ a.position:hover .counter {
 }
 
 .meaning {
+  overflow-wrap: anywhere;
   color: var(--sky-horizon-ink);
   align-self: start;
   inline-size: calc(100% + 3rem);
@@ -477,7 +479,7 @@ a.position:hover .counter {
   .hero .meaning {
     inline-size: calc(100% + 3.75rem);
     margin-block-start: 0.45rem;
-    line-height: 1.4;
+    line-height: var(--arabic-line-height, 1.4);
   }
 }
 
@@ -501,7 +503,7 @@ a.position:hover .counter {
 
   .hero .meaning {
     margin-block-start: 0.35rem;
-    line-height: 1.35;
+    line-height: var(--arabic-line-height, 1.35);
   }
 }
 

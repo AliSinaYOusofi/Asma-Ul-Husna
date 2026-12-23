@@ -4,7 +4,8 @@ import { preferenceStorage } from "@/stores/preferences";
 // Only explicit saved choices need pre-paint overrides. CSS handles System.
 const initialize = `
 try {
-  if (location.pathname === "/") {
+  const home = "/" + document.documentElement.lang;
+  if (location.pathname === "/" || location.pathname === home || location.pathname === home + "/") {
     const progress = JSON.parse(localStorage.getItem(${JSON.stringify(progressStorage.key)}) || "null");
     if (progress?.state?.lastViewedNameId > 1) document.documentElement.dataset.resume = "";
   }

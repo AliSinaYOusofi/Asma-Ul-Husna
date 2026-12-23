@@ -2,8 +2,10 @@
 
 import { PageLink } from "@/features/navigation/PageTransition";
 import { ArrowUpRight, Check, Eye, RotateCcw, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { NameRecord } from "@/data/names/catalog";
+import { getTextAttributes, type Locale } from "@/i18n/locales";
 import { resolveNameArtwork } from "@/features/names/display-styles";
 import NameArt from "@/features/names/NameArt";
 import actions from "@/features/names/NameActions.module.css";
@@ -14,7 +16,7 @@ import type { RecallMode } from "./review-schedule";
 import styles from "./Study.module.css";
 
 export type StudyName = Pick<NameRecord, "id" | "slug" | "arabic" | "transliteration"> & {
-  meaning?: string;
+  meaning?: Readonly<{ text: string; locale: Locale }>;
 };
 
 type Rating = { id: StudyName["id"]; recalled: boolean; advance: () => void };
@@ -59,7 +61,9 @@ export function Flashcard({
   const pending = rating?.id === name.id ? rating : null;
   const revealed = revealedId === name.id;
   const recallName = mode === "name";
-  const target = recallName ? "name" : "meaning";
+  const { meaning } = name;
+  const meaningLanguage = meaning && getTextAttributes(meaning.locale);
+  const t = useTranslations("Flashcard");
 
   // The next meaning prompt shows its artwork immediately. In name mode it
   // can load behind the visible clue instead.
@@ -148,16 +152,18 @@ export function Flashcard({
   return (
     <section className={`${styles.card} ${styles.flashcard}`} aria-labelledby="flashcard-heading">
       <div className={styles.sessionBar}>
-        <h2 id="flashcard-heading" ref={heading} tabIndex={-1}>Card {position} of {total}</h2>
-        <progress className={styles.progress} aria-label="Review position" max={total} value={position} />
+        <h2 id="flashcard-heading" ref={heading} tabIndex={-1}>{t("position", { position, total })}</h2>
+        <progress className={styles.progress} aria-label={t("progress")} max={total} value={position} />
         <button type="button" className={styles.button} disabled={!!pending} onClick={onEnd}>
-          <X size={15} aria-hidden="true" /> End review
+          <X size={15} aria-hidden="true" /> {t("endReview")}
         </button>
       </div>
       <div key={name.id} ref={body} className={styles.cardBody} inert={!!pending}>
         <div ref={artwork} className={styles.artwork}>
           <div className={styles.artFace} data-card-face>
-            {recallName && <p className={styles.meaningClue} inert={revealed}>{name.meaning}</p>}
+            {recallName && meaning && (
+              <p className={styles.meaningClue} inert={revealed} {...meaningLanguage}>{meaning.text}</p>
+            )}
             <div className={styles.ink} inert={recallName && !revealed}>
               <NameArt name={name} displayStyle={displayStyle} />
             </div>
@@ -165,34 +171,36 @@ export function Flashcard({
         </div>
         <div className={styles.response} data-card-face>
           <div className={styles.prompt} inert={revealed}>
-            <h3 className={styles.answer}>{recallName ? "Which name fits this meaning?" : "What does this name mean?"}</h3>
-            <p className={styles.meaning}>Think of the {target} or say it aloud, then reveal the answer.</p>
+            <h3 className={styles.answer}><bdi>{t(recallName ? "namePrompt" : "meaningPrompt")}</bdi></h3>
+            <p className={styles.meaning}><bdi>{t(recallName ? "nameHint" : "meaningHint")}</bdi></p>
             <button type="button" className={styles.primary} onClick={reveal}>
-              <Eye size={17} aria-hidden="true" /> Reveal answer
+              <Eye size={17} aria-hidden="true" /> {t("reveal")}
             </button>
           </div>
           {revealed && (
             <div className={styles.revealed}>
               <h3 ref={answer} tabIndex={-1} className={styles.answer}
-                aria-describedby={name.meaning ? "flashcard-meaning" : undefined}>{name.transliteration}</h3>
-              {name.meaning && <p id="flashcard-meaning" className={styles.meaning}>{name.meaning}</p>}
+                aria-describedby={meaning ? "flashcard-meaning" : undefined}>
+                <bdi lang="ar-Latn" dir="ltr">{name.transliteration}</bdi>
+              </h3>
+              {meaning && <p id="flashcard-meaning" className={styles.meaning} {...meaningLanguage}>{meaning.text}</p>}
               <p id="recall-rating" className={styles.ratingQuestion}>
-                {recallName ? "Did you recall this name?" : "Did you recall the meaning in your own words?"}
+                <bdi>{t(recallName ? "nameRating" : "meaningRating")}</bdi>
               </p>
               <div className={styles.ratings} role="group" aria-labelledby="recall-rating">
                 <button type="button" className={styles.button} data-rated={pending ? !pending.recalled : undefined}
                   onClick={() => rate(false)}>
-                  <RotateCcw size={16} aria-hidden="true" /> Needs practice
+                  <RotateCcw size={16} aria-hidden="true" /> {t("needsPractice")}
                 </button>
                 <button type="button" className={styles.primary} data-rated={pending?.recalled}
                   onClick={() => rate(true)}>
-                  <Check size={16} aria-hidden="true" /> I remembered
+                  <Check size={16} aria-hidden="true" /> {t("remembered")}
                 </button>
               </div>
               <div className={`${styles.actions} ${actions.nameActions} ${actions.subtle}`}>
                 <MemorizedButton id={name.id} name={name.transliteration} />
                 <PageLink className={styles.button} href={`/names/${name.slug}`}>
-                  View name <ArrowUpRight size={15} aria-hidden="true" />
+                  {t("viewName")} <ArrowUpRight size={15} aria-hidden="true" />
                 </PageLink>
               </div>
             </div>

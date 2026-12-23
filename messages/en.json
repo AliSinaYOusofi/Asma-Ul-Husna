@@ -1,0 +1,151 @@
+{
+  "Metadata": {
+    "description": "Explore the 99 Names of Allah with Arabic calligraphy, pronunciation, and English meanings.",
+    "imageAlt": "Asma ul Husna, the 99 Names of Allah",
+    "nameWithMeaning": "{name} ({arabic}): {meaning}. Read the Arabic and hear its pronunciation.",
+    "name": "Read {name} ({arabic}) and hear its pronunciation."
+  },
+  "Common": {
+    "progressSaveFailed": "This browser couldn’t save your progress. Changes will last only for this visit.",
+    "browseNames": "Browse the 99 Names",
+    "closeSettings": "Close settings",
+    "closeAutoPlaySettings": "Close Auto Play settings",
+    "settingsSaveFailed": "Changes apply for this visit. This browser couldn't save them."
+  },
+  "Navigation": {
+    "skipToContent": "Skip to main content",
+    "mainMenu": "Main menu",
+    "mainNavigation": "Main navigation",
+    "immersiveMode": "Immersive mode",
+    "immersiveHint": "Immersive mode · Use Show controls or press Escape to return",
+    "switchTheme": "Switch theme",
+    "toggleTheme": "Toggle light or dark theme",
+    "names": "All 99 Names",
+    "study": "Study",
+    "bookmarks": "Bookmarks",
+    "settings": "Settings"
+  },
+  "Settings": {
+    "ambient": {
+      "title": "Ambient sound",
+      "off": "Off",
+      "wind": "Wind",
+      "rain": "Rain",
+      "water": "Water",
+      "volume": "Ambient volume",
+      "startFailed": "Ambient sound couldn’t start. Try selecting a sound again."
+    },
+    "appearance": "Appearance", "environment": "Environment", "colorMode": "Color mode", "calligraphy": "Calligraphy", "motion": "Motion",
+    "environments": { "sky": "Sky", "desert": "Sunset dunes", "ocean": "Moonlit ocean", "valley": "Misty valley", "earth": "Earth" },
+    "colorModes": { "light": "Light", "dark": "Dark", "system": "System" }, "motionOptions": { "system": "Follow device setting", "reduced": "Reduce motion" },
+    "language": "Language", "textLanguage": "Text language",
+    "pronunciationAudio": "Pronunciation audio", "mutePlayback": "Mute playback", "volume": "Volume"
+  },
+  "MemorizedNames": {
+    "title": "Memorized Names",
+    "progress": "{count, number} of {total, number}",
+    "empty": "Mark a Name as memorized from its page or a revealed flashcard."
+  },
+  "ReviewHistory": {
+    "title": "Review history",
+    "empty": "Your completed reviews will appear here.",
+    "nameRemembered": "Name · Remembered",
+    "nameNeedsPractice": "Name · Needs practice",
+    "meaningRemembered": "Meaning · Remembered",
+    "meaningNeedsPractice": "Meaning · Needs practice",
+    "showOlder": "Show older reviews"
+  },
+  "DailyGoal": {
+    "title": "Daily goal", "progress": "Daily review goal", "saved": "Saved", "cleared": "Cleared",
+    "reviewed": "{count, plural, one {# Name reviewed today} other {# Names reviewed today}}", "target": "Goal {goal, number}", "status": "{reviewed} · {target}",
+    "deviceOnly": "Progress is saved on this device only.", "perDay": "Names per day", "save": "Save goal", "clear": "Clear goal",
+    "invalid": "Enter a whole number from {min, number} to {max, number}."
+  },
+  "Flashcard": {
+    "position": "Card {position, number} of {total, number}", "progress": "Review position", "endReview": "End review",
+    "namePrompt": "Which name fits this meaning?", "meaningPrompt": "What does this name mean?",
+    "nameHint": "Think of the name or say it aloud, then reveal the answer.", "meaningHint": "Think of the meaning or say it aloud, then reveal the answer.",
+    "nameRating": "Did you recall this name?", "meaningRating": "Did you recall the meaning in your own words?",
+    "reveal": "Reveal answer", "needsPractice": "Needs practice", "remembered": "I remembered", "viewName": "View name"
+  },
+  "Study": {
+    "ended": "Review ended. You reviewed {count, plural, one {# Name} other {# Names}}.",
+    "complete": "Review complete. You reviewed {count, plural, one {# Name} other {# Names}}.",
+    "skipped": "{count, plural, one {# card was} other {# cards were}} skipped because the review was no longer due.",
+    "noMeanings": "No names with meanings are available to review.",
+    "caughtUp": "You’re caught up for now. Next review <time>{date}</time>.",
+    "doneToday": "Done for today in this mode. Next review <time>{date}</time>.",
+    "title": "Study the Names", "loading": "Loading study progress…", "review": "Review", "startReview": "Start review",
+    "practiceMode": "Practice mode", "recallMeaning": "Recall the meaning", "recallName": "Recall the name",
+    "modeHelp": "Each mode has its own review schedule.", "ready": "<strong>{due, number}</strong> due <strong>{fresh, number}</strong> new"
+  },
+  "Bookmarks": {
+    "loading": "Loading bookmarks…",
+    "savedCount": "{count, plural, one {# saved name} other {# saved names}}",
+    "emptyTitle": "No bookmarks yet",
+    "emptyDescription": "Bookmark a name to keep it here for later."
+  },
+  "NameDirectory": {
+    "title": "The {count, number} Names",
+    "actions": "Actions for {name}"
+  },
+  "NameActions": {
+    "bookmark": "Bookmark",
+    "removeBookmark": "Remove bookmark",
+    "bookmarkName": "Bookmark {name}",
+    "memorized": "Memorized",
+    "markMemorized": "Mark memorized",
+    "unmarkMemorized": "Unmark memorized",
+    "markMemorizedName": "Mark memorized: {name}"
+  },
+  "Pronunciation": {
+    "listen": "Listen",
+    "loading": "Loading pronunciation",
+    "loadingShort": "Loading",
+    "pause": "Pause pronunciation",
+    "pauseShort": "Pause",
+    "namedAction": "{action}: {name}",
+    "playbackFailed": "Playback failed. Try {listen} again."
+  },
+  "Credits": {
+    "moon": "<crescent></crescent> and <full></full> by {author}",
+    "moonChanges": "Resized, rotated and color adjusted",
+    "sun": "<sun></sun> by {author}",
+    "sunChanges": "Resized, cropped and color adjusted",
+    "stars": "Star data adapted from <catalog></catalog> by {author}",
+    "changes": "Changes", "adapted": "Adapted",
+    "title": "Sources and media credits",
+    "sources": "<bukhari>Sahih al-Bukhari 7392</bukhari> mentions 99 Names without listing them. Darussalam grades the report listing Names in <tirmidhi>Jamiʿ at-Tirmidhi 3507</tirmidhi> as weak. Lists vary, and Allah’s Names are <limits>not limited to 99</limits>. The English meanings are brief study aids.",
+    "recording": "Recording <source>credited to {author}</source>"
+  },
+  "Reader": {
+    "verse": "Qur’an {surah, number}:{ayah, number}",
+    "relatedVerse": "Qur’an {surah, number}:{ayah, number} (related form)",
+    "loading": "Loading name…",
+    "position": "Name {current, number} of {total, number}", "openName": "{position}: Open {name}",
+    "navigation": "Name navigation", "previous": "Previous Name, {name}", "next": "Next Name, {name}",
+    "previousDisabled": "Previous Name", "nextDisabled": "Next Name",
+    "controls": "Name controls", "autoPlayControls": "Auto Play controls", "showControls": "Show controls",
+    "autoPlay": "Auto Play", "pause": "Pause", "resume": "Resume", "exit": "Exit", "exitAutoPlay": "Exit Auto Play"
+  },
+  "AutoPlaySettings": {
+    "title": "Auto Play settings",
+    "pace": "Pace",
+    "timePerName": "Time per Name",
+    "preset": "{seconds, plural, one {# second} other {# seconds}}",
+    "defaultPreset": "{seconds, plural, one {# second} other {# seconds}} (default)",
+    "custom": "Custom", "duration": "Duration", "unit": "Unit",
+    "units": { "seconds": "Seconds", "minutes": "Minutes", "hours": "Hours" },
+    "invalidDuration": "Enter a valid duration greater than zero. Auto Play will use your last valid duration.",
+    "transition": "Transition",
+    "transitions": { "calligraphy": "Calligraphy reveal", "fade": "Simple fade" }
+  },
+  "PageError": {
+    "title": "This page couldn’t load",
+    "retry": "Try again"
+  },
+  "NotFound": {
+    "name": "Name not found",
+    "title": "Page not found"
+  }
+}

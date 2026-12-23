@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
+import { locales } from "@/i18n/locales";
+import { getPathname } from "@/i18n/navigation";
 
 const siteName = "Asma ul Husna";
-export const siteDescription = "Explore the 99 Names of Allah with Arabic calligraphy, pronunciation, and English meanings.";
 
 function getSiteOrigin(): string | undefined {
   const configuredUrl = process.env.SITE_URL;
@@ -17,28 +19,33 @@ function getSiteOrigin(): string | undefined {
 
 export const siteOrigin = getSiteOrigin();
 
-export function publicMetadata(path: string, title?: string, description = siteDescription): Metadata {
+export async function publicMetadata(path: string, title?: string, description?: string): Promise<Metadata> {
+  const [locale, t] = await Promise.all([getLocale(), getTranslations("Metadata")]);
+  description ??= t("description");
   const socialTitle = title ? `${title} · ${siteName}` : siteName;
-  const url = siteOrigin ? new URL(path, siteOrigin).href : undefined;
+  const href = path.startsWith(`/${locale}/`) ? path.slice(locale.length + 1) : path;
+  const languages = siteOrigin && Object.fromEntries(locales.map(locale =>
+    [locale, new URL(getPathname({ locale, href }), siteOrigin).href]));
+  const url = languages ? languages[locale] : undefined;
   const image = siteOrigin ? new URL("/social-card.png", siteOrigin).href : undefined;
 
   return {
     ...(title && { title }),
     description,
-    ...(url && { alternates: { canonical: url } }),
+    ...(languages && { alternates: { canonical: url, languages } }),
     openGraph: {
       type: "website",
       siteName,
       title: socialTitle,
       description,
       url,
-      ...(image && { images: [{ url: image, width: 1200, height: 630, alt: "Asma ul Husna, the 99 Names of Allah" }] }),
+      ...(image && { images: [{ url: image, width: 1200, height: 630, alt: t("imageAlt") }] }),
     },
     twitter: {
       card: image ? "summary_large_image" : "summary",
       title: socialTitle,
       description,
-      ...(image && { images: [image] }),
+      ...(image && { images: [{ url: image, alt: t("imageAlt") }] }),
     },
   };
 }

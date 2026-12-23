@@ -1,4 +1,5 @@
 .page {
+  overflow-wrap: anywhere;
   inline-size: min(68rem, calc(100% - 2 * clamp(1rem, 4vw, 3rem)));
   margin-inline: auto;
   padding-block: clamp(1rem, 3vw, 2.5rem) 4rem;
@@ -30,7 +31,7 @@
 .hero h1 {
   /* Fit the title on one line at phone widths so resizing never drops a line. */
   font-size: clamp(clamp(2rem, 12.5vw, 2.75rem), 8vw, 5.5rem);
-  line-height: 1;
+  line-height: var(--display-line-height, 1);
   text-wrap: balance;
 }
 
@@ -87,7 +88,7 @@
 .card h2,
 .card summary {
   font-size: clamp(1.55rem, 4vw, 2rem);
-  line-height: 1.1;
+  line-height: var(--display-line-height, 1.1);
 }
 
 .card summary {
@@ -106,7 +107,8 @@
   flex: none;
   inline-size: 0.45rem;
   block-size: 0.45rem;
-  border-inline-end: 1px solid var(--gold);
+  /* The rotated chevron points down in both reading directions. */
+  border-right: 1px solid var(--gold);
   border-block-end: 1px solid var(--gold);
   rotate: 45deg;
   content: "";
@@ -129,6 +131,12 @@
   white-space: nowrap;
 }
 
+.card summary .memorizedCount {
+  flex: none;
+  max-inline-size: 50%;
+  white-space: normal;
+}
+
 .disclosure {
   display: flow-root;
   min-block-size: 0;
@@ -142,11 +150,15 @@
 }
 
 .review .ready {
-  display: flex;
+  margin-block: 0.75rem 1rem;
+}
+
+/* Keep the row aligned to the page, but order counts by the message direction. */
+.ready > bdi {
+  display: inline-flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.4rem 0.65rem;
-  margin-block: 0.75rem 1rem;
 }
 
 .ready strong {
@@ -281,7 +293,7 @@
 .artwork .meaningClue {
   max-inline-size: 22ch;
   margin: 0;
-  font: 600 clamp(1.75rem, 4vw, 3rem) / 1.15 var(--type-display);
+  font: 600 clamp(1.75rem, 4vw, 3rem) / var(--display-line-height, 1.15) var(--type-display);
   text-align: center;
   text-wrap: balance;
 }
@@ -324,7 +336,7 @@
 
 .answer {
   font-size: clamp(2rem, 6vw, 3.25rem);
-  line-height: 1.1;
+  line-height: var(--display-line-height, 1.1);
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
@@ -376,6 +388,8 @@
   border-color: var(--gold);
 }
 
+.flashcard .actions a:dir(rtl) svg { scale: -1 1; }
+
 .flashcard .actions button[aria-pressed="false"] {
   border-color: var(--rule);
   border-radius: 0.55rem;
@@ -393,6 +407,8 @@
   color: var(--primary-ink);
   background: var(--primary-fill);
 }
+
+.review .primary:dir(rtl) svg { scale: -1 1; }
 
 .review .primary {
   color: #203126;
@@ -591,6 +607,7 @@
   overflow: hidden;
 }
 
+.goalTrack:dir(rtl) { scale: -1 1; }
 .goalTrack span {
   display: block;
   block-size: 100%;

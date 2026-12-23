@@ -1,4 +1,7 @@
+import type { Locale } from "@/i18n/locales";
 import pronunciationSources from "./pronunciation-sources.json" with { type: "json" };
+import ar from "./translations/ar.json" with { type: "json" };
+import tr from "./translations/tr.json" with { type: "json" };
 
 export type NameText = Readonly<{
   text: string;
@@ -146,6 +149,25 @@ const identities = [
 ] as const;
 
 export type NameId = (typeof identities)[number][0];
+
+type TranslationCatalog = Readonly<Partial<Record<NameId, NameTranslation>>>;
+const contributorCatalogs: Record<Exclude<Locale, "en">, TranslationCatalog> = { tr, ar };
+
+export function parseNameSource(value: unknown): URL | undefined {
+  if (typeof value !== "string" || !/^https:\/\/[^/\\\s]/i.test(value) || /[\p{Cc}\\]/u.test(value)) return;
+  try {
+    const url = new URL(value);
+    if (!url.username && !url.password) return url;
+  } catch {
+    return undefined;
+  }
+}
+
+export function isUsableNameText(text: unknown): text is string {
+  return typeof text === "string"
+    && /[^\s\p{Default_Ignorable_Code_Point}]/u.test(text)
+    && !/(?![\t\n\r])[\p{Cc}\p{Cs}]/u.test(text);
+}
 
 const englishMeanings = {
   1: "The Most Merciful, The Entirely Merciful",
@@ -331,6 +353,12 @@ export const names: readonly NameRecord[] = identities.map(
   ([id, slug, arabic, transliteration]) => {
     const content = verseContent[id];
     const recording = recordings[id];
+    const contributed: Record<string, NameTranslation> = {};
+    for (const [locale, catalog] of Object.entries(contributorCatalogs)) {
+      if (!catalog || typeof catalog !== "object" || Array.isArray(catalog) || !Object.hasOwn(catalog, id)) continue;
+      const entry = catalog[id];
+      if (entry && typeof entry === "object" && !Array.isArray(entry)) contributed[locale] = entry;
+    }
 
     return {
       id,
@@ -338,6 +366,7 @@ export const names: readonly NameRecord[] = identities.map(
       arabic,
       transliteration,
       translations: {
+        ...contributed,
         en: {
           meaning: { text: englishMeanings[id] },
           ...(content?.explanation && { explanation: content.explanation }),
@@ -360,7 +389,32 @@ export function getNameBySlug(slug: string): NameRecord | undefined {
   return namesBySlug.get(slug);
 }
 
+export function isValidNameSlugSegment(segment: string): boolean {
+  let slug: string;
+  try {
+    slug = decodeURIComponent(segment);
+  } catch {
+    return false;
+  }
+  return namesBySlug.has(slug);
+}
+
 export function getNameTranslation(name: NameRecord, locale: string): NameTranslation | undefined {
   return Object.hasOwn(name.translations, locale) ? name.translations[locale] : undefined;
+}
+
+export function resolveNameTranslation(name: NameRecord, locale: Locale, fallbackLocale: Locale) {
+  const languages = locale === fallbackLocale ? [locale] : [locale, fallbackLocale];
+  const candidates = languages.map(language => ({ language, entry: getNameTranslation(name, language) }));
+
+  function field(key: keyof NameTranslation) {
+    for (const { language, entry } of candidates) {
+      const value = entry?.[key];
+      if (value && isUsableNameText(value.text)) {
+        return { ...value, text: value.text.trim(), locale: language };
+      }
+    }
+  }
+  return { meaning: field("meaning"), explanation: field("explanation") };
 }
 

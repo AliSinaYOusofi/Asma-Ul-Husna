@@ -1,7 +1,99 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { getNameById, getNameBySlug, getNameTranslation, nameCatalogSources, names } from "./catalog.ts";
+import ts from "typescript";
+import { defaultLocale, locales } from "../../i18n/locales.ts";
+import { getNameById, getNameBySlug, getNameTranslation, isUsableNameText, isValidNameSlugSegment, nameCatalogSources, names, parseNameSource, resolveNameTranslation } from "./catalog.ts";
+
+test("Name sources must be absolute HTTPS links without credentials", () => {
+  for (const value of [null, [], ["https://example.test"], "http://example.test", "https:relative",
+    "https://user:pass@example.test", "https://", "https://example.test/\npath", "https://example.test\\path"]) {
+    assert.equal(parseNameSource(value), undefined);
+  }
+  assert.equal(parseNameSource("HTTPS://EXAMPLE.TEST:443/a?b=1#c")?.href, "https://example.test/a?b=1#c");
+});
+
+test("Name fields fall back independently and retain their source and language", () => {
+  const meaning = { text: "M", sourceUrl: "https://example.test/m" };
+  const explanation = { text: " E ", sourceUrl: "https://example.test/e" };
+  for (const text of [undefined, null, 42, "", " \t", "\u200b\u200f", "\0", "\u0085", "\u200b\u001f", "M\0", "\ud800"]) {
+    const name = { translations: { en: { meaning }, ar: { meaning: { text }, explanation } } };
+    const result = resolveNameTranslation(name, "ar", defaultLocale);
+    assert.deepEqual(result.meaning, { ...meaning, locale: "en" });
+    assert.deepEqual(result.explanation, { ...explanation, text: "E", locale: "ar" });
+    assert.equal(resolveNameTranslation(name, "tr", defaultLocale).explanation, undefined);
+    assert.equal(getNameTranslation(name, "ar").meaning.text, text);
+  }
+  const partial = { translations: { en: { meaning, explanation }, tr: { meaning: { text: "T" } } } };
+  const result = resolveNameTranslation(partial, "tr", defaultLocale);
+  assert.deepEqual(result.meaning, { text: "T", locale: "tr" });
+  assert.deepEqual(result.explanation, { ...explanation, text: "E", locale: "en" });
+});
+
+// JSON.parse keeps only the last occurrence of a repeated ID or field.
+function checkUniqueKeys(node, path) {
+  if (!ts.isObjectLiteralExpression(node)) return;
+  const seen = new Set();
+  for (const { name, initializer } of node.properties) {
+    const key = name.text;
+    assert.ok(!seen.has(key), `Duplicate key: ${path}.${key}`);
+    seen.add(key);
+    checkUniqueKeys(initializer, `${path}.${key}`);
+  }
+}
+
+test("contributor catalogs use permanent Name IDs and attach only supplied entries", () => {
+  for (const locale of locales) {
+    if (locale === defaultLocale) continue;
+    const file = new URL(`./translations/${locale}.json`, import.meta.url);
+    const raw = readFileSync(file, "utf8");
+    const catalog = JSON.parse(raw);
+    checkUniqueKeys(ts.parseJsonText(file.pathname, raw).statements[0].expression, locale);
+    assert.ok(catalog && typeof catalog === "object" && !Array.isArray(catalog));
+    for (const [id, entry] of Object.entries(catalog)) {
+      assert.ok(names.some(name => String(name.id) === id), `Invalid ${locale} Name ID: ${id}`);
+      assert.ok(entry && typeof entry === "object" && !Array.isArray(entry));
+      assert.ok(Object.keys(entry).length, `Empty entry: ${locale}.${id}`);
+      for (const [key, field] of Object.entries(entry)) {
+        const path = `${locale}.${id}.${key}`;
+        assert.ok(["meaning", "explanation"].includes(key), path);
+        assert.ok(isUsableNameText(field?.text), path);
+        if (field.sourceUrl !== undefined) assert.ok(parseNameSource(field.sourceUrl), path + ".sourceUrl");
+        for (const prop of Object.keys(field)) assert.ok(["text", "sourceUrl"].includes(prop), `${path}.${prop}`);
+      }
+    }
+    for (const name of names) assert.deepEqual(getNameTranslation(name, locale), catalog[name.id]);
+  }
+});
+
+test("Name coverage counts only direct translations and verifies fallback", t => {
+  const required = process.env.REQUIRE_NAME_LOCALE;
+  const gaps = [];
+  if (required) assert.ok(locales.includes(required), `Unknown locale: ${required}`);
+  for (const locale of locales) {
+    for (const key of ["meaning", "explanation"]) {
+      const expected = names.filter(name => key === "meaning" || getNameTranslation(name, defaultLocale)?.[key]);
+      const missing = expected.filter(name => !getNameTranslation(name, locale)?.[key]).map(name => name.id);
+      for (const name of expected) {
+        const field = resolveNameTranslation(name, locale, defaultLocale)[key];
+        assert.equal(field?.locale, missing.includes(name.id) ? defaultLocale : locale, `${locale}.${name.id}.${key}`);
+      }
+      t.diagnostic(`${locale} ${key}: ${expected.length - missing.length}/${expected.length}`);
+      if (locale === required && missing.length) gaps.push(`Missing ${locale} ${key} IDs: ${missing.join(", ")}`);
+    }
+  }
+  assert.equal(gaps.length, 0, gaps.join("\n"));
+});
+
+test("Name URL segments must match a catalog slug after exactly one decode", () => {
+  for (const { slug } of names) {
+    assert.equal(isValidNameSlugSegment(slug), true, slug);
+    assert.equal(isValidNameSlugSegment(slug.replace("-", "%2D")), true, slug);
+  }
+  for (const segment of ["", "unknown", "Ar-Rahman", "%", "%E0%A4", "ar%252Drahman", "ar-rahman%2F"]) {
+    assert.equal(isValidNameSlugSegment(segment), false, segment);
+  }
+});
 
 test("all 99 IDs are present in reading order and each slug is unique", () => {
   assert.deepEqual(names.map(({ id }) => id), Array.from({ length: 99 }, (_, i) => i + 1));
@@ -85,9 +177,9 @@ test("each name has an English meaning and Quranic references link to the specif
       assert.ok(meaning || explanation);
       for (const field of [meaning, explanation]) {
         if (field) {
-          assert.ok(field.text.trim());
+          assert.ok(isUsableNameText(field.text));
           if (field.sourceUrl !== undefined) {
-            assert.equal(new URL(field.sourceUrl).protocol, "https:");
+            assert.ok(parseNameSource(field.sourceUrl));
           }
         }
       }
