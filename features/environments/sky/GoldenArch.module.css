@@ -1,9 +1,11 @@
 .arch {
+  --arch-top: max(2.5rem, 5svh);
+  --rail-fade-end: calc(var(--foreground-line, 70svh) - var(--arch-top));
   --polish: clamp(var(--space-weight), (var(--sky-phase) - 0.16) * 250%, 100%);
   --gold-low: color-mix(in srgb, color-mix(in srgb, #976025, #a87b3d var(--polish)), #c89750 var(--space-weight));
   --gold-mid: color-mix(in srgb, color-mix(in srgb, #b9843b, #e4b970 var(--polish)), #f1c678 var(--space-weight));
   --gold-high: color-mix(in srgb, #f5cc78, #fff0b7 var(--polish));
-  inset: max(2.5rem, 5%) 0 0;
+  inset: var(--arch-top) 0 0;
   margin: auto;
   width: min(90vw, 98svh);
   container-type: size;
@@ -42,7 +44,7 @@
 
 .frame {
   opacity: calc(.72 + .2 * var(--space-amount));
-  mask-image: linear-gradient(black 48%, transparent 91%);
+  mask-image: linear-gradient(black max(0px, var(--rail-fade-end) - 16svh), transparent var(--rail-fade-end));
 }
 
 .outer { stroke-width: 1.55; }
@@ -64,14 +66,6 @@
 }
 
 .jewel { fill: var(--gold-high); }
-
-.glint {
-  fill: #fff8cd;
-  opacity: 0;
-  filter: drop-shadow(0 0 4px #ffdc80);
-  transform-origin: center;
-  transform-box: fill-box;
-}
 
 .sides { display: none; }
 
@@ -99,10 +93,6 @@
     }
   }
 
-  :global([data-animation="system"]) .glint {
-    animation: glimmer 19s ease-in-out 4s;
-  }
-
   /* Both home and direct Name links draw the outline once on first entry. */
   :global(html:not([data-initial-animation="reduced"]) [data-opening]:is([data-preferences-ready="false"], [data-animation="system"])) .arch {
     .outer, .inner {
@@ -117,18 +107,12 @@
 @keyframes illuminate { from { opacity: 0; } }
 @keyframes read-name { to { stroke-dashoffset: 0; } }
 
-@keyframes glimmer {
-  0%, 9%, 100% { opacity: 0; scale: 0.35; }
-  3% { opacity: 0.95; scale: 1; }
-  5% { opacity: 0.45; scale: 0.85; }
-}
-
 @media (max-aspect-ratio: 4/5), (max-width: 40rem) {
-  .arch { top: max(6rem, 10%); height: 74%; margin: 0 auto; }
+  .arch { --arch-top: max(6rem, 10svh); height: 74%; margin: 0 auto; }
 }
 
 @media (max-width: 40rem) {
-  .arch { top: max(3.5rem, 8%); height: 80%; }
+  .arch { --arch-top: max(3.5rem, 8svh); height: 80%; }
 }
 
 @media (max-width: 40rem), (max-height: 36rem) {
@@ -140,8 +124,8 @@
 }
 
 @media (max-height: 31rem), (max-height: 36rem) and (min-aspect-ratio: 1/1) {
-  .arch { top: 0; height: 100%; }
+  .arch { --arch-top: 0px; height: 100%; }
   .pendant, .chain, .full { display: none; }
   .sides { display: inline; }
-  .frame { mask-image: linear-gradient(transparent 21%, black 37%, black 48%, transparent 91%); }
+  .frame { mask-image: linear-gradient(transparent 21%, black 37% 48%, transparent var(--rail-fade-end)); }
 }

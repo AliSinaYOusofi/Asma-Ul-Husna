@@ -54,10 +54,6 @@ function Pendant() {
         ))}
         <path d={star} transform="scale(.45)" fill="currentColor" />
         <circle r="2.4" className={styles.jewel} stroke="none" />
-        <g className={styles.glint} stroke="none">
-          <path d="M0-19Q1-2 14 0Q1 1 0 19Q-1 1-14 0Q-1-2 0-19Z" />
-          <circle r="3" />
-        </g>
       </g>
     </svg>
   );
@@ -132,6 +128,10 @@ export function GoldenArch() {
             <stop offset=".79" stopColor="var(--gold-high)" />
             <stop offset="1" stopColor="var(--gold-mid)" />
           </linearGradient>
+          <linearGradient id={`${gold}-inner`} href={`#${gold}`}>
+            <stop stopColor="var(--gold-mid)" />
+            <stop offset="1" stopColor="color-mix(in srgb, var(--gold-mid), var(--gold-low) 65%)" />
+          </linearGradient>
         </defs>
         <g className={styles.inlay}>
           <path className={styles.backing} d={backingPath} />
@@ -139,7 +139,7 @@ export function GoldenArch() {
         {[false, true].map((mirror) => (
           <g key={String(mirror)} transform={mirror ? "translate(880) scale(-1 1)" : undefined} stroke={`url(#${gold})`}>
             <path className={styles.outer} d={outerLine} pathLength="1" />
-            <path className={styles.inner} data-environment-entrance="" d={innerLine} pathLength="1" />
+            <path className={styles.inner} data-environment-entrance="" d={innerLine} pathLength="1" stroke={`url(#${gold}-inner)`} />
             <g className={styles.inlay}>
               <path className={styles.weave} d={inlay} />
               <g transform="translate(243 157)" stroke="currentColor">

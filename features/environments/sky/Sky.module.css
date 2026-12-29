@@ -17,6 +17,11 @@
   pointer-events: none;
 }
 
+/* End the arch rails above the first solid foreground in each scene. */
+.stage:has([data-scene="earth"]) { --foreground-line: 65svh; }
+.stage:has([data-scene="ocean"]:only-child) { --foreground-line: 77svh; }
+.stage:has([data-scene="desert"]:only-child) { --foreground-line: 72svh; }
+
 .sky {
   /* Align both discs with the ocean reflection during a dissolve. Each sun
      stays behind its own ridge, including during a simultaneous sunset. */
