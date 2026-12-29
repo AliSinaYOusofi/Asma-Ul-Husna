@@ -7,6 +7,7 @@ const loadMessages = {
   en: () => import("../messages/en.json"),
   tr: () => import("../messages/tr.json"),
   ar: () => import("../messages/ar.json"),
+  bs: () => import("../messages/bs.json"),
 };
 
 export default getRequestConfig(async ({ locale: override }) => {

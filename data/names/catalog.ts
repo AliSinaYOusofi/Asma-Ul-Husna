@@ -1,6 +1,7 @@
 import type { Locale } from "@/i18n/locales";
 import pronunciationSources from "./pronunciation-sources.json" with { type: "json" };
 import ar from "./translations/ar.json" with { type: "json" };
+import bs from "./translations/bs.json" with { type: "json" };
 import tr from "./translations/tr.json" with { type: "json" };
 
 export type NameText = Readonly<{
@@ -151,7 +152,7 @@ const identities = [
 export type NameId = (typeof identities)[number][0];
 
 type TranslationCatalog = Readonly<Partial<Record<NameId, NameTranslation>>>;
-const contributorCatalogs: Record<Exclude<Locale, "en">, TranslationCatalog> = { tr, ar };
+const contributorCatalogs: Record<Exclude<Locale, "en">, TranslationCatalog> = { tr, ar, bs };
 
 export function parseNameSource(value: unknown): URL | undefined {
   if (typeof value !== "string" || !/^https:\/\/[^/\\\s]/i.test(value) || /[\p{Cc}\\]/u.test(value)) return;

@@ -1,6 +1,6 @@
 # Add a new language
 
-English is the default. Turkish and Arabic are already registered. For an existing language, follow the [UI guide](../messages/README.md) or the [99 Names guide](../data/names/README.md#contributing-meanings-and-explanations).
+English is the default. Turkish, Arabic and Bosnian are already registered. For an existing language, follow the [UI guide](../messages/README.md) or the [99 Names guide](../data/names/README.md#contributing-meanings-and-explanations).
 
 ## Request a language
 

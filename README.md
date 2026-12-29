@@ -28,7 +28,7 @@ If your language is missing from Settings, [request a new language](i18n/README.
 - [Translate the 99 Names](data/names/README.md#contributing-meanings-and-explanations) covers meanings, explanations, permanent IDs and sources.
 - [Add a new language](i18n/README.md) covers registration, reading direction, fallback and testing.
 
-For Turkish or Arabic, edit only the file for your language and type of content. Missing content uses English when available.
+For Turkish, Arabic or Bosnian, edit only the file for your language and type of content. Missing content uses English when available.
 
 ## Run locally
 

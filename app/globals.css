@@ -34,7 +34,7 @@
   --display-line-height: var(--arabic-line-height);
 }
 /* Allow room for dotted capitals and accents on wrapped headings. */
-:where([lang="tr"]) { --display-line-height: 1.15; }
+:where([lang="tr"], [lang="bs"]) { --display-line-height: 1.15; }
 
 @theme inline {
   --color-background: var(--background);
