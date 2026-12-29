@@ -98,7 +98,7 @@ export function Flashcard({
     function resize(element: HTMLElement, start: number, end: number) {
       if (start === end) return;
       animations.push(element.animate([{ height: `${start}px` }, { height: `${end}px` }], {
-        duration: 340, easing: "cubic-bezier(.22,.72,.2,1)",
+        duration: 220, easing: "cubic-bezier(.22,.72,.2,1)",
       }));
     }
     resize(panel, from.body, to.body);
@@ -129,7 +129,7 @@ export function Flashcard({
         exit = Array.from(panel.querySelectorAll("[data-card-face]"), face => {
           const { opacity, translate } = getComputedStyle(face);
           return face.animate([{ opacity, translate }, { opacity: 0, translate: "0 -6px" }], {
-            duration: 150, easing: "ease-in", fill: "forwards",
+            duration: 110, easing: "ease-in", fill: "forwards",
           });
         });
         await Promise.allSettled(exit.map(item => item.finished));

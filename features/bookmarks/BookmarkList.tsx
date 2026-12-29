@@ -42,7 +42,7 @@ export function BookmarkList() {
           </div>
         </>
       }>
-        <p className={styles.count} role="status">
+        <p className={bookmarkedNames.length ? styles.count : "sr-only"} role="status">
           <bdi>{t("savedCount", { count: bookmarkedNames.length })}</bdi>
         </p>
         <ResultSwitch empty={!bookmarkedNames.length} fallback={

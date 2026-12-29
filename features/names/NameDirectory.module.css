@@ -56,7 +56,6 @@
   container-type: inline-size;
   margin-inline: 0.75rem;
   padding-block: 0.375rem 0.625rem;
-  border-block-start: 1px solid var(--rule);
 }
 
 /* Three compact actions need 3 × 6.25rem plus two 0.25rem gaps. */
