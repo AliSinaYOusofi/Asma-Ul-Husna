@@ -1,3 +1,7 @@
+.hero, .empty, .count {
+  overflow-wrap: anywhere;
+}
+
 .hero {
   display: grid;
   justify-items: center;
@@ -16,7 +20,7 @@
 .empty h2 {
   font-family: var(--type-display);
   font-weight: 600;
-  line-height: 1.05;
+  line-height: var(--display-line-height, 1.05);
 }
 
 .hero h1 {
@@ -54,6 +58,7 @@
 }
 
 .skeleton > div {
+  scale: var(--inline-sign) 1;
   border: 1px solid var(--rule);
   border-radius: 0.6rem;
   background:
@@ -98,10 +103,6 @@
   color: var(--primary-ink);
   font-size: 0.875rem;
   font-weight: 500;
-}
-
-.browse svg {
-  color: inherit;
 }
 
 .browse:hover {

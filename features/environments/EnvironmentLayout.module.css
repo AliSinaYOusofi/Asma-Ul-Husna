@@ -110,7 +110,8 @@
 
 .content {
   position: relative;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  padding-block: env(safe-area-inset-top, 0px) 0;
+  padding-inline: var(--safe-inline-start) var(--safe-inline-end);
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -188,6 +189,12 @@
 }
 
 .credit > span { overflow: hidden; }
+
+.environment[data-paper-layout="true"] .credit {
+  position: static;
+  color: inherit;
+  text-shadow: none;
+}
 
 .credit a {
   text-decoration: underline;

@@ -2,7 +2,37 @@
 
 A free website for the 99 Names of Allah, with Arabic calligraphy, English meanings, pronunciation, bookmarks, and spaced review.
 
+## Contribute translations
+
+One label or one Name is enough. You can suggest wording directly on GitHub without installing anything.
+
+### Suggest wording on GitHub
+
+1. Sign in to GitHub and [open a new issue](https://github.com/AliSinaYOusofi/Asma-Ul-Husna/issues/new). An issue is a public note for the project team.
+2. Give it a short title, such as **Turkish wording for Settings**. Copy the lines below into the description and replace the brackets.
+3. Submit the issue for review. If you're unsure about a phrase, explain what you would like a reviewer to check.
+
+```text
+Language — [language you are writing in]
+Where — [screen and label, or Name number and meaning or explanation]
+Current wording — [copy what you see]
+Suggested wording — [your text]
+Source or context — [optional link or reason for the change]
+```
+
+If your language is missing from Settings, [request a new language](i18n/README.md#request-a-language).
+
+### Edit the files yourself
+
+- [Translate the interface](messages/README.md) covers labels, Settings, navigation, accessibility messages and plurals.
+- [Translate the 99 Names](data/names/README.md#contributing-meanings-and-explanations) covers meanings, explanations, permanent IDs and sources.
+- [Add a new language](i18n/README.md) covers registration, reading direction, fallback and testing.
+
+For Turkish or Arabic, edit only the file for your language and type of content. Missing content uses English when available.
+
 ## Run locally
+
+With Node.js and npm installed, open a terminal in the project folder containing `package.json`. Run the first command to install dependencies and the second to start the website.
 
 ```sh
 npm ci

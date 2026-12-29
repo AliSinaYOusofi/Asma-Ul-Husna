@@ -1,22 +1,47 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getNameBySlug } from "@/data/names/catalog";
+import createMiddleware from "next-intl/middleware";
+import { isValidNameSlugSegment } from "@/data/names/catalog";
+import { isLocale } from "@/i18n/locales";
+import { routing } from "@/i18n/routing";
+
+const handleLocale = createMiddleware({ ...routing, alternateLinks: false });
 
 export function proxy(request: NextRequest) {
-  const segment = request.nextUrl.pathname.slice("/names/".length).replace(/\/$/, "");
-  let slug: string;
+  const { pathname } = request.nextUrl;
+  const first = pathname.split("/")[1];
+  const prefix = isLocale(first) ? `/${first}` : "";
+  const path = pathname.slice(prefix.length).replace(/\/$/, "") || "/";
+  const name = /^\/names\/([^/]+)$/.exec(path);
+  const unknown = !name && !["/", "/names", "/study", "/bookmarks", "/settings"].includes(path);
+  if (unknown && !prefix) return NextResponse.next();
 
-  try {
-    slug = decodeURIComponent(segment);
-  } catch {
-    return NextResponse.rewrite(new URL("/404", request.url), { status: 404 });
+  // Keep the locale layout and send 404 before the static shell can stream.
+  if (unknown || (name && !isValidNameSlugSegment(name[1]))) {
+    const missing = path === "/404"
+      ? NextResponse.next()
+      : NextResponse.rewrite(new URL(`${prefix}/404`, request.url), { status: 404 });
+    missing.headers.set("Cache-Control", "private, no-store");
+    return missing;
   }
 
-  // Resolve missing Names before the dynamic route can stream an HTTP 200.
-  if (!getNameBySlug(slug)) {
-    return NextResponse.rewrite(new URL("/404", request.url), { status: 404 });
+  const response = handleLocale(request);
+  if (path === "/settings") {
+    const home = new URL(response.headers.get("location") ?? request.url, request.url);
+    home.pathname = home.pathname.replace(/\/settings\/?$/, "");
+    home.hash = "settings";
+    const redirect = NextResponse.redirect(home);
+    for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
+    return redirect;
   }
-
-  return NextResponse.next();
+  return response;
 }
 
-export const config = { matcher: "/names/:slug" };
+export const config = {
+  // Include nested and dotted missing paths under a locale.
+  matcher: [
+    "/",
+    "/:locale([a-z]{2})/:path*",
+    "/:page(names|study|bookmarks|settings)",
+    "/names/:slug",
+  ],
+};

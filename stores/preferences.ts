@@ -31,7 +31,6 @@ type Preferences = Readonly<{
   environment: EnvironmentId;
   colorMode: ColorMode;
   displayStyle: NameDisplayStyleId;
-  language: "en";
   animation: AnimationPreference;
   audioMuted: boolean;
   audioVolume: number;
@@ -45,12 +44,12 @@ type PreferencesState = {
   updatePreferences: (changes: Partial<Preferences>) => boolean | undefined;
 };
 
-export const preferenceStorage = { key: "asma-ul-husna.preferences", version: 1 } as const;
+// Version 2 drops the legacy language field. next-intl owns the locale and its cookie.
+export const preferenceStorage = { key: "asma-ul-husna.preferences", version: 2 } as const;
 const defaults: Preferences = {
   environment: defaultEnvironment,
   colorMode: defaultColorMode,
   displayStyle: defaultNameDisplayStyle,
-  language: "en",
   animation: defaultAnimation,
   audioMuted: false,
   audioVolume: 1,
@@ -76,14 +75,13 @@ function validatePreferences(value: unknown, fallback = defaults): Preferences {
   if (!isRecord(value)) return fallback;
 
   const {
-    environment, colorMode, displayStyle, language, animation, audioMuted, audioVolume,
+    environment, colorMode, displayStyle, animation, audioMuted, audioVolume,
     autoPlayPace, autoPlayCustomPace, autoPlayTransition,
   } = value;
   return {
     environment: hasKey(environmentOptions, environment) ? environment : fallback.environment,
     colorMode: hasKey(colorModes, colorMode) ? colorMode : fallback.colorMode,
     displayStyle: hasKey(nameDisplayStyles, displayStyle) ? displayStyle : fallback.displayStyle,
-    language: language === "en" ? language : fallback.language,
     animation: hasKey(animationOptions, animation) ? animation : fallback.animation,
     audioMuted: typeof audioMuted === "boolean" ? audioMuted : fallback.audioMuted,
     audioVolume:
@@ -99,8 +97,10 @@ function validatePreferences(value: unknown, fallback = defaults): Preferences {
 export function createPreferencesStore() {
   const { key, version } = preferenceStorage;
   const storage = versionedLocalStorage(version);
+  // Share write failures across locale layouts without persisting the warning.
+  const saveFailed = createStore<boolean>(() => false);
 
-  return createStore<PreferencesState>()(
+  const store = createStore<PreferencesState>()(
     persist(
       (set, get) => ({
         preferences: defaults,
@@ -113,7 +113,9 @@ export function createPreferencesStore() {
             const preference = field as keyof Preferences;
             return preferences[preference] !== current[preference];
           })) {
-            return set({ preferences }) === true;
+            const saved = set({ preferences }) === true;
+            saveFailed.setState(!saved);
+            return saved;
           }
         },
       }),
@@ -131,13 +133,13 @@ export function createPreferencesStore() {
       },
     ),
   );
+  return Object.assign(store, { saveFailed });
 }
 
 export const preferenceSelectors = {
   environment: (state: PreferencesState) => state.preferences.environment,
   colorMode: (state: PreferencesState) => state.preferences.colorMode,
   displayStyle: (state: PreferencesState) => state.preferences.displayStyle,
-  language: (state: PreferencesState) => state.preferences.language,
   animation: (state: PreferencesState) => state.preferences.animation,
   audioMuted: (state: PreferencesState) => state.preferences.audioMuted,
   audioVolume: (state: PreferencesState) => state.preferences.audioVolume,

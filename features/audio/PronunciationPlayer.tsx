@@ -1,6 +1,7 @@
 "use client";
 
 import { LoaderCircle, Pause, Volume2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { NamePronunciation } from "@/data/names/catalog";
@@ -16,6 +17,7 @@ let activeAudio: HTMLAudioElement | null = null;
 export function PronunciationPlayer({
   recording, name, suspended = false, compact = false, iconOnly = false,
 }: { recording: NamePronunciation; name: string; suspended?: boolean; compact?: boolean; iconOnly?: boolean }) {
+  const t = useTranslations("Pronunciation");
   const audioRef = useRef<HTMLAudioElement>(null);
   const [initialized, setInitialized] = useState(!compact);
   const [playback, setPlayback] = useState<Playback>("idle");
@@ -25,7 +27,7 @@ export function PronunciationPlayer({
   const setSpeaking = useSetSpeaking();
   const audible = playback === "playing" && !muted && volume > 0;
   const active = playback === "loading" || playback === "playing";
-  const label = playback === "loading" ? "Loading pronunciation" : active ? "Pause pronunciation" : "Listen";
+  const label = t(playback === "loading" ? "loading" : active ? "pause" : "listen");
 
   useEffect(() => {
     if (!audible) return;
@@ -106,10 +108,10 @@ export function PronunciationPlayer({
       <button
         type="button"
         className={iconOnly ? styles.control : styles.action}
-        data-label={iconOnly ? (active ? "Pause" : "Listen") : undefined}
+        data-label={iconOnly ? t(active ? "pauseShort" : "listen") : undefined}
         data-tooltip={iconOnly ? label : undefined}
         data-playback={playback}
-        aria-label={`${label}: ${name}`}
+        aria-label={t("namedAction", { action: label, name })}
         disabled={!hydrated || suspended}
         onClick={() => void togglePlayback()}
       >
@@ -129,15 +131,15 @@ export function PronunciationPlayer({
               {initialized && <Pause size={17} data-hidden={playback !== "playing"} />}
             </span>
             <span className={styles.playbackLabel} aria-hidden="true">
-              <span data-hidden={active}>Listen</span>
-              {initialized && <span data-hidden={playback !== "loading"}>{compact ? "Loading" : "Loading pronunciation"}</span>}
-              {initialized && <span data-hidden={playback !== "playing"}>{compact ? "Pause" : "Pause pronunciation"}</span>}
+              <span data-hidden={active}>{t("listen")}</span>
+              {initialized && <span data-hidden={playback !== "loading"}>{t(compact ? "loadingShort" : "loading")}</span>}
+              {initialized && <span data-hidden={playback !== "playing"}>{t(compact ? "pauseShort" : "pause")}</span>}
             </span>
           </>
         )}
       </button>
       {initialized && <StatusMessage className={styles.error}
-        message={!suspended && playback === "error" ? "Playback failed. Try Listen again." : null} />}
+        message={!suspended && playback === "error" ? t("playbackFailed", { listen: t("listen") }) : null} />}
     </div>
   );
 }

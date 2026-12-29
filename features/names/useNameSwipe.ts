@@ -20,7 +20,7 @@ type SwipeOptions = {
   motion: boolean;
   hasPrevious: boolean;
   hasNext: boolean;
-  ignore: string;
+  ignore: (target: EventTarget) => boolean;
   onStep: (direction: "previous" | "next") => void;
 };
 
@@ -110,8 +110,7 @@ export function useNameSwipe({ enabled, motion, hasPrevious, hasNext, ignore, on
 
   function start(event: PointerEvent<HTMLDivElement>) {
     const node = track.current;
-    if (!node || !enabled || !event.isPrimary || event.pointerType !== "touch" ||
-      (event.target instanceof Element && event.target.closest(ignore))) return;
+    if (!node || !enabled || !event.isPrimary || event.pointerType !== "touch" || ignore(event.target)) return;
     // Once the router owns a finished slide, keep its preview in place.
     const pending = settling.current;
     if (pending?.direction && pending.slide.playState === "finished") return;

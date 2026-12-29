@@ -38,10 +38,21 @@ export function useMotionPreference() {
   return useContext(MotionContext);
 }
 
+function createSavedStores() {
+  return { preferences: createPreferencesStore(), progress: createProgressStore() };
+}
+
+// Cached locale layouts share this tab's settings and progress, even if writes fail.
+// Each server render still gets isolated stores.
+let browserStores: ReturnType<typeof createSavedStores> | undefined;
+function getSavedStores() {
+  if (typeof window === "undefined") return createSavedStores();
+  return browserStores ??= createSavedStores();
+}
+
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [stores] = useState<Stores>(() => ({
-    preferences: createPreferencesStore(),
-    progress: createProgressStore(),
+    ...getSavedStores(),
     speaking: createStore(() => false),
     immersive: createStore(() => false),
     autoPlayFocus: createStore(() => false),
@@ -83,6 +94,10 @@ function useStores() {
 
 export function usePreferences<T>(selector: (state: ReturnType<Stores["preferences"]["getState"]>) => T): T {
   return useStore(useStores().preferences, selector);
+}
+
+export function usePreferencesSaveFailed() {
+  return useStore(useStores().preferences.saveFailed);
 }
 
 export function usePreferencesHydrated(): boolean {
