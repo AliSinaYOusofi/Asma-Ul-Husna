@@ -59,6 +59,12 @@ test("stale language fields cannot return through another tab or a failed write"
   assert.equal(store.getState().updatePreferences({ audioMuted: true }), false);
   assert.equal(store.getState().preferences.audioMuted, true);
   assert.equal("language" in store.getState().preferences, false);
+  assert.equal(store.saveFailed.getState(), true);
+  assert.equal(store.getState().updatePreferences({ audioMuted: true }), undefined);
+  assert.equal(store.saveFailed.getState(), true);
+  context.mock.restoreAll();
+  assert.equal(store.getState().updatePreferences({ audioVolume: 0.4 }), true);
+  assert.equal(store.saveFailed.getState(), false);
 });
 
 test("independent storage adapters detect edits and clearing exactly once", (context) => {

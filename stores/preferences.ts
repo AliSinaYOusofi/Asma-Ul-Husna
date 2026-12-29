@@ -97,8 +97,10 @@ function validatePreferences(value: unknown, fallback = defaults): Preferences {
 export function createPreferencesStore() {
   const { key, version } = preferenceStorage;
   const storage = versionedLocalStorage(version);
+  // Share write failures across locale layouts without persisting the warning.
+  const saveFailed = createStore<boolean>(() => false);
 
-  return createStore<PreferencesState>()(
+  const store = createStore<PreferencesState>()(
     persist(
       (set, get) => ({
         preferences: defaults,
@@ -111,7 +113,9 @@ export function createPreferencesStore() {
             const preference = field as keyof Preferences;
             return preferences[preference] !== current[preference];
           })) {
-            return set({ preferences }) === true;
+            const saved = set({ preferences }) === true;
+            saveFailed.setState(!saved);
+            return saved;
           }
         },
       }),
@@ -129,6 +133,7 @@ export function createPreferencesStore() {
       },
     ),
   );
+  return Object.assign(store, { saveFailed });
 }
 
 export const preferenceSelectors = {

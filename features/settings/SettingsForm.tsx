@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
+import { useOptimistic, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronDown, Hourglass } from "lucide-react";
 import { AmbientControls } from "@/features/audio/AmbientControls";
@@ -12,7 +12,7 @@ import { environmentOptions } from "@/features/environments/options";
 import { nameDisplayStyles } from "@/features/names/display-styles";
 import { languageOptions, resolveLocale } from "@/i18n/locales";
 import { getPathname, usePathname, useRouter } from "@/i18n/navigation";
-import { useMotionPreference, usePreferences, usePreferencesHydrated } from "@/stores/StoreProvider";
+import { useMotionPreference, usePreferences, usePreferencesHydrated, usePreferencesSaveFailed } from "@/stores/StoreProvider";
 import { preferenceSelectors } from "@/stores/preferences";
 import { VolumeSlider } from "./VolumeSlider";
 import styles from "./Settings.module.css";
@@ -98,15 +98,10 @@ export function SettingsForm({ id, onLanguageSwitch }: { id: string; onLanguageS
   const motion = useMotionPreference();
   const audioMuted = usePreferences(preferenceSelectors.audioMuted);
   const audioVolume = usePreferences(preferenceSelectors.audioVolume);
-  const savePreferences = usePreferences((state) => state.updatePreferences);
+  const updatePreferences = usePreferences((state) => state.updatePreferences);
   const hydrated = usePreferencesHydrated();
-  const [saveFailed, setSaveFailed] = useState(false);
+  const saveFailed = usePreferencesSaveFailed();
   const volumePercent = Math.round(audioVolume * 100);
-
-  function updatePreferences(changes: Parameters<typeof savePreferences>[0]) {
-    const saved = savePreferences(changes);
-    if (saved !== undefined) setSaveFailed(!saved);
-  }
 
   return (
     <div className={styles.settings}>

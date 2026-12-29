@@ -171,7 +171,7 @@ export function SiteHeader() {
         </nav>
         <SettingsDialog id={settingsId} trigger={compact ? menuButton : settingsButton} menu={compact ? menu : undefined} />
       </header>
-      {saveFailed && <p role="status" className="text-center text-sm">{common("progressSaveFailed")}</p>}
+      {saveFailed && <p role="status" className="text-center text-sm"><bdi>{common("progressSaveFailed")}</bdi></p>}
     </>
   );
 }

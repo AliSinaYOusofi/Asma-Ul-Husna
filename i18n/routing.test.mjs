@@ -43,6 +43,7 @@ test("locale persistence, localized links and 404 isolation", async (t) => {
     const error = await response.text();
     assert.ok(error.includes(`<html lang="${locale}" dir="${languageOptions[locale].dir}"`), path);
     assert.match(error, /<meta name="robots" content="noindex/, path);
+    assert.doesNotMatch(error, /<meta property="og:|<link rel="canonical"/, path);
     assert.ok(!error.includes('<meta name="description"'), path);
     const main = error.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
     assert.ok(main?.includes(`href="/${locale}/names"`), path);
@@ -75,6 +76,29 @@ test("locale persistence, localized links and 404 isolation", async (t) => {
     });
     assert.match(directory.headers.get("cache-control"), /s-maxage=[1-9]/);
     const html = await directory.text();
+    await t.test(`${locale} public metadata follows the route despite a different locale cookie`, async () => {
+      for (const path of ["", "/names", `/names/${names[0].slug}`]) {
+        const page = path === "/names" ? html : await (await get(path + "?ref=test")).text();
+        const head = page.split("</head>")[0];
+        assert.ok(head.includes(`<html lang="${locale}" dir="${languageOptions[locale].dir}"`));
+        const tags = [...head.matchAll(/<meta property="og:locale(:alternate)?" content="([^"]+)"/g)];
+        assert.equal(tags.length, locales.length, path);
+        for (const code of locales) {
+          const tag = tags.find(([, , value]) => value.startsWith(code + "_"));
+          assert.match(tag?.[2], /^[a-z]{2}_[A-Z]{2}$/, path);
+          assert.equal(tag[1], code === locale ? undefined : ":alternate", path);
+        }
+        const canonical = head.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+        if (canonical) {
+          const { origin } = new URL(canonical);
+          assert.equal(canonical, `${origin}/${locale}${path}`);
+          assert.ok(head.includes(`property="og:url" content="${canonical}"`));
+          for (const code of locales) {
+            assert.ok(head.includes(`hrefLang="${code}" href="${origin}/${code}${path}"`));
+          }
+        }
+      }
+    });
     const links = new Set(Array.from(html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g), match => match[1]));
     for (const path of ["", "/names", "/study", "/bookmarks", ...names.map(n => `/names/${n.slug}`)]) {
       assert.ok(links.has(`/${locale}${path}`), `Missing /${locale}${path}`);

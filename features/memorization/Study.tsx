@@ -6,7 +6,8 @@ import { ResultSwitch } from "@/features/navigation/ResultSwitch";
 import { StatusMessage } from "@/features/navigation/StatusMessage";
 import { ArrowRight } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { create } from "zustand";
 import type { NameId } from "@/data/names/catalog";
 import actions from "@/features/names/NameActions.module.css";
 import { progressSelectors } from "@/stores/progress";
@@ -32,8 +33,18 @@ type ReviewSession = {
   reviewed: number;
   mode: RecallMode;
   initialCount: number;
+  revealed?: boolean;
+  rating?: { recalled: boolean; recorded: boolean };
   ended?: boolean;
 };
+
+// Cached locale routes share one in-memory review. Only IDs cross locales,
+// so the active route always supplies the wording for the current card.
+const useReview = create<{
+  mode: RecallMode;
+  session: ReviewSession | null;
+  pending: ReviewSession | null;
+}>(() => ({ mode: "meaning", session: null, pending: null }));
 
 export function Study({ names }: { names: readonly StudyName[] }) {
   const t = useTranslations("Study");
@@ -57,13 +68,13 @@ export function Study({ names }: { names: readonly StudyName[] }) {
 function StudyWorkspace({ names }: { names: readonly StudyName[] }) {
   const t = useTranslations("Study");
   const formatReviewTime = useReviewDateTime();
+  const id = useId();
   const history = useProgress(progressSelectors.reviewHistory);
   const dailyGoal = useProgress(progressSelectors.dailyGoal);
   const recordReview = useProgress((state) => state.recordReview);
   const [now, setNow] = useState(Date.now);
-  const [mode, setMode] = useState<RecallMode>("meaning");
-  const [session, setSession] = useState<ReviewSession | null>(null);
-  const [pending, setPending] = useState<ReviewSession | null>(null);
+  const { mode, session, pending } = useReview();
+  const setMode = (mode: RecallMode) => useReview.setState({ mode });
   const panel = useRef<HTMLDivElement>(null);
   const reviewHeading = useRef<HTMLHeadingElement>(null);
   const returnToReview = useRef(false);
@@ -79,6 +90,7 @@ function StudyWorkspace({ names }: { names: readonly StudyName[] }) {
   const skippedMessage = skipped > 0 ? t("skipped", { count: skipped }) : "";
 
   useLayoutEffect(() => {
+    if (card) returnToReview.current = true;
     if (!card && returnToReview.current) {
       returnToReview.current = false;
       const heading = reviewHeading.current;
@@ -91,6 +103,8 @@ function StudyWorkspace({ names }: { names: readonly StudyName[] }) {
 
   useEffect(() => {
     const updateClock = () => setNow(Date.now());
+    // A cached locale can resume with a clock older than the latest rating.
+    updateClock();
     const interval = window.setInterval(updateClock, 15_000);
     window.addEventListener("focus", updateClock);
     return () => {
@@ -101,9 +115,9 @@ function StudyWorkspace({ names }: { names: readonly StudyName[] }) {
 
   function changeSession(next: ReviewSession) {
     if (!panel.current?.closest('[data-animation="system"]') || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setSession(next);
+      useReview.setState({ session: next, pending: null });
     } else {
-      setPending(next);
+      useReview.setState({ pending: next });
     }
   }
 
@@ -118,8 +132,7 @@ function StudyWorkspace({ names }: { names: readonly StudyName[] }) {
       { opacity: 0, translate: card ? "0 8px" : "0 -8px", scale: .985 },
     ], { duration: 150, easing: "ease-in", fill: "forwards" });
     fade.onfinish = () => {
-      setSession(pending);
-      setPending(null);
+      useReview.setState({ session: pending, pending: null });
     };
     return () => fade.cancel();
   }, [pending, card]);
@@ -129,20 +142,24 @@ function StudyWorkspace({ names }: { names: readonly StudyName[] }) {
     const ids = readyToReview(nameIds, schedule, startedAt, dailyGoal);
     setNow(startedAt);
     if (ids.length) {
-      returnToReview.current = true;
       changeSession({ ids, index: 0, reviewed: 0, mode, initialCount: countReviewedToday(history, startedAt) });
     }
   }
 
   function submitReview(session: ReviewSession, nameId: NameId, recalled: boolean) {
+    if (session.rating || useReview.getState().session !== session) return;
     const reviewedAt = Date.now();
     const recorded = recordReview({ nameId, recalled, reviewedAt, mode: session.mode });
     setNow(reviewedAt);
-    const next = { ...session, index: session.index + 1, reviewed: session.reviewed + Number(recorded) };
-    return () => {
-      if (next.index === session.ids.length) changeSession(next);
-      else setSession(current => current === session ? next : current);
-    };
+    useReview.setState({ session: { ...session, rating: { recalled, recorded } } });
+  }
+
+  function advance(session: ReviewSession) {
+    if (!session.rating || useReview.getState().session !== session) return;
+    const next = { ...session, revealed: false, rating: undefined,
+      index: session.index + 1, reviewed: session.reviewed + Number(session.rating.recorded) };
+    if (next.index === session.ids.length) changeSession(next);
+    else useReview.setState({ session: next });
   }
 
   if (session && card) {
@@ -150,7 +167,9 @@ function StudyWorkspace({ names }: { names: readonly StudyName[] }) {
       <div key="session" ref={panel} className={styles.session} inert={!!pending} data-first={session.index === 0}>
         <Flashcard name={card} nextId={session.ids[session.index + 1]}
           mode={session.mode} position={session.index + 1} total={session.ids.length}
+          revealed={!!session.revealed} onReveal={() => useReview.setState({ session: { ...session, revealed: true } })}
           onRate={(recalled) => submitReview(session, card.id, recalled)}
+          pending={session.rating} onAdvance={() => advance(session)}
           onEnd={() => changeSession({ ...session, ended: true })} />
         <StatusMessage className={styles.reviewNotice} message={skippedMessage} />
       </div>
@@ -159,27 +178,30 @@ function StudyWorkspace({ names }: { names: readonly StudyName[] }) {
 
   return (
     <div key="overview" ref={panel} className={styles.workspace} inert={!!pending} data-returning={!!session}>
-      <section className={`${styles.card} ${styles.review}`} aria-labelledby="review-heading">
-        <h2 id="review-heading" ref={reviewHeading} tabIndex={-1}
-          aria-describedby={session ? "review-result" : undefined}>{t("review")}</h2>
+      <section className={`${styles.card} ${styles.review}`} aria-labelledby={`review-heading-${id}`}>
+        <h2 id={`review-heading-${id}`} ref={reviewHeading} tabIndex={-1}
+          aria-describedby={session ? `review-result-${id}` : undefined}>{t("review")}</h2>
         {session && (
-          <p id="review-result" role="status">
-            <bdi>{t(session.ended ? "ended" : "complete", { count: session.reviewed })}</bdi>
-            {skippedMessage && <> <bdi>{skippedMessage}</bdi></>}
+          <p id={`review-result-${id}`} role="status">
+            {/* Keep both sentences in reading order when fallback text wraps in RTL. */}
+            <bdi>
+              {t(session.ended ? "ended" : "complete", { count: session.reviewed })}
+              {skippedMessage && <> <bdi>{skippedMessage}</bdi></>}
+            </bdi>
           </p>
         )}
-        <fieldset className={styles.modePicker} aria-describedby="practice-mode-help">
+        <fieldset className={styles.modePicker} aria-describedby={`practice-mode-help-${id}`}>
           <legend>{t("practiceMode")}</legend>
           <label>
-            <input type="radio" name="recall-mode" checked={mode === "meaning"} onChange={() => setMode("meaning")} />
+            <input type="radio" name={`recall-mode-${id}`} checked={mode === "meaning"} onChange={() => setMode("meaning")} />
             {t("recallMeaning")}
           </label>
           <label>
-            <input type="radio" name="recall-mode" checked={mode === "name"} onChange={() => setMode("name")} />
+            <input type="radio" name={`recall-mode-${id}`} checked={mode === "name"} onChange={() => setMode("name")} />
             {t("recallName")}
           </label>
         </fieldset>
-        <p id="practice-mode-help" className={styles.modeHelp}><bdi>{t("modeHelp")}</bdi></p>
+        <p id={`practice-mode-help-${id}`} className={styles.modeHelp}><bdi>{t("modeHelp")}</bdi></p>
         <ResultSwitch empty={!ready.length} fallback={
           <p role="status">
             <bdi>{Number.isFinite(nextDue) ? t.rich(nextDue < tomorrow ? "caughtUp" : "doneToday", {
@@ -207,8 +229,12 @@ function studyMotion(element: HTMLElement) {
   return element.closest('[data-animation="system"]') && matchMedia("(prefers-reduced-motion: no-preference)").matches;
 }
 
+// Share the disclosure state across cached locale routes in this tab.
+const useMemorizedOpen = create<boolean>(() => false);
+
 function MemorizedNames({ names }: { names: readonly StudyName[] }) {
   const t = useTranslations("MemorizedNames");
+  const open = useMemorizedOpen();
   const memorized = useProgress(progressSelectors.memorizedNameIds);
   const [leaving, setLeaving] = useState<NameId[]>([]);
   const rows = names.filter(({ id }) => memorized.includes(id) || leaving.includes(id));
@@ -235,7 +261,10 @@ function MemorizedNames({ names }: { names: readonly StudyName[] }) {
   }
 
   return (
-    <details className={styles.card}>
+    <details className={styles.card} open={open} onToggle={event => {
+      const next = event.currentTarget.open;
+      if (next !== open) useMemorizedOpen.setState(next);
+    }}>
       <summary ref={summary}>
         {t("title")}
         <span className={styles.memorizedCount}>
@@ -262,13 +291,16 @@ function MemorizedNames({ names }: { names: readonly StudyName[] }) {
   );
 }
 
+// Keep the same history view across cached locale routes in this tab.
+const useHistoryView = create(() => ({ open: false, limit: historyPageSize }));
+
 function ReviewHistory({ names }: { names: ReadonlyMap<NameId, StudyName> }) {
   const t = useTranslations("ReviewHistory");
   const format = useFormatter();
   const formatReviewTime = useReviewDateTime();
   const history = useProgress(progressSelectors.reviewHistory);
   const recent = useMemo(() => [...history].reverse().sort((a, b) => b.reviewedAt - a.reviewedAt), [history]);
-  const [limit, setLimit] = useState(historyPageSize);
+  const { open, limit } = useHistoryView();
   const firstRevealed = useRef<HTMLAnchorElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const previousHeight = useRef<number | null>(null);
@@ -288,11 +320,14 @@ function ReviewHistory({ names }: { names: ReadonlyMap<NameId, StudyName> }) {
 
   function showOlder() {
     previousHeight.current = content.current?.offsetHeight ?? null;
-    setLimit(current => current + historyPageSize);
+    useHistoryView.setState(state => ({ limit: state.limit + historyPageSize }));
   }
 
   return (
-    <details className={styles.card}>
+    <details className={styles.card} open={open} onToggle={event => {
+      const next = event.currentTarget.open;
+      if (next !== open) useHistoryView.setState({ open: next });
+    }}>
       <summary>{t("title")} <span>{format.number(history.length)}</span></summary>
       <div ref={content} className={styles.disclosure}>
         <ResultSwitch empty={!recent.length} fallback={<p><bdi>{t("empty")}</bdi></p>}>
