@@ -5,6 +5,12 @@ import { getPathname } from "@/i18n/navigation";
 
 const siteName = "Asma ul Husna";
 
+// Open Graph uses language_TERRITORY. Keep the routes and hreflang language-only.
+function openGraphLocale(locale: string) {
+  const { language, region } = new Intl.Locale(locale).maximize();
+  return region ? `${language}_${region}` : undefined;
+}
+
 function getSiteOrigin(): string | undefined {
   const configuredUrl = process.env.SITE_URL;
   if (!configuredUrl) return undefined;
@@ -36,6 +42,9 @@ export async function publicMetadata(path: string, title?: string, description?:
     openGraph: {
       type: "website",
       siteName,
+      locale: openGraphLocale(locale),
+      alternateLocale: locales.filter(other => other !== locale).map(openGraphLocale)
+        .filter((value): value is string => !!value),
       title: socialTitle,
       description,
       url,

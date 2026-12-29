@@ -10,6 +10,27 @@ import styles from "./Settings.module.css";
 
 // The destination locale mounts a different header. Hand off the open panel once.
 let pendingPanel: { path: string; scrollTop: number; dismissed: boolean } | null = null;
+const panelKey = "asma-ul-husna.pendingSettings";
+
+// Switching from the global 404 to a locale layout loads a new document.
+function savePendingPanel() {
+  if (!pendingPanel) return;
+  try {
+    sessionStorage.setItem(panelKey, JSON.stringify(pendingPanel));
+  } catch { /* The language switch still works when storage is blocked. */ }
+}
+
+function restorePendingPanel() {
+  if (pendingPanel) return;
+  try {
+    const raw = sessionStorage.getItem(panelKey);
+    if (!raw) return;
+    sessionStorage.removeItem(panelKey);
+    const saved = JSON.parse(raw);
+    if (saved?.path === window.location.pathname && Number.isFinite(saved.scrollTop)
+      && typeof saved.dismissed === "boolean") pendingPanel = saved;
+  } catch { /* Ignore unavailable or malformed session data. */ }
+}
 
 function clearSettingsHash() {
   if (window.location.hash === "#settings") {
@@ -82,6 +103,7 @@ export function SettingsDialog({ id, trigger, menu }: {
         trigger.current?.focus({ preventScroll: true });
       }
     }
+    restorePendingPanel();
     openFromLink();
     onResize();
     // Font loading and changes to neighboring controls can move the trigger.
@@ -90,11 +112,13 @@ export function SettingsDialog({ id, trigger, menu }: {
     if (button) observer.observe(button);
     if (button?.parentElement) observer.observe(button.parentElement);
     window.addEventListener("hashchange", openFromLink);
+    window.addEventListener("pagehide", savePendingPanel);
     window.addEventListener("resize", onResize);
     window.addEventListener("scroll", reposition, { passive: true });
     return () => {
       observer.disconnect();
       window.removeEventListener("hashchange", openFromLink);
+      window.removeEventListener("pagehide", savePendingPanel);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", reposition);
     };

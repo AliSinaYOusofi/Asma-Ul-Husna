@@ -7,7 +7,7 @@ import { SettingChoice } from "@/features/settings/SettingsForm";
 import { StatusMessage } from "@/features/navigation/StatusMessage";
 import popup from "@/features/settings/Popup.module.css";
 import styles from "@/features/settings/Settings.module.css";
-import { usePreferences, usePreferencesHydrated, useMotionPreference } from "@/stores/StoreProvider";
+import { usePreferences, usePreferencesHydrated, useMotionPreference, usePreferencesSaveFailed } from "@/stores/StoreProvider";
 import { preferenceSelectors } from "@/stores/preferences";
 import {
   defaultAutoPlaySettings,
@@ -32,9 +32,9 @@ export function AutoPlaySettingsDialog() {
   const customPace = usePreferences(preferenceSelectors.autoPlayCustomPace);
   const transition = usePreferences(preferenceSelectors.autoPlayTransition);
   const animation = useMotionPreference();
-  const savePreferences = usePreferences((state) => state.updatePreferences);
+  const updatePreferences = usePreferences((state) => state.updatePreferences);
   const hydrated = usePreferencesHydrated();
-  const [saveFailed, setSaveFailed] = useState(false);
+  const saveFailed = usePreferencesSaveFailed();
   const [draft, setDraft] = useState<{ amount: string; unit: CustomAutoPlayPace["unit"] } | null>(null);
   const amount = draft?.amount ?? String(customPace.amount);
   const unit = draft?.unit ?? customPace.unit;
@@ -54,11 +54,6 @@ export function AutoPlaySettingsDialog() {
     observer.observe(timing.current);
     return () => observer.disconnect();
   }, []);
-
-  function updatePreferences(changes: Parameters<typeof savePreferences>[0]) {
-    const saved = savePreferences(changes);
-    if (saved !== undefined) setSaveFailed(!saved);
-  }
 
   function updateCustomPace(amount: string, unit: CustomAutoPlayPace["unit"]) {
     setDraft({ amount, unit });

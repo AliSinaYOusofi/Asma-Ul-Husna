@@ -3,7 +3,7 @@
 import { PageLink } from "@/features/navigation/PageTransition";
 import { ArrowUpRight, Check, Eye, RotateCcw, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef } from "react";
 import type { NameRecord } from "@/data/names/catalog";
 import { getTextAttributes, type Locale } from "@/i18n/locales";
 import { resolveNameArtwork } from "@/features/names/display-styles";
@@ -18,8 +18,6 @@ import styles from "./Study.module.css";
 export type StudyName = Pick<NameRecord, "id" | "slug" | "arabic" | "transliteration"> & {
   meaning?: Readonly<{ text: string; locale: Locale }>;
 };
-
-type Rating = { id: StudyName["id"]; recalled: boolean; advance: () => void };
 
 function focusInView(heading: HTMLHeadingElement | null) {
   if (!heading) return;
@@ -37,7 +35,11 @@ export function Flashcard({
   mode,
   position,
   total,
+  revealed,
+  onReveal,
   onRate,
+  pending,
+  onAdvance,
   onEnd,
 }: {
   name: StudyName;
@@ -45,21 +47,22 @@ export function Flashcard({
   mode: RecallMode;
   position: number;
   total: number;
-  onRate: (recalled: boolean) => () => void;
+  revealed: boolean;
+  onReveal: () => void;
+  onRate: (recalled: boolean) => void;
+  pending?: { recalled: boolean };
+  onAdvance: () => void;
   onEnd: () => void;
 }) {
   const motionEnabled = useMotionPreference() === "system";
+  const id = useId();
   const displayStyle = usePreferences(preferenceSelectors.displayStyle);
-  const [rating, setRating] = useState<Rating | null>(null);
-  const [revealedId, setRevealedId] = useState<StudyName["id"] | null>(null);
+  const advance = useEffectEvent(onAdvance);
   const previous = useRef<{ body: number; artwork: number } | null>(null);
-  const ratedName = useRef<StudyName["id"] | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const answer = useRef<HTMLHeadingElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const artwork = useRef<HTMLDivElement>(null);
-  const pending = rating?.id === name.id ? rating : null;
-  const revealed = revealedId === name.id;
   const recallName = mode === "name";
   const { meaning } = name;
   const meaningLanguage = meaning && getTextAttributes(meaning.locale);
@@ -109,15 +112,7 @@ export function Flashcard({
 
   function reveal() {
     if (motionEnabled) measure();
-    setRevealedId(name.id);
-  }
-
-  function rate(recalled: boolean) {
-    if (ratedName.current === name.id) return;
-    ratedName.current = name.id;
-    const advance = onRate(recalled);
-    if (!motionEnabled) return advance();
-    setRating({ id: name.id, recalled, advance });
+    onReveal();
   }
 
   // The review is already saved. Let the chosen icon finish before the
@@ -141,7 +136,7 @@ export function Flashcard({
         if (cancelled) return;
         measure();
       }
-      pending.advance();
+      advance();
     });
     return () => {
       cancelled = true;
@@ -150,9 +145,9 @@ export function Flashcard({
   }, [pending, position, total, motionEnabled]);
 
   return (
-    <section className={`${styles.card} ${styles.flashcard}`} aria-labelledby="flashcard-heading">
+    <section className={`${styles.card} ${styles.flashcard}`} aria-labelledby={`flashcard-heading-${id}`}>
       <div className={styles.sessionBar}>
-        <h2 id="flashcard-heading" ref={heading} tabIndex={-1}>{t("position", { position, total })}</h2>
+        <h2 id={`flashcard-heading-${id}`} ref={heading} tabIndex={-1}>{t("position", { position, total })}</h2>
         <progress className={styles.progress} aria-label={t("progress")} max={total} value={position} />
         <button type="button" className={styles.button} disabled={!!pending} onClick={onEnd}>
           <X size={15} aria-hidden="true" /> {t("endReview")}
@@ -180,20 +175,20 @@ export function Flashcard({
           {revealed && (
             <div className={styles.revealed}>
               <h3 ref={answer} tabIndex={-1} className={styles.answer}
-                aria-describedby={meaning ? "flashcard-meaning" : undefined}>
+                aria-describedby={meaning ? `flashcard-meaning-${id}` : undefined}>
                 <bdi lang="ar-Latn" dir="ltr">{name.transliteration}</bdi>
               </h3>
-              {meaning && <p id="flashcard-meaning" className={styles.meaning} {...meaningLanguage}>{meaning.text}</p>}
-              <p id="recall-rating" className={styles.ratingQuestion}>
+              {meaning && <p id={`flashcard-meaning-${id}`} className={styles.meaning} {...meaningLanguage}>{meaning.text}</p>}
+              <p id={`recall-rating-${id}`} className={styles.ratingQuestion}>
                 <bdi>{t(recallName ? "nameRating" : "meaningRating")}</bdi>
               </p>
-              <div className={styles.ratings} role="group" aria-labelledby="recall-rating">
+              <div className={styles.ratings} role="group" aria-labelledby={`recall-rating-${id}`}>
                 <button type="button" className={styles.button} data-rated={pending ? !pending.recalled : undefined}
-                  onClick={() => rate(false)}>
+                  onClick={() => onRate(false)}>
                   <RotateCcw size={16} aria-hidden="true" /> {t("needsPractice")}
                 </button>
                 <button type="button" className={styles.primary} data-rated={pending?.recalled}
-                  onClick={() => rate(true)}>
+                  onClick={() => onRate(true)}>
                   <Check size={16} aria-hidden="true" /> {t("remembered")}
                 </button>
               </div>

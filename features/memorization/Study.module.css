@@ -483,6 +483,7 @@
     /* Keep the native content painted until the closing row reaches zero. */
     &::details-content {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       grid-template-rows: 0fr;
       opacity: 0;
       transition: grid-template-rows var(--disclose), opacity 180ms ease,

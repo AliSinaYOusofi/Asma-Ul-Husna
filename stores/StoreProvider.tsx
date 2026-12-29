@@ -96,6 +96,10 @@ export function usePreferences<T>(selector: (state: ReturnType<Stores["preferenc
   return useStore(useStores().preferences, selector);
 }
 
+export function usePreferencesSaveFailed() {
+  return useStore(useStores().preferences.saveFailed);
+}
+
 export function usePreferencesHydrated(): boolean {
   const { persist } = useStores().preferences;
   return useSyncExternalStore(persist.onFinishHydration, persist.hasHydrated, () => false);
