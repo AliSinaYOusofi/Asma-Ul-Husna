@@ -9,7 +9,7 @@ For buttons, labels and other interface text, follow the [UI guide](../../messag
 ### Find the right Name
 
 1. In the English interface, open **All 99 Names**. Find the Name and note its number. Use the same number in every language. For example, card **01** uses the key `"1"` in the file. Use digits 0–9 without leading zeros.
-2. Open the Name to read the short meaning. Expand **Sources and media credits** for any explanation. Some Names have no explanation. Keep the distinction between a Name and a related form in a verse.
+2. Open the Name to read the short meaning. Expand **Sources and credits** for any explanation. Some Names have no explanation. Keep the distinction between a Name and a related form in a verse.
 3. To check the [source catalog](catalog.ts), look up the number in `identities` for the Name, `englishMeanings` for the meaning and `verseContent` for references and any explanation.
 
 ### Edit your language file
@@ -39,7 +39,7 @@ This example is for **80, At-Tawwāb**. Use your Name’s number in place of `"8
 ### Check and submit a file change
 
 1. If you have a [local copy of the project](../../README.md#run-locally), run `npm run check:names` after installing dependencies. It checks numbers, duplicate keys, text and source addresses. A count such as `1/99` means one meaning has been contributed. Partial contributions are welcome.
-2. To preview locally, run `npm run dev`, open [the local site](http://localhost:3000) and select your language in **Settings → Text language**. Check the meaning on the card and any explanation under **Sources and media credits** on the Name page.
+2. To preview locally, run `npm run dev`, open [the local site](http://localhost:3000) and select your language in **Settings → Text language**. Check the meaning on the card and any explanation under **Sources and credits** on the Name page.
 3. Submit your changes for review in a pull request. List the language, Name numbers, fields changed and sources consulted. Flag any interpretation that needs review.
 
 ### For maintainers checking a complete release

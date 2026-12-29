@@ -15,10 +15,9 @@
 }
 
 :root {
-  --font-amiri: Amiri;
   /* Keep Latin glyphs in their original faces, including transliterated Names. */
-  --type-display: "Cormorant Garamond Variable", var(--font-amiri), Georgia, "Times New Roman", serif;
-  --type-ui: "Inter Variable", var(--font-amiri), Arial, Helvetica, sans-serif;
+  --type-display: var(--font-display), var(--font-amiri), var(--font-display-ext), Georgia, "Times New Roman", serif;
+  --type-ui: var(--font-ui), var(--font-amiri), var(--font-ui-ext), Arial, Helvetica, sans-serif;
   color-scheme: light dark;
   --background: light-dark(#adc9e1, #06102a);
   --foreground: light-dark(#171717, #ededed);

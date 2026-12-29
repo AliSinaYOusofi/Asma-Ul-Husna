@@ -9,7 +9,7 @@
     "progressSaveFailed": "This browser couldn’t save your progress. Changes will last only for this visit.",
     "browseNames": "Browse the 99 Names",
     "closeSettings": "Close settings",
-    "closeAutoPlaySettings": "Close Auto Play settings",
+    "closeAutoPlaySettings": "Close slideshow settings",
     "settingsSaveFailed": "Changes apply for this visit. This browser couldn't save them."
   },
   "Navigation": {
@@ -94,9 +94,9 @@
     "removeBookmark": "Remove bookmark",
     "bookmarkName": "Bookmark {name}",
     "memorized": "Memorized",
-    "markMemorized": "Mark memorized",
-    "unmarkMemorized": "Unmark memorized",
-    "markMemorizedName": "Mark memorized: {name}"
+    "markMemorized": "Mark as memorized",
+    "unmarkMemorized": "Memorized · click to undo",
+    "markMemorizedName": "Mark as memorized: {name}"
   },
   "Pronunciation": {
     "listen": "Listen",
@@ -108,15 +108,17 @@
     "playbackFailed": "Playback failed. Try {listen} again."
   },
   "Credits": {
+    "sourcesLabel": "Sources", "recordingLabel": "Recording",
+    "moonLabel": "Moon", "sunLabel": "Sun", "starsLabel": "Stars",
     "moon": "<crescent></crescent> and <full></full> by {author}",
     "moonChanges": "Resized, rotated and color adjusted",
     "sun": "<sun></sun> by {author}",
     "sunChanges": "Resized, cropped and color adjusted",
     "stars": "Star data adapted from <catalog></catalog> by {author}",
     "changes": "Changes", "adapted": "Adapted",
-    "title": "Sources and media credits",
+    "title": "Sources and credits",
     "sources": "<bukhari>Sahih al-Bukhari 7392</bukhari> mentions 99 Names without listing them. Darussalam grades the report listing Names in <tirmidhi>Jamiʿ at-Tirmidhi 3507</tirmidhi> as weak. Lists vary, and Allah’s Names are <limits>not limited to 99</limits>. The English meanings are brief study aids.",
-    "recording": "Recording <source>credited to {author}</source>"
+    "recording": "<source>{author}</source>"
   },
   "Reader": {
     "verse": "Qur’an {surah, number}:{ayah, number}",
@@ -125,18 +127,18 @@
     "position": "Name {current, number} of {total, number}", "openName": "{position}: Open {name}",
     "navigation": "Name navigation", "previous": "Previous Name, {name}", "next": "Next Name, {name}",
     "previousDisabled": "Previous Name", "nextDisabled": "Next Name",
-    "controls": "Name controls", "autoPlayControls": "Auto Play controls", "showControls": "Show controls",
-    "autoPlay": "Auto Play", "pause": "Pause", "resume": "Resume", "exit": "Exit", "exitAutoPlay": "Exit Auto Play"
+    "controls": "Name controls", "autoPlayControls": "Slideshow controls", "showControls": "Show controls",
+    "autoPlay": "Slideshow", "pause": "Pause", "resume": "Resume", "exit": "Exit", "exitAutoPlay": "Exit slideshow"
   },
   "AutoPlaySettings": {
-    "title": "Auto Play settings",
+    "title": "Slideshow settings",
     "pace": "Pace",
     "timePerName": "Time per Name",
     "preset": "{seconds, plural, one {# second} other {# seconds}}",
     "defaultPreset": "{seconds, plural, one {# second} other {# seconds}} (default)",
     "custom": "Custom", "duration": "Duration", "unit": "Unit",
     "units": { "seconds": "Seconds", "minutes": "Minutes", "hours": "Hours" },
-    "invalidDuration": "Enter a valid duration greater than zero. Auto Play will use your last valid duration.",
+    "invalidDuration": "Enter a valid duration greater than zero. The slideshow will use your last valid duration.",
     "transition": "Transition",
     "transitions": { "calligraphy": "Calligraphy reveal", "fade": "Simple fade" }
   },

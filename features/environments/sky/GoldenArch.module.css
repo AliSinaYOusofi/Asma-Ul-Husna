@@ -10,6 +10,11 @@
   color: var(--gold-mid);
 }
 
+/* The arch frames a Name, so other pages show only the sky. */
+:global([data-paper-layout="true"]) .arch {
+  display: none;
+}
+
 /* Leave room outside the rails for the reader's navigation buttons. */
 @media (min-width: 48rem) and (min-aspect-ratio: 1/1) {
   :global([data-environment="milky-way"]) .arch {
@@ -95,7 +100,7 @@
   }
 
   :global([data-animation="system"]) .glint {
-    animation: glimmer 19s ease-in-out 4s infinite;
+    animation: glimmer 19s ease-in-out 4s;
   }
 
   /* Both home and direct Name links draw the outline once on first entry. */

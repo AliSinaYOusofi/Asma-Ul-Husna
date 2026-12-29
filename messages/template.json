@@ -103,6 +103,8 @@
     "playbackFailed": ""
   },
   "Credits": {
+    "sourcesLabel": "", "recordingLabel": "",
+    "moonLabel": "", "sunLabel": "", "starsLabel": "",
     "moon": "", "moonChanges": "", "sun": "", "sunChanges": "",
     "stars": "", "changes": "", "adapted": "",
     "title": "",

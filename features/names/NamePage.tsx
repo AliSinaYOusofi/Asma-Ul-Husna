@@ -388,47 +388,54 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
           {explanation && <p {...getTextAttributes(explanation.locale)}>
             {explanation.text} {readingSource(name, explanation.sourceUrl)}
           </p>}
-          <p dir="auto">
-            {credits.rich("sources", {
-              bukhari: text => <a href="https://sunnah.com/bukhari:7392">{text}</a>,
-              tirmidhi: text => <a href="https://sunnah.com/tirmidhi:3507">{text}</a>,
-              limits: text => <a href="https://islamqa.info/en/answers/41003">{text}</a>,
-            })}
-          </p>
-          {pronunciation && (
-            <p>
-              {credits.rich("recording", {
-                source: text => <a href={pronunciation.sourceUrl}>{text}</a>,
-                author: pronunciation.credit,
+          <dl>
+            <dt>{credits("sourcesLabel")}</dt>
+            <dd dir="auto">
+              {credits.rich("sources", {
+                bukhari: text => <a href="https://sunnah.com/bukhari:7392">{text}</a>,
+                tirmidhi: text => <a href="https://sunnah.com/tirmidhi:3507">{text}</a>,
+                limits: text => <a href="https://islamqa.info/en/answers/41003">{text}</a>,
               })}
-              {" · "}<a href={pronunciation.licenseUrl}>CC BY-SA 4.0</a>
-            </p>
-          )}
-          <p>
-            {credits.rich("moon", {
-              crescent: () => <a href="https://commons.wikimedia.org/wiki/File:Waning_Crescent_(15797501110).jpg">Waning Crescent</a>,
-              full: () => <a href="https://commons.wikimedia.org/wiki/File:Full_Moon_(15984763045).jpg">Full Moon</a>,
-              author: "NASA Goddard Space Flight Center",
-            })}
-            {" · "}<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>
-            {" · "}{credits("moonChanges")}
-          </p>
-          <p>
-            {credits.rich("sun", {
-              sun: () => <a href="https://commons.wikimedia.org/wiki/File:The_Sun_in_white_light.jpg">The Sun in white light</a>,
-              author: "Matúš Motlo",
-            })}
-            {" · "}<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
-            {" · "}{credits("sunChanges")}
-          </p>
-          <p>
-            {credits.rich("stars", {
-              catalog: () => <a href="https://github.com/astronexus/HYG-Database/tree/main/hyg/CURRENT">HYG v4.1</a>,
-              author: "David Nash (Astronexus)",
-            })}
-            {" · "}<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
-            {" · "}<a href="/assets/environments/milky-way/stars.txt">{credits("changes")}</a>
-          </p>
+            </dd>
+            {pronunciation && <>
+              <dt>{credits("recordingLabel")}</dt>
+              <dd dir="auto">
+                {credits.rich("recording", {
+                  source: text => <a href={pronunciation.sourceUrl}>{text}</a>,
+                  author: pronunciation.credit,
+                })}
+                {" · "}<a href={pronunciation.licenseUrl}>CC BY-SA 4.0</a>
+              </dd>
+            </>}
+            <dt>{credits("moonLabel")}</dt>
+            <dd dir="auto">
+              {credits.rich("moon", {
+                crescent: () => <a href="https://commons.wikimedia.org/wiki/File:Waning_Crescent_(15797501110).jpg">Waning Crescent</a>,
+                full: () => <a href="https://commons.wikimedia.org/wiki/File:Full_Moon_(15984763045).jpg">Full Moon</a>,
+                author: "NASA Goddard Space Flight Center",
+              })}
+              {" · "}<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>
+              {" · "}{credits("moonChanges")}
+            </dd>
+            <dt>{credits("sunLabel")}</dt>
+            <dd dir="auto">
+              {credits.rich("sun", {
+                sun: () => <a href="https://commons.wikimedia.org/wiki/File:The_Sun_in_white_light.jpg">The Sun in white light</a>,
+                author: "Matúš Motlo",
+              })}
+              {" · "}<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+              {" · "}{credits("sunChanges")}
+            </dd>
+            <dt>{credits("starsLabel")}</dt>
+            <dd dir="auto">
+              {credits.rich("stars", {
+                catalog: () => <a href="https://github.com/astronexus/HYG-Database/tree/main/hyg/CURRENT">HYG v4.1</a>,
+                author: "David Nash (Astronexus)",
+              })}
+              {" · "}<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+              {" · "}<a href="/assets/environments/milky-way/stars.txt">{credits("changes")}</a>
+            </dd>
+          </dl>
         </details>
       </footer>
     </PageMain>

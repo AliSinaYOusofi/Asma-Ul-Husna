@@ -21,8 +21,11 @@ function SvgNameArt({ src, arabic, homeEntrance }: { src: string; arabic: string
   // Load styles on demand. Keep the layers mounted so a rapid change of mind
   // reverses the same opacity transitions, even while the new SVG is loading.
   const [ready, setReady] = useState<string[]>([]);
+  const [failed, setFailed] = useState<string[]>([]);
   const selected = ready.includes(src);
-  const active = selected ? src : ready.at(-1);
+  // The first artwork is visible from the server HTML, so it paints as soon as
+  // it decodes instead of waiting for hydration and a load callback.
+  const active = selected ? src : ready.at(-1) ?? (failed.includes(src) ? undefined : src);
   const sources = selected ? ready : [...ready, src];
   const filterId = useId();
   const markReady = useCallback((source: string) => {
@@ -63,7 +66,10 @@ function SvgNameArt({ src, arabic, homeEntrance }: { src: string; arabic: string
           fetchPriority={homeEntrance ? "high" : undefined}
           style={{ filter: `url("#${filterId}")` }}
           onLoad={() => markReady(source)}
-          onError={() => setReady((current) => current.filter((item) => item !== source))}
+          onError={() => {
+            setReady((current) => current.filter((item) => item !== source));
+            setFailed((current) => current.includes(source) ? current : [...current, source]);
+          }}
         />
       ))}
     </span>

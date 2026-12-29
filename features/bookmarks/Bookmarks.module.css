@@ -105,15 +105,6 @@
   font-weight: 500;
 }
 
-.browse svg {
-  color: inherit;
-  flex-shrink: 0;
-}
-
-.browse:dir(rtl) svg {
-  scale: -1 1;
-}
-
 .browse:hover {
   background-color: var(--primary-hover);
 }

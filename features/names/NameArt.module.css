@@ -70,7 +70,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  /* Keep the live Arabic visible until the first SVG has decoded. */
+  /* Fade to live Arabic if the first SVG fails. */
   [data-animation="system"] .content:not([data-crossfade]) :is(.text, .artwork) {
     transition: opacity 180ms ease-out;
   }

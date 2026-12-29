@@ -76,6 +76,18 @@ test("locale persistence, localized links and 404 isolation", async (t) => {
     });
     assert.match(directory.headers.get("cache-control"), /s-maxage=[1-9]/);
     const html = await directory.text();
+    await t.test(`${locale} serves reader artwork, font preloads and credits before hydration`, async () => {
+      const home = await get("");
+      assert.equal(home.status, 200);
+      const page = await home.text();
+      const artwork = page.match(/<img\b[^>]*src="\/assets\/names\/[^>]+>/)?.[0];
+      assert.ok(artwork, "Missing initial Name artwork");
+      assert.match(artwork, /data-active="true"/);
+      assert.match(artwork, /fetchpriority="high"/i);
+      const preloads = home.headers.get("link") ?? "";
+      assert.ok(/as="?font\b/i.test(preloads) || /<link [^>]*as="font"/.test(page), "Missing font preload");
+      assert.ok(page.includes("<dl><dt>") && page.includes("/assets/environments/milky-way/stars.txt"));
+    });
     await t.test(`${locale} public metadata follows the route despite a different locale cookie`, async () => {
       for (const path of ["", "/names", `/names/${names[0].slug}`]) {
         const page = path === "/names" ? html : await (await get(path + "?ref=test")).text();

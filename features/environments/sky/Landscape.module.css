@@ -11,16 +11,17 @@
 .fog { opacity: 0.8; filter: blur(15px); }
 
 @media (prefers-reduced-motion: no-preference) {
-  :global([data-animation="system"]) .land {
+  /* Paper pages keep UI motion enabled while their scenery stays still. */
+  :global([data-paper-layout="false"][data-animation="system"]) .land {
     translate: calc(var(--pan-x, 0px) * 0.45) calc(var(--pan-y, 0px) * 0.45);
     transition: translate 950ms ease-out;
   }
 
-  :global([data-animation="system"]) .fog {
+  :global([data-paper-layout="false"][data-animation="system"]) .fog {
     animation: veil 25s ease-in-out infinite alternate;
   }
 
-  :global([data-animation="system"]) .fog.lowFog { animation-direction: alternate-reverse; }
+  :global([data-paper-layout="false"][data-animation="system"]) .fog.lowFog { animation-direction: alternate-reverse; }
 }
 
 @keyframes veil {

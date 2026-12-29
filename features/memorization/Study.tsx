@@ -4,7 +4,6 @@ import { PageLink } from "@/features/navigation/PageTransition";
 import { LoadingReveal } from "@/features/navigation/LoadingReveal";
 import { ResultSwitch } from "@/features/navigation/ResultSwitch";
 import { StatusMessage } from "@/features/navigation/StatusMessage";
-import { ArrowRight } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { create } from "zustand";
@@ -214,7 +213,7 @@ function StudyWorkspace({ names }: { names: readonly StudyName[] }) {
             due: dueCount, fresh: ready.length - dueCount, strong: value => <strong>{value}</strong>,
           })}</bdi></p>
           <button type="button" className={styles.primary} onClick={startSession}>
-            {t("startReview")} <ArrowRight size={16} aria-hidden="true" />
+            {t("startReview")}
           </button>
         </ResultSwitch>
       </section>

@@ -1,7 +1,6 @@
 "use client";
 
 import { PageLink } from "@/features/navigation/PageTransition";
-import { ArrowRight } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { names, type NameId } from "@/data/names/catalog";
@@ -55,7 +54,6 @@ export function NameCard({ name, onBookmarkToggle }: {
         {meaning && <span className={styles.meaning}>
           <bdi {...getTextAttributes(meaning.locale)}>{meaning.text}</bdi>
         </span>}
-        <ArrowRight className={styles.arrow} size={17} aria-hidden="true" />
       </PageLink>
       <div className={`${actions.nameActions} ${actions.subtle} ${actions.compact} ${styles.controls}`}
         role="group" aria-label={t("actions", { name: transliteration })}>

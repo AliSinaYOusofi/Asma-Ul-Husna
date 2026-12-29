@@ -37,9 +37,6 @@ export function EnvironmentLayout({ children }: { children: ReactNode }) {
   const animation = useMotionPreference();
   const hydrated = usePreferencesHydrated();
   const container = useRef<HTMLDivElement>(null);
-  const backdrop = useRef<HTMLDivElement>(null);
-  const [showScene, setShowScene] = useState(!usesPaperLayout);
-  if (!usesPaperLayout && !showScene) setShowScene(true);
 
   useLayoutEffect(() => {
     if (!hydrated || animation !== "reduced" || !container.current) return;
@@ -50,17 +47,6 @@ export function EnvironmentLayout({ children }: { children: ReactNode }) {
     }
     (document as Document & { activeViewTransition?: ViewTransition }).activeViewTransition?.skipTransition();
   }, [animation, hydrated]);
-
-  // Keep the live sky behind the outgoing page, then release its renderers.
-  useEffect(() => {
-    if (!usesPaperLayout || !backdrop.current) return;
-    let cancelled = false;
-    const fades = backdrop.current.getAnimations().map((item) => item.finished);
-    void Promise.allSettled(fades).then(() => {
-      if (!cancelled) setShowScene(false);
-    });
-    return () => { cancelled = true; };
-  }, [usesPaperLayout]);
 
   // React skips view transitions on Back/Forward. Track history without
   // intercepting navigation or taking over focus and scroll restoration.
@@ -135,14 +121,14 @@ export function EnvironmentLayout({ children }: { children: ReactNode }) {
       data-animation={hydrated ? animation : "reduced"}
       data-preferences-ready={hydrated}
     >
-      {showScene && (
-        <div ref={backdrop} className={styles.backdrop}>
-          <Background environment={base} incoming={incoming} colorMode={colorMode} animation={hydrated ? animation : "reduced"} />
-        </div>
-      )}
+      <div className={styles.backdrop}>
+        {/* Other pages show the scene still, so it costs no animation frames. */}
+        <Background environment={base} incoming={incoming} colorMode={colorMode}
+          animation={hydrated && !usesPaperLayout ? animation : "reduced"} />
+      </div>
       <div className={styles.content}>
         {children}
-        {!usesPaperLayout && showEarthCredit && (
+        {showEarthCredit && (
           <small className={styles.credit}>
             <span>
               <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>
