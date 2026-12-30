@@ -168,17 +168,17 @@
   color: var(--gold);
 }
 
-.immersive {
+.immersive, .source {
   justify-content: center;
   inline-size: 2.75rem;
   cursor: pointer;
 }
 
-.immersive svg { color: var(--gold); }
-.immersive, .themeToggle { flex: none; border-radius: 50%; }
+:is(.immersive, .source) svg { color: var(--gold); }
+.immersive, .themeToggle, .source { flex: none; border-radius: 50%; }
 
 @media (hover: hover) {
-  :is(.immersive, .themeToggle):hover { background-color: color-mix(in srgb, var(--gold) 12%, transparent); }
+  :is(.immersive, .themeToggle, .source):hover { background-color: color-mix(in srgb, var(--gold) 12%, transparent); }
 }
 
 .themeToggle {
@@ -356,7 +356,7 @@
     .item:hover { background-color: color-mix(in srgb, var(--gold) 9%, transparent); }
   }
 
-  .immersive, .immersive:hover { justify-content: start; border-radius: 0.75rem; }
+  .immersive, .immersive:hover, .source, .source:hover { justify-content: start; border-radius: 0.75rem; }
   .item svg { flex: none; }
   .links svg, .themeLabel { display: block; }
   .links svg, .settings svg { color: var(--gold); inline-size: 1.125rem; }
