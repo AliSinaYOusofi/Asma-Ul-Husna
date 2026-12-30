@@ -1,4 +1,4 @@
-export const locales = ["en", "tr", "ar"] as const;
+export const locales = ["en", "tr", "ar", "bs"] as const;
 
 export type Locale = (typeof locales)[number];
 
@@ -16,6 +16,7 @@ export const languageOptions = {
   en: { label: "English", dir: "ltr" },
   tr: { label: "Türkçe", dir: "ltr" },
   ar: { label: "العربية", dir: "rtl" },
+  bs: { label: "Bosanski", dir: "ltr" },
 } as const satisfies Record<Locale, { label: string; dir: "ltr" | "rtl" }>;
 
 export function getTextAttributes(locale: Locale) {

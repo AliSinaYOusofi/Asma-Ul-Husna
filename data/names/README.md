@@ -14,7 +14,7 @@ For buttons, labels and other interface text, follow the [UI guide](../../messag
 
 ### Edit your language file
 
-Open the Names file for [Turkish](translations/tr.json) or [Arabic](translations/ar.json). Leave the Arabic spelling, transliteration, page address, ordering, references, artwork and recording credits unchanged.
+Open the Names file for [Turkish](translations/tr.json), [Arabic](translations/ar.json) or [Bosnian](translations/bs.json). Leave the Arabic spelling, transliteration, page address, ordering, references, artwork and recording credits unchanged.
 
 This example is for **80, At-Tawwāb**. Use your Name’s number in place of `"80"`.
 

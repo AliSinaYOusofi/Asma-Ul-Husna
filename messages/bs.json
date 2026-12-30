@@ -1,0 +1,153 @@
+{
+  "Metadata": {
+    "description": "Upoznajte 99 Allahovih lijepih imena uz arapsku kaligrafiju, izgovor i značenja na bosanskom jeziku.",
+    "imageAlt": "Asma ul Husna, 99 Allahovih lijepih imena",
+    "nameWithMeaning": "{name} ({arabic}): {meaning}. Pročitajte ime na arapskom i poslušajte njegov izgovor.",
+    "name": "Pročitajte {name} ({arabic}) i poslušajte izgovor."
+  },
+  "Common": {
+    "progressSaveFailed": "Ovaj preglednik nije mogao sačuvati vaš napredak. Promjene će trajati samo tokom ove posjete.",
+    "browseNames": "Pregledaj 99 imena",
+    "closeSettings": "Zatvori postavke",
+    "closeAutoPlaySettings": "Zatvori postavke automatskog prikaza",
+    "settingsSaveFailed": "Promjene važe za ovu posjetu. Ovaj preglednik ih nije mogao sačuvati."
+  },
+  "Navigation": {
+    "skipToContent": "Pređi na glavni sadržaj",
+    "mainMenu": "Glavni meni",
+    "mainNavigation": "Glavna navigacija",
+    "immersiveMode": "Prikaz bez kontrola",
+    "immersiveHint": "Prikaz bez kontrola · Za povratak odaberite „Prikaži kontrole“ ili pritisnite Escape",
+    "switchTheme": "Promijeni temu",
+    "toggleTheme": "Prebaci između svijetle i tamne teme",
+    "names": "Svih 99 imena",
+    "study": "Učenje",
+    "bookmarks": "Sačuvano",
+    "settings": "Postavke"
+  },
+  "Settings": {
+    "ambient": {
+      "title": "Zvuk ambijenta",
+      "off": "Isključeno",
+      "wind": "Vjetar",
+      "rain": "Kiša",
+      "water": "Voda",
+      "volume": "Jačina zvuka ambijenta",
+      "startFailed": "Zvuk ambijenta nije moguće pokrenuti. Pokušajte ponovo odabrati zvuk."
+    },
+    "appearance": "Izgled", "environment": "Okruženje", "colorMode": "Tema", "calligraphy": "Kaligrafija", "motion": "Animacije",
+    "environments": { "sky": "Nebo", "desert": "Dine u suton", "ocean": "Okean na mjesečini", "valley": "Maglovita dolina", "earth": "Zemlja" },
+    "colorModes": { "light": "Svijetla", "dark": "Tamna", "system": "Sistemska" }, "motionOptions": { "system": "Prema postavci uređaja", "reduced": "Smanji animacije" },
+    "language": "Jezik", "textLanguage": "Jezik teksta",
+    "pronunciationAudio": "Zvuk izgovora", "mutePlayback": "Isključi zvuk", "volume": "Jačina zvuka"
+  },
+  "MemorizedNames": {
+    "title": "Naučena imena",
+    "progress": "{count, number} od {total, number}",
+    "empty": "Označite ime kao naučeno na njegovoj stranici ili na otkrivenoj kartici."
+  },
+  "ReviewHistory": {
+    "title": "Historija ponavljanja",
+    "empty": "Ovdje će se prikazati vaša završena ponavljanja.",
+    "nameRemembered": "Ime · Zapamćeno",
+    "nameNeedsPractice": "Ime · Treba vježbati",
+    "meaningRemembered": "Značenje · Zapamćeno",
+    "meaningNeedsPractice": "Značenje · Treba vježbati",
+    "showOlder": "Prikaži starija ponavljanja"
+  },
+  "DailyGoal": {
+    "title": "Dnevni cilj", "progress": "Dnevni cilj ponavljanja", "saved": "Sačuvano", "cleared": "Uklonjeno",
+    "reviewed": "{count, plural, one {Danas ponovljeno # ime} few {Danas ponovljena # imena} other {Danas ponovljeno # imena}}", "target": "Cilj: {goal, number}", "status": "{reviewed} · {target}",
+    "deviceOnly": "Napredak se čuva samo na ovom uređaju.", "perDay": "Broj imena dnevno", "save": "Sačuvaj cilj", "clear": "Ukloni cilj",
+    "invalid": "Unesite cijeli broj od {min, number} do {max, number}."
+  },
+  "Flashcard": {
+    "position": "Kartica {position, number} od {total, number}", "progress": "Napredak ponavljanja", "endReview": "Završi ponavljanje",
+    "namePrompt": "Koje ime odgovara ovom značenju?", "meaningPrompt": "Šta znači ovo ime?",
+    "nameHint": "Prisjetite se imena ili ga izgovorite naglas, a zatim otkrijte odgovor.", "meaningHint": "Prisjetite se značenja ili ga izgovorite naglas, a zatim otkrijte odgovor.",
+    "nameRating": "Jeste li se sjetili ovog imena?", "meaningRating": "Jeste li uspjeli svojim riječima reći značenje?",
+    "reveal": "Otkrij odgovor", "needsPractice": "Treba vježbati", "remembered": "Sjećam se", "viewName": "Prikaži ime"
+  },
+  "Study": {
+    "ended": "Ponavljanje je završeno. Ponovili ste {count, plural, one {# ime} few {# imena} other {# imena}}.",
+    "complete": "Ponavljanje je dovršeno. Ponovili ste {count, plural, one {# ime} few {# imena} other {# imena}}.",
+    "skipped": "{count, plural, one {# kartica je preskočena} few {# kartice su preskočene} other {# kartica je preskočeno}} jer ponavljanje više nije bilo na redu.",
+    "noMeanings": "Nema imena sa značenjima za ponavljanje.",
+    "caughtUp": "Zasad ste sve ponovili. Sljedeće ponavljanje: <time>{date}</time>.",
+    "doneToday": "Za danas ste završili ovaj način vježbanja. Sljedeće ponavljanje: <time>{date}</time>.",
+    "title": "Učenje imena", "loading": "Učitavanje napretka…", "review": "Ponavljanje", "startReview": "Započni ponavljanje",
+    "practiceMode": "Način vježbanja", "recallMeaning": "Prisjeti se značenja", "recallName": "Prisjeti se imena",
+    "modeHelp": "Svaki način vježbanja ima vlastiti raspored ponavljanja.", "ready": "Za ponavljanje: <strong>{due, number}</strong> Novih: <strong>{fresh, number}</strong>"
+  },
+  "Bookmarks": {
+    "loading": "Učitavanje sačuvanih imena…",
+    "savedCount": "{count, plural, one {# sačuvano ime} few {# sačuvana imena} other {# sačuvanih imena}}",
+    "emptyTitle": "Još nema sačuvanih imena",
+    "emptyDescription": "Sačuvajte ime da biste ga kasnije lako pronašli ovdje."
+  },
+  "NameDirectory": {
+    "title": "{count, number} lijepih imena",
+    "actions": "Radnje za {name}"
+  },
+  "NameActions": {
+    "bookmark": "Sačuvaj",
+    "removeBookmark": "Ukloni iz sačuvanih",
+    "bookmarkName": "Sačuvaj {name}",
+    "memorized": "Naučeno",
+    "markMemorized": "Označi kao naučeno",
+    "unmarkMemorized": "Naučeno · kliknite za poništavanje",
+    "markMemorizedName": "Označi kao naučeno: {name}"
+  },
+  "Pronunciation": {
+    "listen": "Poslušaj",
+    "loading": "Učitavanje izgovora",
+    "loadingShort": "Učitavanje",
+    "pause": "Pauziraj izgovor",
+    "pauseShort": "Pauziraj",
+    "namedAction": "{action}: {name}",
+    "playbackFailed": "Reprodukcija nije uspjela. Ponovo odaberite „{listen}“."
+  },
+  "Credits": {
+    "sourcesLabel": "Izvori", "recordingLabel": "Snimak",
+    "moonLabel": "Mjesec", "sunLabel": "Sunce", "starsLabel": "Zvijezde",
+    "moon": "<crescent></crescent> i <full></full>, autor: {author}",
+    "moonChanges": "Promijenjena veličina, zakrenuto i prilagođene boje",
+    "sun": "<sun></sun>, autor: {author}",
+    "sunChanges": "Promijenjena veličina, izrezano i prilagođene boje",
+    "stars": "Podaci o zvijezdama prilagođeni iz kataloga <catalog></catalog>, autor: {author}",
+    "changes": "Izmjene", "adapted": "Prilagođeno",
+    "title": "Izvori i autori",
+    "sources": "<bukhari>Buharijev Sahih 7392</bukhari> spominje 99 imena, ali ih ne nabraja. Darussalam ocjenjuje slabom predaju koja nabraja imena u <tirmidhi>Tirmizijevom Džamiu 3507</tirmidhi>. Popisi se razlikuju, a Allahova imena <limits>nisu ograničena na 99</limits>. Značenja na bosanskom jeziku kratka su pomoć pri učenju.",
+    "recording": "<source>{author}</source>"
+  },
+  "Reader": {
+    "verse": "Kur’an {surah, number}:{ayah, number}",
+    "relatedVerse": "Kur’an {surah, number}:{ayah, number} (srodan oblik)",
+    "loading": "Učitavanje imena…",
+    "position": "Ime {current, number} od {total, number}", "openName": "{position}: otvori {name}",
+    "navigation": "Navigacija kroz imena", "previous": "Prethodno ime, {name}", "next": "Sljedeće ime, {name}",
+    "previousDisabled": "Prethodno ime", "nextDisabled": "Sljedeće ime",
+    "controls": "Kontrole za ime", "autoPlayControls": "Kontrole automatskog prikaza", "showControls": "Prikaži kontrole",
+    "autoPlay": "Automatski prikaz", "pause": "Pauziraj", "resume": "Nastavi", "exit": "Izađi", "exitAutoPlay": "Izađi iz automatskog prikaza"
+  },
+  "AutoPlaySettings": {
+    "title": "Postavke automatskog prikaza",
+    "pace": "Tempo",
+    "timePerName": "Vrijeme po imenu",
+    "preset": "{seconds, plural, one {# sekunda} few {# sekunde} other {# sekundi}}",
+    "defaultPreset": "{seconds, plural, one {# sekunda} few {# sekunde} other {# sekundi}} (zadano)",
+    "custom": "Prilagođeno", "duration": "Trajanje", "unit": "Jedinica",
+    "units": { "seconds": "Sekunde", "minutes": "Minute", "hours": "Sati" },
+    "invalidDuration": "Unesite ispravno trajanje veće od nule. Automatski prikaz koristit će posljednje ispravno trajanje.",
+    "transition": "Prijelaz",
+    "transitions": { "calligraphy": "Otkrivanje kaligrafije", "fade": "Jednostavno pretapanje" }
+  },
+  "PageError": {
+    "title": "Učitavanje stranice nije uspjelo",
+    "retry": "Pokušaj ponovo"
+  },
+  "NotFound": {
+    "name": "Ime nije pronađeno",
+    "title": "Stranica nije pronađena"
+  }
+}

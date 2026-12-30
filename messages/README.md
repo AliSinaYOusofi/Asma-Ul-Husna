@@ -7,7 +7,7 @@ This guide covers on-screen text and labels read aloud by screen readers. For me
 ## Edit your language file
 
 1. Search [English](en.json) for the words you see. For **Text language**, the section is `Settings` and the label’s key is `textLanguage`. These names tell the app where to display the words.
-2. Open the interface file for [Turkish](tr.json) or [Arabic](ar.json). Use the [blank template](template.json) to find the matching section and key. Leave English and the template unchanged.
+2. Open the interface file for [Turkish](tr.json), [Arabic](ar.json) or [Bosnian](bs.json). Use the [blank template](template.json) to find the matching section and key. Leave English and the template unchanged.
 3. Choose the matching case below. Use a comma between entries and leave the last entry without a comma.
    - **Only `{}` in the file** — replace it with the whole example.
    - **Other sections, no `Settings`** — copy the example without its outermost braces and add it inside the file’s existing braces.
