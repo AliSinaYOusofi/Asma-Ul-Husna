@@ -168,6 +168,7 @@
   --rim: color-mix(in srgb, rgb(153 107 38 / 56%), rgb(244 210 148 / 61%) var(--shade));
   --glass: color-mix(in srgb, rgb(255 251 239 / 68%), rgb(13 28 54 / 63%) var(--shade));
   --play-size: clamp(3.25rem, 7svh, 3.625rem);
+  grid-area: 1 / 1;
   position: relative;
   display: grid;
   justify-items: center;
@@ -483,12 +484,13 @@
 }
 
 .attribution {
+  position: relative;
+  inline-size: 100%;
   margin-block-start: 0.55rem;
   color: color-mix(in srgb, #28394c, #fff5de var(--theme-ink));
   font-size: 0.75rem;
   line-height: 1.5;
   text-align: center;
-  text-shadow: 0 1px 3px color-mix(in srgb, #fff5decc, #071935cc var(--theme-surface));
 }
 
 .attribution summary {
@@ -496,26 +498,45 @@
   margin-inline: auto;
   padding: 0.25rem 0.75rem;
   border-radius: 1rem;
+  background: color-mix(in srgb, #fff7e3cf, #09182bbf var(--theme-surface));
   cursor: pointer;
 }
 
-.attribution:not([open]) summary {
-  background: color-mix(in srgb, #fff7e3cf, #09182bbf var(--theme-surface));
-  text-shadow: none;
+/* Float the credits over the page so opening them never moves the Name or its controls. */
+.credits {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  inset-block-end: calc(100% + 0.5rem);
+  max-block-size: max(30svh, 7rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, currentColor 40%, transparent) transparent;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, rgb(255 252 245 / 97%), rgb(12 23 43 / 97%) var(--theme-surface));
+  box-shadow: 0 4px 14px #09132326;
 }
 
-.attribution[open] {
-  max-inline-size: 36rem;
-  margin-inline: auto;
-  border-radius: 0.5rem;
-  font-size: 0.8125rem;
-  text-shadow: none;
-  background: color-mix(in srgb, rgb(255 252 245 / 90%), rgb(12 23 43 / 90%) var(--theme-surface));
+/* Center the button beside the controls. Its credits open above it, clear of the Name. */
+@media (min-width: 64rem) {
+  .attribution {
+    grid-area: 1 / 1;
+    place-self: center start;
+    inset-inline-start: calc(100% + 1rem);
+    inline-size: min(24rem, (100vw - 24rem) / 2 - 3rem);
+    margin-block-start: 0;
+  }
+
+  .attribution summary { margin-inline-start: 0; }
+  .credits { max-block-size: 31svh; }
 }
 
 .attribution p {
   overflow-wrap: anywhere;
-  padding: 0 0.625rem 0.375rem;
+  padding: 0.5rem 1rem 0;
+  text-align: start;
 }
 
 /* Label each credit so sources and media read as a short table. */

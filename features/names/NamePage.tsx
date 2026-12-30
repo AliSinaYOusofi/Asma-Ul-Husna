@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { GalleryHorizontal, Pause, Play, X } from "lucide-react";
 import { useCallback, useLayoutEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { create } from "zustand";
 import { getNameById, getNameBySlug, names, parseNameSource, type NameRecord } from "@/data/names/catalog";
 import { getTextAttributes } from "@/i18n/locales";
 import { PronunciationPlayer } from "@/features/audio/PronunciationPlayer";
@@ -24,6 +25,9 @@ import actions from "./NameActions.module.css";
 
 // The canonical Name route can remount the explorer after playback ends.
 let focusArrival: { slug: string; restoredAt: number; paused: boolean; restart: AutoPlaySettings | null } | null = null;
+
+// Keep the credits open while stepping between Names, which mounts a new explorer.
+const useCreditsOpen = create<boolean>(() => false);
 
 function focusControl(button: HTMLButtonElement | null) {
   if (!button) return;
@@ -102,6 +106,7 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
   const router = useRouter();
   const t = useTranslations("Reader");
   const credits = useTranslations("Credits");
+  const creditsOpen = useCreditsOpen();
   const animation = useMotionPreference();
   const pace = usePreferences(preferenceSelectors.autoPlayPace);
   const customPace = usePreferences(preferenceSelectors.autoPlayCustomPace);
@@ -382,60 +387,66 @@ function NameExplorer({ initialName, linkToName, pending = false }: {
             </div>
           </div>
         </div>
-        <details key={slug} inert={playing} className={actions.attribution} data-home-entrance="credits">
+        <details inert={playing} className={actions.attribution} data-home-entrance="credits" open={creditsOpen}
+          onToggle={event => {
+            const next = event.currentTarget.open;
+            if (next !== creditsOpen) useCreditsOpen.setState(next);
+          }}>
           <summary>{credits("title")}</summary>
-          {meaning && meaningSource && <p {...getTextAttributes(meaning.locale)}>{meaning.text} {meaningSource}</p>}
-          {explanation && <p {...getTextAttributes(explanation.locale)}>
-            {explanation.text} {readingSource(name, explanation.sourceUrl)}
-          </p>}
-          <dl>
-            <dt>{credits("sourcesLabel")}</dt>
-            <dd dir="auto">
-              {credits.rich("sources", {
-                bukhari: text => <a href="https://sunnah.com/bukhari:7392">{text}</a>,
-                tirmidhi: text => <a href="https://sunnah.com/tirmidhi:3507">{text}</a>,
-                limits: text => <a href="https://islamqa.info/en/answers/41003">{text}</a>,
-              })}
-            </dd>
-            {pronunciation && <>
-              <dt>{credits("recordingLabel")}</dt>
+          <div className={actions.credits}>
+            {meaning && meaningSource && <p {...getTextAttributes(meaning.locale)}>{meaning.text} {meaningSource}</p>}
+            {explanation && <p {...getTextAttributes(explanation.locale)}>
+              {explanation.text} {readingSource(name, explanation.sourceUrl)}
+            </p>}
+            <dl>
+              <dt>{credits("sourcesLabel")}</dt>
               <dd dir="auto">
-                {credits.rich("recording", {
-                  source: text => <a href={pronunciation.sourceUrl}>{text}</a>,
-                  author: pronunciation.credit,
+                {credits.rich("sources", {
+                  bukhari: text => <a href="https://sunnah.com/bukhari:7392">{text}</a>,
+                  tirmidhi: text => <a href="https://sunnah.com/tirmidhi:3507">{text}</a>,
+                  limits: text => <a href="https://islamqa.info/en/answers/41003">{text}</a>,
                 })}
-                {" · "}<a href={pronunciation.licenseUrl}>CC BY-SA 4.0</a>
               </dd>
-            </>}
-            <dt>{credits("moonLabel")}</dt>
-            <dd dir="auto">
-              {credits.rich("moon", {
-                crescent: () => <a href="https://commons.wikimedia.org/wiki/File:Waning_Crescent_(15797501110).jpg">Waning Crescent</a>,
-                full: () => <a href="https://commons.wikimedia.org/wiki/File:Full_Moon_(15984763045).jpg">Full Moon</a>,
-                author: "NASA Goddard Space Flight Center",
-              })}
-              {" · "}<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>
-              {" · "}{credits("moonChanges")}
-            </dd>
-            <dt>{credits("sunLabel")}</dt>
-            <dd dir="auto">
-              {credits.rich("sun", {
-                sun: () => <a href="https://commons.wikimedia.org/wiki/File:The_Sun_in_white_light.jpg">The Sun in white light</a>,
-                author: "Matúš Motlo",
-              })}
-              {" · "}<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
-              {" · "}{credits("sunChanges")}
-            </dd>
-            <dt>{credits("starsLabel")}</dt>
-            <dd dir="auto">
-              {credits.rich("stars", {
-                catalog: () => <a href="https://github.com/astronexus/HYG-Database/tree/main/hyg/CURRENT">HYG v4.1</a>,
-                author: "David Nash (Astronexus)",
-              })}
-              {" · "}<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
-              {" · "}<a href="/assets/environments/milky-way/stars.txt">{credits("changes")}</a>
-            </dd>
-          </dl>
+              {pronunciation && <>
+                <dt>{credits("recordingLabel")}</dt>
+                <dd dir="auto">
+                  {credits.rich("recording", {
+                    source: text => <a href={pronunciation.sourceUrl}>{text}</a>,
+                    author: pronunciation.credit,
+                  })}
+                  {" · "}<a href={pronunciation.licenseUrl}>CC BY-SA 4.0</a>
+                </dd>
+              </>}
+              <dt>{credits("moonLabel")}</dt>
+              <dd dir="auto">
+                {credits.rich("moon", {
+                  crescent: () => <a href="https://commons.wikimedia.org/wiki/File:Waning_Crescent_(15797501110).jpg">Waning Crescent</a>,
+                  full: () => <a href="https://commons.wikimedia.org/wiki/File:Full_Moon_(15984763045).jpg">Full Moon</a>,
+                  author: "NASA Goddard Space Flight Center",
+                })}
+                {" · "}<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>
+                {" · "}{credits("moonChanges")}
+              </dd>
+              <dt>{credits("sunLabel")}</dt>
+              <dd dir="auto">
+                {credits.rich("sun", {
+                  sun: () => <a href="https://commons.wikimedia.org/wiki/File:The_Sun_in_white_light.jpg">The Sun in white light</a>,
+                  author: "Matúš Motlo",
+                })}
+                {" · "}<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+                {" · "}{credits("sunChanges")}
+              </dd>
+              <dt>{credits("starsLabel")}</dt>
+              <dd dir="auto">
+                {credits.rich("stars", {
+                  catalog: () => <a href="https://github.com/astronexus/HYG-Database/tree/main/hyg/CURRENT">HYG v4.1</a>,
+                  author: "David Nash (Astronexus)",
+                })}
+                {" · "}<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+                {" · "}<a href="/assets/environments/milky-way/stars.txt">{credits("changes")}</a>
+              </dd>
+            </dl>
+          </div>
         </details>
       </footer>
     </PageMain>
